@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script src="config.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ケガをしたときの対応</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/* layout: スマホ縦1列。危険度の高い順（119→受診→自分でできる対応）に上から並べる。予約ページと同じオレンジ×ブラック */
+:root {
+  --bg: #f7f7f6; --surface: #ffffff; --surface2: #f2f2f0; --border: #e4e3e0;
+  --fg: #1a1a1a; --fg2: #555550; --fg3: #7d7d77; --ink: #1a1a1a; --on-ink: #ffffff;
+  --accent: #c9560a; --accent-light: #fef0e6;
+  --red: #b3261e; --red-bg: #fdecea; --amber: #8a5a00; --amber-bg: #fff4d6;
+  --green: #1e7a46; --green-bg: #e8f6ee;
+  --font: 'Noto Sans JP', -apple-system, 'Hiragino Sans', sans-serif;
+  --on-tag: #ffffff;
+  --radius: 12px; --radius-sm: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141412; --surface: #1f1f1c; --surface2: #2a2a26; --border: #38382f;
+    --fg: #f0efe8; --fg2: #b8b8aa; --fg3: #8a8a7e; --ink: #0d0d0b; --on-ink: #f0efe8;
+    --accent: #f07530; --accent-light: #2a1c08;
+    --red: #ff8a80; --red-bg: #2c1210; --amber: #f2c14e; --amber-bg: #2a2108;
+    --green: #5fd18f; --green-bg: #0f2418; --on-tag: #141412; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141412; --surface: #1f1f1c; --surface2: #2a2a26; --border: #38382f;
+  --fg: #f0efe8; --fg2: #b8b8aa; --fg3: #8a8a7e; --ink: #0d0d0b; --on-ink: #f0efe8;
+  --accent: #f07530; --accent-light: #2a1c08;
+  --red: #ff8a80; --red-bg: #2c1210; --amber: #f2c14e; --amber-bg: #2a2108;
+  --green: #5fd18f; --green-bg: #0f2418; --on-tag: #141412; color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font);
+  font-size: 15px; line-height: 1.75;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+.wrap { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+header.top {
+  background: var(--ink); color: var(--on-ink);
+  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding-block: 20px 16px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+  text-align: center;
+}
+header.top h1 { font-size: 21px; margin: 0; letter-spacing: .06em; }
+header.top p { margin: 4px 0 0; font-size: 12px; color: #b9b8b0; }
+.jump { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+.jump a { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 56px; padding: 6px 4px; border-radius: var(--radius-sm); text-decoration: none; font-size: 13px; font-weight: 700; text-align: center; line-height: 1.35; border: 1.5px solid; }
+.jump a small { font-weight: 500; font-size: 11px; }
+.jump .j1 { color: var(--red); background: var(--red-bg); border-color: var(--red); }
+.jump .j2 { color: var(--amber); background: var(--amber-bg); border-color: var(--amber); }
+.jump .j3 { color: var(--green); background: var(--green-bg); border-color: var(--green); }
+.jump a:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+section.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 16px; scroll-margin-top: 12px; }
+section.card.danger { border: 2px solid var(--red); }
+section.card.warn { border: 2px solid var(--amber); }
+.tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em; padding: 2px 10px; border-radius: 999px; margin-bottom: 6px; }
+.danger .tag { background: var(--red); color: var(--on-tag); }
+.warn .tag { background: var(--amber); color: var(--on-tag); }
+.self .tag { background: var(--green); color: var(--on-tag); }
+h2 { font-size: 18px; margin: 0 0 10px; text-wrap: balance; }
+h3 { font-size: 15px; margin: 18px 0 8px; }
+ul.signs { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+ul.signs li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+ul.signs li::before { content: ""; flex: 0 0 8px; height: 8px; margin-top: 9px; border-radius: 50%; background: currentColor; }
+.danger ul.signs li::before { background: var(--red); }
+.warn ul.signs li::before { background: var(--amber); }
+.call { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+@media (max-width: 380px) { .call { grid-template-columns: 1fr; } }
+.call a { display: flex; flex-direction: column; justify-content: center; text-decoration: none; border-radius: var(--radius-sm); padding: 10px 12px; min-height: 64px; color: var(--fg); background: var(--surface2); border: 1px solid var(--border); }
+.call a b { font-size: 20px; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.call a span { font-size: 12px; color: var(--fg2); line-height: 1.5; }
+.call a.big { background: var(--red); border-color: var(--red); color: var(--on-tag); }
+.call a.big span { color: var(--on-tag); opacity: .9; }
+.call a:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.note { font-size: 12px; color: var(--fg3); margin: 10px 0 0; }
+
+ol.steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; counter-reset: s; }
+ol.steps li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; }
+ol.steps li .k { width: 34px; height: 34px; border-radius: 8px; background: var(--accent-light); color: var(--accent); font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+ol.steps li b { display: block; font-size: 15px; }
+ol.steps li p { margin: 2px 0 0; font-size: 14px; color: var(--fg2); }
+.phase { font-size: 12px; font-weight: 700; color: var(--fg3); letter-spacing: .05em; margin: 0 0 8px; }
+hr { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+
+details.src { font-size: 12px; color: var(--fg2); }
+details.src summary { cursor: pointer; font-weight: 700; color: var(--fg2); }
+details.src ol { padding-left: 1.3em; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
+details.src a { color: var(--accent); word-break: break-all; }
+.foot { font-size: 12px; color: var(--fg3); text-align: center; margin: 0; }
+
+/* v2.0（2026-11-23）：ケガの種類ごとの「すること・してはいけないこと・病院へ行くサイン」を足した */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 2px; }
+.chips button { font: inherit; font-size: 13px; font-weight: 700; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface); color: var(--fg2); cursor: pointer; }
+.chips button.on { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.inj { display: flex; flex-direction: column; gap: 10px; }
+details.ij { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+details.ij > summary { list-style: none; cursor: pointer; padding: 14px 16px; display: flex; gap: 12px; align-items: center; }
+details.ij > summary::-webkit-details-marker { display: none; }
+details.ij > summary .ic { flex: 0 0 40px; height: 40px; border-radius: 10px; background: var(--accent-light); color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; }
+details.ij > summary .tt { flex: 1; }
+details.ij > summary .tt b { display: block; font-size: 16px; line-height: 1.4; }
+details.ij > summary .tt span { display: block; font-size: 12px; color: var(--fg3); line-height: 1.5; }
+details.ij > summary .ar { color: var(--fg3); transition: transform .2s; }
+details.ij[open] > summary .ar { transform: rotate(90deg); }
+details.ij .bd { padding: 0 16px 16px; border-top: 1px solid var(--border); }
+.blk { margin-top: 14px; }
+.blk .lb { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 10px; border-radius: 999px; margin-bottom: 6px; }
+.blk.do .lb { background: var(--green-bg); color: var(--green); }
+.blk.dont .lb { background: var(--surface2); color: var(--fg2); }
+.blk.go .lb { background: var(--red-bg); color: var(--red); }
+.blk.us .lb { background: var(--accent-light); color: var(--accent); }
+.blk.time .lb { background: var(--amber-bg); color: var(--amber); }
+.blk ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; }
+.blk p { margin: 0; font-size: 14.5px; }
+.blk.go ul { color: var(--fg); }
+details.ev { margin-top: 14px; font-size: 12px; color: var(--fg2); }
+details.ev summary { cursor: pointer; font-weight: 700; }
+details.ev ul { padding-left: 1.2em; margin: 6px 0 0; display: flex; flex-direction: column; gap: 4px; }
+.book { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.book a { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: var(--radius-sm); font-weight: 700; text-decoration: none; text-align: center; padding: 6px; }
+.book a.p { background: var(--accent); color: #fff; }
+.book a.s { background: var(--surface); color: var(--fg); border: 1.5px solid var(--border); }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>ケガをしたときの対応</h1>
+  <p>まず危ないサインがないかを確認してください</p>
+</header>
+<div class="wrap">
+  <nav class="jump" aria-label="ページ内の移動">
+    <a class="j1" href="#now">すぐ119番<small>命にかかわる</small></a>
+    <a class="j2" href="#today">今日中に受診<small>骨折などの疑い</small></a>
+    <a class="j3" href="#list">ケガ別の対応<small>何をすればいい？</small></a>
+  </nav>
+  <section class="card danger" id="now">
+    <span class="tag">すぐに119番</span>
+    <h2>ひとつでも当てはまれば、迷わず救急車を</h2>
+    <ul class="signs">
+      <li>呼びかけへの反応がない・にぶい、だんだんぼんやりしてくる</li>
+      <li>頭を打ったあと、けいれん・くり返し吐く・頭痛がどんどん強くなる・物が二重に見える</li>
+      <li>首を痛めたあと、手足が動かない・しびれる・力が入らない</li>
+      <li>骨が皮膚から出ている、手足が大きく変形している</li>
+      <li>押さえても止まらない出血</li>
+    </ul>
+    <p class="note">頭や首を強く打ったときは、無理に起こしたり動かしたりしないでください。</p>
+    <div class="call">
+      <a class="big" href="tel:119"><b>119</b><span>救急車</span></a>
+      <a href="tel:%237119"><b>#7119</b><span>迷ったら：救急医療電話相談（24時間）<br>つながらないとき 092-471-0099</span></a>
+    </div>
+  </section>
+
+  <section class="card warn" id="today">
+    <span class="tag">今日中に医療機関へ</span>
+    <h2>骨折やじん帯の大きなケガが疑われるサイン</h2>
+    <ul class="signs">
+      <li>ケガをした足で、体重をかけて4歩あるけない</li>
+      <li>くるぶし・足の甲の外側・ひざのお皿など、骨そのものを押すと強く痛む</li>
+      <li>指先がしびれる、冷たい、色が悪い（白・紫っぽい）</li>
+      <li>腫れや内出血が、時間がたつにつれてどんどん広がる</li>
+      <li>頭を打ったあと、頭痛・吐き気・ぼんやりする感じが続く</li>
+      <li>関節が抜けた感じがある、まったく動かせない</li>
+    </ul>
+    <p class="note">骨折などはレントゲンなどの検査が必要です。整形外科などの医療機関を受診してください。どこへ行けばよいか分からないときは、下の番号で相談できます。</p>
+    <div class="call">
+      <a href="tel:%237119"><b>#7119</b><span>救急医療電話相談（24時間）<br>092-471-0099</span></a>
+      <a href="tel:%238000"><b>#8000</b><span>こどもの急なケガ・病気<br>平日19時〜／土12時〜／日祝終日（翌朝7時まで）</span></a>
+    </div>
+  </section>
+
+  <section class="card self" id="list">
+    <span class="tag">ケガ別の対応</span>
+    <h2>どんなケガですか？</h2>
+    <p class="note" style="margin:0 0 8px">当てはまるものを押すと、すること・してはいけないこと・病院へ行ったほうがよいサインが出ます。</p>
+    <div class="chips" id="chips" role="tablist" aria-label="ケガのしゅるい">
+      <button type="button" data-f="all" class="on">すべて</button>
+      <button type="button" data-f="acute">急なケガ</button>
+      <button type="button" data-f="back">首・腰</button>
+      <button type="button" data-f="kids">学生・成長期に多い</button>
+    </div>
+  </section>
+  <div class="inj" id="inj"></div>
+
+  <section class="card self" id="self">
+    <span class="tag">どのケガにも共通</span>
+    <h2>ケガの直後〜数日のきほん</h2>
+    <ol class="steps">
+      <li><span class="k">1</span><div><b>痛めたところを守る（1〜3日）</b><p>痛む動きや、体重をかけるのをひかえます。ただし休みすぎると治りが遅れるので、痛みを目安に少しずつ動かしはじめます。</p></div></li>
+      <li><span class="k">2</span><div><b>心臓より高く上げる</b><p>座る・寝るときに、クッションなどで手足を高くすると腫れがひきやすくなります。</p></div></li>
+      <li><span class="k">3</span><div><b>包帯やテーピングで軽くおさえる</b><p>指先がしびれたり、色が悪くなるほどきつく巻かないでください。</p></div></li>
+      <li><span class="k">4</span><div><b>冷やすのは痛みをやわらげるため</b><p>氷や保冷剤はタオルでくるみ、1回15〜20分まで。肌に直接あてないでください。冷やすと痛みは楽になりますが、治りを早める確かな根拠はまだありません。</p></div></li>
+      <li><span class="k">5</span><div><b>数日たったら、痛くない範囲で動かす</b><p>早めにふだんの動きに戻すほうが、治りがよいことが分かっています。痛みが強くなる動きはひかえます。</p></div></li>
+    </ol>
+    <p class="note">痛み止めの薬を使いたいときは、医師や薬剤師に相談してください。</p>
+  </section>
+
+  <section class="card">
+    <h2 style="font-size:16px">千早駅整骨院でできること</h2>
+    <p style="margin:0;font-size:14.5px">ねんざ・打ぼく・肉ばなれ・ぎっくり腰・寝ちがえなどは、健康保険を使って施術を受けられる場合があります（ケガの原因がはっきりしていて、施術者が検査して判断します）。骨折・脱臼は、応急の手当のあとは医師の同意が必要です。まずは状態を確かめますので、ご相談ください。</p>
+    <div class="book" style="margin-top:12px">
+      <a class="p" id="bk" href="#">予約する</a>
+      <a class="s" id="tl" href="#">電話する</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <details class="src">
+      <summary>このページの根拠（くわしく知りたい方へ）</summary>
+      <ol>
+        <li>Dubois B, Esculier JF. Soft-tissue injuries simply need PEACE and LOVE. Br J Sports Med. 2020;54:72-73.（ケガの直後〜数日のきほん）</li>
+        <li>Bleakley C, et al. The use of ice in the treatment of acute soft-tissue injury: a systematic review. Am J Sports Med. 2004;32:251-261.（冷やすことの効果）</li>
+        <li>Bachmann LM, et al. Accuracy of Ottawa ankle rules to exclude fractures of the ankle and mid-foot. BMJ. 2003;326:417.／Stiell IG, et al. Prospective validation of a decision rule for the use of radiography in acute knee injuries. JAMA. 1996;275:611-615.（「4歩あるけない」「骨を押すと痛む」の目安）</li>
+        <li>Kerkhoffs GM, et al. Immobilisation and functional treatment for acute lateral ankle ligament injuries in adults. Cochrane Database Syst Rev. 2002.／Doherty C, et al. Treatment and prevention of acute and recurrent ankle sprain. Br J Sports Med. 2017;51:113-125.／Hupperets MD, et al. BMJ. 2009;339:b2684.（足首のねんざ）</li>
+        <li>Bayer ML, et al. Early versus delayed rehabilitation after acute muscle injury. N Engl J Med. 2017;377:1300-1301.（肉ばなれは早めに動かしはじめる）</li>
+        <li>Patricios JS, et al. Consensus statement on concussion in sport: the 6th International Conference (Amsterdam 2022). Br J Sports Med. 2023;57:695-711.／Echemendia RJ, et al. Concussion Recognition Tool 6. Br J Sports Med. 2023.（頭を打ったとき）</li>
+        <li>Dahm KT, et al. Advice to rest in bed versus advice to stay active for acute low-back pain and sciatica. Cochrane Database Syst Rev. 2010.／Wallwork SB, et al. CMAJ. 2024;196:E29-E46.／日本整形外科学会・日本腰痛学会 腰痛診療ガイドライン2019（ぎっくり腰・危ないサイン）</li>
+        <li>Micheli LJ, Wood R. Back pain in young athletes. Arch Pediatr Adolesc Med. 1995;149:15-18.（成長期の腰の痛みと腰椎分離症）</li>
+        <li>Winters M, et al. Treatment of medial tibial stress syndrome: a systematic review. Sports Med. 2013;43:1315-1333.（すねの内側の痛み）</li>
+        <li>日本臨床スポーツ医学会 学術委員会「青少年の野球障害に対する提言」（全力投球数の目安）</li>
+        <li>柔道整復師法 第17条（骨折・脱臼の施術には、応急手当の場合を除き医師の同意が必要）</li>
+      </ol>
+      <p class="note">治るまでの期間は一般的な目安で、ケガの程度や年齢によって大きく変わります。このページは応急の対応の目安で、診断ではありません。</p>
+    </details>
+  </section>
+  <p class="foot">千早駅整骨院</p>
+</div>
+<script>
+(() => {
+  const CFG = window.CLINIC_CONFIG || {};
+  const booking = (CFG.links && CFG.links.booking) || 'https://liff.line.me/2012705384-LmlyZald';
+  const tel = CFG.tel !== undefined ? CFG.tel : '092-672-6640';
+  document.getElementById('bk').href = booking;
+  const tl = document.getElementById('tl');
+  if (tel) tl.href = 'tel:' + tel.replace(/[^\d+]/g, ''); else tl.remove();
+
+  // ケガの一覧（院ごとに直すときは、ここを書き換える）
+  // c：acute＝急なケガ／back＝首・腰／kids＝学生・成長期に多い（いくつでも）
+  const L = [
+    { k: '足首', c: ['acute', 'kids'], t: '足首をひねった（ねんざ）', s: '段差や着地で内側にひねった・くるぶしのまわりが腫れて痛い',
+      do: ['最初の1〜3日は、痛む動きをひかえて足を高くする', '包帯やサポーターで軽くおさえる', '痛みが落ち着いてきたら、早めに歩く・足首を動かす（長く固めすぎるより、早めに動かすほうが治りがよい。強いねんざでは、はじめに短い間だけ固定することもあります）', '治ってきたら、片足立ちなどのバランス練習を続ける（くり返しのねんざを減らせる）'],
+      dont: ['「ただのねんざ」と放っておく（痛みやぐらつきが長く残る人も少なくありません）', '痛みをがまんして、すぐに試合や練習に戻る'],
+      go: ['体重をかけて4歩あるけない', 'くるぶしの骨のうしろ・下の端、足の甲の外側（小指側のでっぱり）や内側のでっぱりを押すと強く痛む', '足がぐらぐらする、変な形になっている'],
+      us: '腫れや痛みに合わせた固定・テーピング、早めに動かすための運動、再発を防ぐバランス練習',
+      time: '軽いもの：1〜3週ほど／じん帯が大きく傷ついたもの：6週以上', ev: 'Kerkhoffs 2002 Cochrane、Doherty 2017 BJSM、Hupperets 2009 BMJ、Bachmann 2003 BMJ（オタワ足関節ルール）' },
+    { k: '指', c: ['acute', 'kids'], t: '突き指', s: 'ボールが指先に当たった・指をぶつけた・指の関節が腫れて痛い',
+      do: ['すぐに冷やして、手を心臓より高くする', '痛む指をとなりの指と一緒にテープで軽く留める（バディテーピング）', '腫れが引くまでは、ボールを強くつかむ・指を強くひっぱる動きをひかえる'],
+      dont: ['指をひっぱって「入れる」（骨折や腱のケガを悪くすることがあります）', '曲がったまま・伸びないままで様子を見続ける'],
+      go: ['指の先（いちばん先の関節）が、自分で伸ばせずにたれ下がる', '指が曲がって見える・横にずれている', '関節が大きく腫れて、ほとんど動かせない', '数日たっても腫れと痛みがひかない'],
+      us: '腫れの具合・関節のぐらつきの確認、固定・テーピング。骨折や腱のケガが疑われるときは整形外科をご案内します',
+      time: '軽いもの：1〜3週ほど／腱や骨のケガ：固定に6〜8週かかることがあります', ev: '指先が伸びない「マレット指」は6〜8週の固定が基本（整形外科の診療で一般的な方法）' },
+    { k: '打', c: ['acute', 'kids'], t: 'ぶつけた（打ぼく）', s: '人や物とぶつかった・転んで打った・青あざになった',
+      do: ['冷やして、腫れがある間は高くしておく', '強く痛む動きは1〜3日ひかえ、痛みが落ち着いたら少しずつ動かす', '太ももを強く打ったときは、ひざを曲げた姿勢で冷やすと、こわばりが残りにくい'],
+      dont: ['打ったところを強くもむ・マッサージする（内出血が広がることがあります）', '直後に長くお風呂につかって温める'],
+      go: ['胸やお腹を強く打った（息が苦しい・お腹が痛い・顔色が悪い）', '腫れがどんどん大きくなる・固くなる', '骨そのものを押すと強く痛む・体重をかけられない', '太ももを打って、ひざがほとんど曲がらない'],
+      us: '腫れや内出血の確認、固定・テーピング、動きを戻す運動',
+      time: '軽いもの：1〜2週ほど／筋肉の中で出血が大きいもの：3週以上', ev: 'Dubois 2020 BJSM（PEACE & LOVE）' },
+    { k: '筋', c: ['acute', 'kids'], t: '肉ばなれ（太もも・ふくらはぎ）', s: 'ダッシュやジャンプのときに「ブチッ」「ピキッ」とした・急に走れなくなった',
+      do: ['すぐに運動をやめる', '最初の1〜2日は、痛む動きをひかえて冷やす・軽くおさえる', '2日目ごろから、痛くない範囲で歩く・軽く動かす（早めに動かしはじめたほうが、早く復帰できたという研究があります）'],
+      dont: ['痛いところを強くもむ・ストレッチで強く伸ばす', '痛みがあるのに全力で走る（くり返しやすいケガです）'],
+      go: ['へこみがある、または大きな内出血が出てきた', '歩くのがつらい状態が数日続く', '同じところを何度もくり返している'],
+      us: '痛む場所と程度の確認、固定・テーピング、段階を追った筋トレと走る練習（復帰までの計画）',
+      time: '軽いもの：1〜3週ほど／中くらい：4〜8週ほど', ev: 'Bayer 2017 NEJM（受傷2日後に始めた群は9日後の群より約3週早く復帰）' },
+    { k: '膝', c: ['acute', 'kids'], t: 'ひざをひねった', s: '着地や切り返しでひざをひねった・ひざが腫れた',
+      do: ['すぐに運動をやめて冷やし、足を高くする', '痛みが強いときは体重をかけすぎない（松葉づえを使うことも）'],
+      dont: ['腫れているのに、テーピングだけで運動を続ける'],
+      go: ['ひねったときに「ブチッ」と音がした・すぐにひざがパンパンに腫れた（じん帯のケガのことがあります）', '体重をかけて4歩あるけない', 'ひざを90度まで曲げられない・ひざがロックしたように動かない', 'ひざのお皿だけを押すと痛い・ひざの外側の下の骨のでっぱりを押すと痛い', 'ひざがガクッと抜ける感じがする'],
+      us: '腫れ・ぐらつきの確認、固定・テーピング、ひざまわりの筋トレ。じん帯や半月板のケガが疑われるときは、整形外科（MRIなど）をご案内します',
+      time: '軽いもの：2〜4週ほど／じん帯や半月板のケガ：数か月かかることがあります', ev: 'Stiell 1996 JAMA（オタワ膝ルール）' },
+    { k: '手首', c: ['acute', 'kids'], t: '手をついて転んだ（手首が痛い）', s: '転んで手をついた・手首が腫れて痛い',
+      do: ['冷やして、手を心臓より高くする', '痛む動きをひかえ、手首を軽く固定する'],
+      dont: ['「手首のねんざ」と決めつけて放っておく'],
+      go: ['親指のつけ根の手首側にあるくぼみを押すと痛い（見のがされやすい骨折のことがあります）', '手首が変な形になっている・大きく腫れている', '指がしびれる'],
+      us: '腫れ・押したときの痛みの確認、固定。骨折が疑われるときは、すぐに整形外科をご案内します',
+      time: '軽いもの：1〜3週ほど／骨折：固定に6週以上かかることがあります', ev: '手首の舟状骨（しゅうじょうこつ）の骨折は、最初のレントゲンで写らないこともある（整形外科の診療で一般的に知られている注意点）' },
+    { k: '肩', c: ['acute', 'kids'], t: '肩が外れた感じがする（脱臼）', s: '転んだ・ぶつかったあと、肩が抜けた感じ・腕が動かせない',
+      do: ['動かさないように、反対の手で腕を支えるか三角巾で吊る', 'そのまま整形外科・救急へ'],
+      dont: ['自分やまわりの人が、無理に戻そうとする（骨や神経を傷つけることがあります）'],
+      go: ['肩が外れた感じがする・形がいつもと違う・腕が動かせない ときは、すぐに受診してください'],
+      us: '脱臼は、応急の手当のあとは医師の同意のもとで施術します。戻したあとの固定や、再発を防ぐ運動のお手伝いができます',
+      time: '固定に3週ほど、そのあと運動で戻していきます（若い人ほどくり返しやすいケガです）', ev: '柔道整復師法 第17条（骨折・脱臼の施術は、応急手当を除き医師の同意が必要）' },
+    { k: '骨', c: ['acute'], t: '骨が折れたかもしれない', s: '強くぶつけた・転んだあと、骨を押すと強く痛い・変な形・動かせない',
+      do: ['動かさないように、板や雑誌・タオルで添え木をして固定する', 'すぐに整形外科・救急へ（骨が皮膚から出ているときは119番）'],
+      dont: ['曲がった骨を自分で戻そうとする', '痛みをがまんして使い続ける'],
+      go: ['骨そのものを押すと強く痛む・体重をかけられない・変な形になっている ときは、すぐに受診してください'],
+      us: '骨折は、応急の手当のあとは医師の同意のもとで施術します。骨がついたあとの、動きと筋力を戻す運動をお手伝いできます',
+      time: '骨がつくまで：指などで4〜6週、腕や足で6〜12週ほど（年齢や場所で変わります）', ev: '柔道整復師法 第17条' },
+    { k: '頭', c: ['acute', 'kids'], t: '頭を打った（のうしんとうかも）', s: 'ぶつかって頭を打った・ぼーっとする・頭が痛い・ふらつく',
+      do: ['その場ですぐに運動をやめる（その日は試合や練習に戻らない）', '一人にしないで、まわりの大人が様子を見る', '1〜2日は、頭や体をゆっくり休める。そのあと、症状が強くならない範囲で少しずつ生活に戻す', '学校やスポーツへの戻り方は、段階を追って医師と相談する'],
+      dont: ['「大丈夫そう」だからと、その日のうちに練習や試合に戻る', '症状があるのに、車や自転車を運転する'],
+      go: ['意識がない・ぼんやりしてくる・けいれん・くり返し吐く・頭痛がどんどん強くなる・物が二重に見える・手足に力が入らない ときは、すぐ119番', '頭痛・吐き気・ふらつき・ぼんやりする感じが続くときは、その日のうちに脳神経外科などを受診'],
+      us: '頭を打ったケガは、まず医療機関での確認が必要です。整骨院での施術は、医師の確認のあとに首や体の痛みに対して行います',
+      time: '多くは数日〜4週ほどで症状がなくなります。子どもや学生は、大人より時間がかかることがあります', ev: 'Patricios 2023 BJSM（アムステルダム合意2022）、Echemendia 2023（CRT6）' },
+    { k: '腰', c: ['acute', 'back'], t: 'ぎっくり腰（急に腰が痛くなった）', s: '物を持ち上げた・かがんだときに急に腰が痛くなった',
+      do: ['痛みがおさまる姿勢で休み、動ける範囲でふだんの生活を続ける（寝たままでいるより、動けるほうが治りが早い）', '温めると楽なら温める', '数日のうちに、少しずつ歩く時間を増やす'],
+      dont: ['何日も寝たきりでいる', '痛みが強いのに、重い物を持つ・強いストレッチをする'],
+      go: ['足に力が入らない・両足がしびれる', 'おしっこや便が出にくい・もれる、お尻のまわりの感覚がにぶい（すぐに受診）', '熱がある・じっとしていても夜も痛い・体重が理由なく減っている', '転んだ・強く打ったあとの痛み（とくに高齢の方）'],
+      us: '痛みの原因と危ないサインの確認、動ける範囲を広げる施術と運動、ふだんの動き方のアドバイス',
+      time: '多くは1〜2週で楽になり、6週ほどで大きく良くなります（くり返しやすいので、運動での予防が大切です）', ev: 'Dahm 2010 Cochrane、Wallwork 2024 CMAJ、腰痛診療ガイドライン2019' },
+    { k: '首', c: ['acute', 'back'], t: '寝ちがえ（朝起きたら首が回らない）', s: '朝起きたら首が痛い・振り向けない',
+      do: ['痛くない範囲で、首をゆっくり動かす（まったく動かさないより治りが早い）', '温めると楽なら温める', '数日で少しずつ動く範囲が広がるのがふつうです'],
+      dont: ['痛いところを強くもむ・ぐいっと首を鳴らす'],
+      go: ['腕や手がしびれる・力が入らない', '熱がある・強い頭痛がある', '1〜2週たってもよくならない'],
+      us: '首と肩まわりの動きの確認、動く範囲を広げる施術と運動',
+      time: '多くは数日〜1週ほど', ev: '首の痛みには、動かすことと運動がすすめられる（Bussières 2016）' },
+    { k: 'つる', c: ['acute', 'kids'], t: '足がつった（こむら返り）', s: '運動中や寝ているときに、ふくらはぎがつった',
+      do: ['ひざを伸ばして、つま先を手前にゆっくり引き、ふくらはぎを伸ばす', 'おさまったら、水分（汗をかいたときは塩分も）をとる'],
+      dont: ['つった直後に、強くもむ・急に走り出す'],
+      go: ['何度もくり返す・夜によく起こる（飲んでいる薬や病気が関係することがあるので、医師に相談）', 'つったあと、腫れや痛みが何日も続く'],
+      us: 'ふくらはぎや足の使い方の確認、ストレッチや筋トレのアドバイス',
+      time: 'ふつうは数分でおさまります', ev: 'こむら返りの予防に確かな方法はまだ少ない。くり返すときは医師に相談する' },
+    { k: 'すね', c: ['kids'], t: 'すねの内側が痛い（シンスプリント）', s: '走るとすねの内側が痛い・部活で走る量が増えた',
+      do: ['走る量・回数を減らす（完全に休むより、痛みが出ない量に減らす）', '自転車や水泳など、すねに負担の少ない運動で体力を保つ', 'ふくらはぎ・足の裏の筋トレ、靴を見直す'],
+      dont: ['痛みをがまんして、同じ量を走り続ける'],
+      go: ['すねの1か所だけを押すと強く痛い（疲労骨折のことがあります）', 'じっとしていても・夜も痛い', '歩くだけで痛い'],
+      us: '痛む場所の確認、走るフォームや足の使い方のチェック、筋トレ、練習量の調整のアドバイス',
+      time: '数週〜数か月（練習量の調整しだいで変わります）', ev: 'Winters 2013 Sports Med（シンスプリントの治療のまとめ）' },
+    { k: '膝下', c: ['kids'], t: 'ひざのお皿の下が痛い（オスグッド）', s: '10〜15歳ごろ・ひざの下の骨がでっぱって痛い・走る・跳ぶと痛い',
+      do: ['痛みが強くならない範囲に、走る・跳ぶ量を調整する', '太ももの前のストレッチをする', '練習のあとに痛むところを冷やす'],
+      dont: ['痛いのをがまんして、全力の練習を続ける'],
+      go: ['腫れや熱っぽさが強い', '歩くだけで痛い・夜も痛い', 'ひざの別の場所が痛い'],
+      us: '痛む場所と体の固さの確認、ストレッチ・筋トレ、練習量の調整のアドバイス',
+      time: '背がのびる時期が終わると、多くは自然におさまります（1〜2年かかることもあります）', ev: '成長期の骨のつけ根に、ひっぱる力がくり返しかかって起こる（整形外科の診療で一般的な考え方）' },
+    { k: 'かかと', c: ['kids'], t: 'かかとが痛い（成長期）', s: '8〜14歳ごろ・走る・跳ぶとかかとが痛い',
+      do: ['痛みが強くならない範囲に、走る・跳ぶ量を調整する', 'ふくらはぎのストレッチをする', 'クッションのよい靴や、かかとのパッドを使う'],
+      dont: ['はだしで固い床を走り続ける'],
+      go: ['腫れが強い・赤い・熱っぽい', '歩けないほど痛い・夜も痛い'],
+      us: '痛む場所と足の使い方の確認、ストレッチ、練習量の調整のアドバイス',
+      time: '多くは数か月でおさまり、成長が落ち着くと治ります', ev: '成長期のかかとの骨のつけ根の痛み（シーバー病）。整形外科の診療で一般的な考え方' },
+    { k: '肘', c: ['kids'], t: '投げるとひじが痛い（野球ひじ）', s: '投げたあと・投げているときにひじの内側や外側が痛い',
+      do: ['投げるのを休む', 'すぐに整形外科で検査を受ける（早く見つけるほど治りやすい）', '1日・1週間に投げる数を守る'],
+      dont: ['痛みをがまんして投げ続ける（骨や軟骨が傷み、長く投げられなくなることがあります）'],
+      go: ['投げるとひじが痛い・ひじが伸びきらない・曲がりきらない ときは、整形外科を受診してください'],
+      us: '肩・ひじ・体全体の動きの確認、投げ方や体の使い方のアドバイス、医師の許可が出たあとの投げる練習の計画',
+      time: 'ケガの種類によって数週〜数か月', ev: '日本臨床スポーツ医学会「青少年の野球障害に対する提言」：全力投球は小学生1日50球・週200球、中学生1日70球・週350球、高校生1日100球・週500球まで' },
+    { k: '腰', c: ['kids', 'back'], t: '中高生の腰の痛み（体をそらすと痛い）', s: '部活をしている・体をうしろにそらすと腰が痛い・2週間以上続いている',
+      do: ['痛みが2週間以上続くときは、整形外科を受診する（腰の骨の疲労骨折＝腰椎分離症のことがあります）', '早く見つかれば、骨がつく可能性があります'],
+      dont: ['「腰痛だから」とがまんして部活を続ける'],
+      go: ['体をそらすと痛い腰痛が2週間以上続く', '足がしびれる・力が入らない'],
+      us: '体の使い方・固さの確認、医師の許可が出たあとの体幹の運動や復帰の計画',
+      time: '疲労骨折のときは、運動を休んで3〜6か月ほどかかることがあります', ev: 'Micheli 1995（スポーツをする若い人の腰痛の約半数が腰椎分離症だった）' }
+  ];
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const li = (a) => a.map((x) => `<li>${esc(x)}</li>`).join('');
+  const box = document.getElementById('inj');
+  box.innerHTML = L.map((x, i) => `<details class="ij" data-c="${x.c.join(' ')}" id="i${i}">
+      <summary><span class="ic">${esc(x.k)}</span><span class="tt"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></span><span class="ar">›</span></summary>
+      <div class="bd">
+        <div class="blk do"><span class="lb">すること</span><ul>${li(x.do)}</ul></div>
+        <div class="blk dont"><span class="lb">してはいけないこと</span><ul>${li(x.dont)}</ul></div>
+        <div class="blk go"><span class="lb">こんなときは病院（整形外科など）へ</span><ul>${li(x.go)}</ul></div>
+        <div class="blk us"><span class="lb">整骨院でできること</span><p>${esc(x.us)}</p></div>
+        <div class="blk time"><span class="lb">治るまでの目安</span><p>${esc(x.time)}</p></div>
+        <details class="ev"><summary>根拠（くわしく知りたい方へ）</summary><ul><li>${esc(x.ev)}</li></ul></details>
+      </div>
+    </details>`).join('');
+  document.querySelectorAll('#chips button').forEach((b) => {
+    b.onclick = () => {
+      document.querySelectorAll('#chips button').forEach((x) => x.classList.toggle('on', x === b));
+      const f = b.dataset.f;
+      box.querySelectorAll('details.ij').forEach((d) => { d.hidden = !(f === 'all' || d.dataset.c.split(' ').includes(f)); });
+    };
+  });
+})();
+</script>
+</body>
+</html>
