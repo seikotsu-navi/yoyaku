@@ -1,0 +1,369 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><title>からだの状態説明 腰</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: 左に3Dの体（解剖室のライトボックス）、右に患者さんへの説明カード。スマホでは縦に並ぶ */
+:root{
+  --bg:#eef2f1; --surface:#ffffff; --surface-2:#e3e9e7; --line:#cfd8d5;
+  --fg:#1b2422; --muted:#56645f;
+  --accent:#1f6f63; --accent-soft:#d6ebe6; --on-accent:#ffffff;
+  --hot:#c4432b; --hot-soft:#f7e0d9; --nerve:#b88a00; --nerve-soft:#f5ebc8;
+  --warn:#9a5d00; --warn-soft:#f7ead0;
+  --stage:#141b1a; --stage-2:#26302e; --stage-fg:#e8efec; --stage-muted:#9fb0ab;
+  --f-display:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;
+  --f-body:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111716; --surface:#192120; --surface-2:#222c2a; --line:#33403c;
+  --fg:#e4ebe8; --muted:#9aa9a4;
+  --accent:#5cbfad; --accent-soft:#1f3a35; --on-accent:#0d1a17;
+  --hot:#f08a72; --hot-soft:#3d2620; --nerve:#e6c04a; --nerve-soft:#3a3115;
+  --warn:#e3a94a; --warn-soft:#3a2e17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111716; --surface:#192120; --surface-2:#222c2a; --line:#33403c;
+  --fg:#e4ebe8; --muted:#9aa9a4;
+  --accent:#5cbfad; --accent-soft:#1f3a35; --on-accent:#0d1a17;
+  --hot:#f08a72; --hot-soft:#3d2620; --nerve:#e6c04a; --nerve-soft:#3a3115;
+  --warn:#e3a94a; --warn-soft:#3a2e17; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 24px}
+.app{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+header.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+header.bar h1{font-family:var(--f-display);font-size:1.3rem;margin:0;letter-spacing:.02em}
+header.bar h1 small{font-family:var(--f-body);font-weight:500;font-size:.8rem;color:var(--muted);margin-left:10px}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:.88rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-size:.85rem;border:0;border-left:1px solid var(--line);background:var(--surface);color:var(--fg);padding:7px 12px;cursor:pointer;min-height:40px}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg);font-weight:700}
+.seglabel{font-size:.75rem;color:var(--muted);font-weight:700;letter-spacing:.06em;margin-right:2px}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+
+/* 3Dの舞台：ライトボックス。テーマに関係なく暗い面で、骨と筋の色を正しく見せる */
+.stage{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 35%,var(--stage-2),var(--stage));height:min(74vh,720px);min-height:420px;color:var(--stage-fg)}
+@media (max-width:900px){.stage{height:58vh;min-height:360px}}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.views{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+.views button,.toggles button{font:inherit;font-size:.8rem;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,13,.55);color:var(--stage-fg);border-radius:8px;padding:6px 10px;cursor:pointer;backdrop-filter:blur(6px)}
+.views button[aria-pressed="true"],.toggles button[aria-pressed="true"]{background:rgba(255,255,255,.9);color:#141b1a;font-weight:700}
+.toggles{position:absolute;right:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.legend{position:absolute;left:12px;bottom:12px;display:flex;gap:12px;flex-wrap:wrap;font-size:.75rem;color:var(--stage-muted);background:rgba(10,14,13,.55);padding:6px 10px;border-radius:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.hint{position:absolute;right:12px;bottom:12px;font-size:.72rem;color:var(--stage-muted)}
+.labels{position:absolute;inset:0;pointer-events:none}
+.lab{position:absolute;transform:translate(-50%,-100%);font-size:.78rem;font-weight:700;white-space:nowrap;color:#141b1a;background:rgba(255,255,255,.92);border-radius:6px;padding:2px 8px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.lab::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:14px;background:rgba(255,255,255,.8)}
+.lab.n{background:#f4d35e}
+.lab.h{background:#ff9b84}
+[hidden]{display:none!important}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font-size:.9rem;color:var(--stage-muted)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-size:.72rem;letter-spacing:.12em;font-weight:700;color:var(--accent)}
+.panel h2{word-break:auto-phrase;font-family:var(--f-display);font-size:1.45rem;line-height:1.35;margin:2px 0 0;text-wrap:balance}
+.term{font-size:.82rem;color:var(--muted)}
+.blk h3{font-size:.8rem;letter-spacing:.08em;color:var(--muted);margin:0 0 6px;font-weight:700}
+.blk ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;max-width:62ch}
+.blk li{font-size:1rem}
+.blk .cite{font-family:var(--f-num);font-size:.7rem;color:var(--muted);white-space:nowrap}
+.redbox{background:var(--warn-soft);border-radius:10px;padding:10px 12px;font-size:.9rem}
+.redbox b{color:var(--warn)}
+.foot{font-size:.72rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.foot ol{margin:0;padding-left:1.4em}
+.note{font-size:.78rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+@media (prefers-reduced-motion:reduce){.chip,.seg button{transition:none}}
+</style>
+
+<div class="app">
+  <header class="bar">
+    <h1>からだの状態説明<small>腰・お尻・脚</small></h1>
+    <div class="ctrls">
+      <div class="chips" id="conds" role="group" aria-label="考えられる状態"></div>
+    </div>
+  </header>
+  <div class="ctrls">
+    <span class="seglabel">症状の側</span>
+    <div class="seg" id="sideSeg"><button type="button" data-side="r">右</button><button type="button" data-side="l">左</button><button type="button" data-side="b">両方</button></div>
+    <span id="lvWrap" hidden><span class="seglabel" style="margin-left:10px">高さ</span>
+      <span class="seg" id="lvSeg"><button type="button" data-lv="l4l5">L4/L5（L5神経）</button><button type="button" data-lv="l5s1">L5/S1（S1神経）</button></span></span>
+  </div>
+
+  <div class="main">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="腰と骨盤の3Dモデル。ドラッグで回転、ピンチで拡大"></canvas>
+      <div class="labels" id="labels"></div>
+      <div class="views" id="views">
+        <button type="button" data-view="back">後ろから</button><button type="button" data-view="side">横から</button><button type="button" data-view="front">前から</button><button type="button" data-view="auto">おすすめ</button>
+      </div>
+      <div class="toggles"><button type="button" id="tgMus" aria-pressed="false">まわりの筋肉も見る</button><button type="button" id="tgLab" aria-pressed="true">名前</button></div>
+      <div class="legend"><span><i style="background:#ff6b4a"></i>負担がかかっている所</span><span><i style="background:#f4c430"></i>神経の通り道（模式図）</span></div>
+      <div class="hint">ドラッグで回す・2本指で拡大</div>
+      <div class="loading" id="loading">3Dの体を読み込んでいます…</div>
+    </div>
+
+    <article class="panel" id="panel" aria-live="polite"></article>
+  </div>
+  <p class="note">3Dの骨・筋肉：BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International（一部を軽量化・切り取り）。神経と印は院で加えた模式図で、実際の太さ・位置とは異なります。この画面は施術者が説明に使う資料で、医師の診断に代わるものではありません。</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const PARTS = {"scale":292.6688504640225,"center":[-0.6062836385688968,-70.81137432719375,853.1148343507413],"parts":[{"k":"t11","n":"第11胸椎","t":"bone","vo":0,"vc":749,"io":4496,"ic":4494,"i32":false},{"k":"t12","n":"第12胸椎","t":"bone","vo":13484,"vc":1000,"io":19484,"ic":6000,"i32":false},{"k":"rib12_r","n":"第12肋骨（右）","t":"bone","vo":31484,"vc":401,"io":33892,"ic":2394,"i32":false},{"k":"rib12_l","n":"第12肋骨（左）","t":"bone","vo":38680,"vc":402,"io":41092,"ic":2400,"i32":false},{"k":"l1","n":"第1腰椎","t":"bone","vo":45892,"vc":1750,"io":56392,"ic":10500,"i32":false},{"k":"l2","n":"第2腰椎","t":"bone","vo":77392,"vc":1750,"io":87892,"ic":10500,"i32":false},{"k":"l3","n":"第3腰椎","t":"bone","vo":108892,"vc":1750,"io":119392,"ic":10500,"i32":false},{"k":"l4","n":"第4腰椎","t":"bone","vo":140392,"vc":1750,"io":150892,"ic":10500,"i32":false},{"k":"l5","n":"第5腰椎","t":"bone","vo":171892,"vc":1750,"io":182392,"ic":10500,"i32":false},{"k":"d_t12","n":"椎間板（T12/L1）","t":"disc","vo":203392,"vc":301,"io":205200,"ic":1794,"i32":false},{"k":"dl1l2","n":"椎間板（L1/L2）","t":"disc","vo":208788,"vc":452,"io":211500,"ic":2700,"i32":false},{"k":"dl2l3","n":"椎間板（L2/L3）","t":"disc","vo":216900,"vc":452,"io":219612,"ic":2700,"i32":false},{"k":"dl3l4","n":"椎間板（L3/L4）","t":"disc","vo":225012,"vc":452,"io":227724,"ic":2700,"i32":false},{"k":"dl4l5","n":"椎間板（L4/L5）","t":"disc","vo":233124,"vc":452,"io":235836,"ic":2700,"i32":false},{"k":"dl5s1","n":"椎間板（L5/S1）","t":"disc","vo":241236,"vc":452,"io":243948,"ic":2700,"i32":false},{"k":"sacrum","n":"仙骨","t":"bone","vo":249348,"vc":2986,"io":267264,"ic":18000,"i32":false},{"k":"hip_r","n":"寛骨（右）","t":"bone","vo":303264,"vc":3000,"io":321264,"ic":18000,"i32":false},{"k":"hip_l","n":"寛骨（左）","t":"bone","vo":357264,"vc":3000,"io":375264,"ic":18000,"i32":false},{"k":"femur_r","n":"大腿骨（右）","t":"bone","vo":411264,"vc":1516,"io":420360,"ic":8997,"i32":false},{"k":"femur_l","n":"大腿骨（左）","t":"bone","vo":438356,"vc":1517,"io":447460,"ic":8994,"i32":false},{"k":"multifidus_r","n":"多裂筋（右）","t":"muscle","vo":465448,"vc":2033,"io":477648,"ic":11994,"i32":false},{"k":"multifidus_l","n":"多裂筋（左）","t":"muscle","vo":501636,"vc":2023,"io":513776,"ic":11994,"i32":false},{"k":"iliocost_r","n":"腰腸肋筋（右）","t":"muscle","vo":537764,"vc":2027,"io":549928,"ic":11997,"i32":false},{"k":"iliocost_l","n":"腰腸肋筋（左）","t":"muscle","vo":573924,"vc":2022,"io":586056,"ic":11997,"i32":false},{"k":"longiss_r","n":"胸最長筋（右）","t":"muscle","vo":610052,"vc":2034,"io":622256,"ic":11994,"i32":false},{"k":"longiss_l","n":"胸最長筋（左）","t":"muscle","vo":646244,"vc":2045,"io":658516,"ic":11994,"i32":false},{"k":"ql_r","n":"腰方形筋（右）","t":"muscle","vo":682504,"vc":1256,"io":690040,"ic":7500,"i32":false},{"k":"ql_l","n":"腰方形筋（左）","t":"muscle","vo":705040,"vc":1262,"io":712612,"ic":7500,"i32":false},{"k":"psoas_r","n":"大腰筋（右）","t":"muscle","vo":727612,"vc":1799,"io":738408,"ic":10494,"i32":false},{"k":"psoas_l","n":"大腰筋（左）","t":"muscle","vo":759396,"vc":1752,"io":769908,"ic":10500,"i32":false},{"k":"iliacus_r","n":"腸骨筋（右）","t":"muscle","vo":790908,"vc":1260,"io":798468,"ic":7500,"i32":false},{"k":"iliacus_l","n":"腸骨筋（左）","t":"muscle","vo":813468,"vc":1266,"io":821064,"ic":7500,"i32":false},{"k":"gmax_r","n":"大殿筋（右）","t":"muscle","vo":836064,"vc":2002,"io":848076,"ic":12000,"i32":false},{"k":"gmax_l","n":"大殿筋（左）","t":"muscle","vo":872076,"vc":2001,"io":884084,"ic":12000,"i32":false},{"k":"gmed_r","n":"中殿筋（右）","t":"muscle","vo":908084,"vc":1751,"io":918592,"ic":10500,"i32":false},{"k":"gmed_l","n":"中殿筋（左）","t":"muscle","vo":939592,"vc":1753,"io":950112,"ic":10494,"i32":false},{"k":"gmin_r","n":"小殿筋（右）","t":"muscle","vo":971100,"vc":1251,"io":978608,"ic":7500,"i32":false},{"k":"gmin_l","n":"小殿筋（左）","t":"muscle","vo":993608,"vc":1252,"io":1001120,"ic":7500,"i32":false},{"k":"piri_r","n":"梨状筋（右）","t":"muscle","vo":1016120,"vc":1012,"io":1022192,"ic":6000,"i32":false},{"k":"piri_l","n":"梨状筋（左）","t":"muscle","vo":1034192,"vc":1001,"io":1040200,"ic":5994,"i32":false},{"k":"gsup_r","n":"上双子筋（右）","t":"muscle","vo":1052188,"vc":316,"io":1054084,"ic":1800,"i32":false},{"k":"gsup_l","n":"上双子筋（左）","t":"muscle","vo":1057684,"vc":309,"io":1059540,"ic":1794,"i32":false},{"k":"ginf_r","n":"下双子筋（右）","t":"muscle","vo":1063128,"vc":402,"io":1065540,"ic":2400,"i32":false},{"k":"ginf_l","n":"下双子筋（左）","t":"muscle","vo":1070340,"vc":402,"io":1072752,"ic":2400,"i32":false},{"k":"oi_r","n":"内閉鎖筋（右）","t":"muscle","vo":1077552,"vc":1008,"io":1083600,"ic":6000,"i32":false},{"k":"oi_l","n":"内閉鎖筋（左）","t":"muscle","vo":1095600,"vc":1001,"io":1101608,"ic":5994,"i32":false}]};
+
+/* ===== 説明の中身（言い方は O'Keeffe 2022 の結果に合わせ、「傷」「変形」「すり減り」を使わない） ===== */
+const SRC = {
+  hart:"Hartvigsen 2018 Lancet（腰痛の大部分は原因を1つに決められない）",
+  costa:"da C Menezes Costa 2012 CMAJ（急な腰痛は6週間で大きく軽くなる人が多い）",
+  gl:"腰痛診療ガイドライン2019（日本整形外科学会・日本腰痛学会）／JOSPT 2021 腰痛CPG",
+  brin:"Brinjikji 2015 AJNR（痛みのない3,110人のMRI）",
+  chiu:"Chiu 2015 Clin Rehabil（ヘルニアの自然退縮の系統的レビュー）",
+  okeeffe:"O'Keeffe 2022 Eur J Pain（病名の言い方と画像・手術の希望）",
+  inufusa:"Inufusa 1996 Spine（前かがみで椎間孔が約12%広がり、反ると約15%狭くなる）",
+  konno:"紺野 2007（腰部脊柱管狭窄症 診断サポートツール）",
+  martin:"Martin 2014 KSSTA（深殿部症候群の検査）",
+  kuniya:"Kuniya 2014 J Orthop Surg Res（上殿皮神経障害、834例）",
+  ifr:"各ガイドライン共通の受診サイン"
+};
+const SIDE_JP = {r:"右",l:"左",b:"両"};
+const C = {
+  nslbp:{chip:"筋肉・関節の負担", term:"非特異的腰痛（筋・筋膜性、関節性を含む）",
+    title:s=>`${s.side==="b"?"":SIDE_JP[s.side]+"側の"}腰を支える筋肉と関節に、負担がかかっています`,
+    hot:["multifidus","iliocost","longiss","ql"], showMus:["multifidus","iliocost","longiss","ql"], nerves:[], view:"back",
+    labels:[["multifidus","多裂筋"],["longiss","脊柱起立筋"],["ql","腰方形筋"]],
+    now:["背骨のすぐ横で腰を支える筋肉（多裂筋・脊柱起立筋・腰方形筋）や背骨の関節に負担がかかり、痛みが出ている状態と考えられます。","骨や神経に大きな問題があるときのサインは、今日の問診と検査では見つかっていません。"],
+    know:[["腰痛の大部分は、1か所の傷ではなく、筋肉や関節への負担・疲れ・睡眠・ストレスなどが重なって起こります。","hart"],["急に出た腰痛は、多くの方が6週間ほどで大きく軽くなります。","costa"]],
+    todo:[["安静にしすぎず、痛みが強くならない範囲で普段の生活を続けるほうが回復が早いとされています。","gl"],"施術で動きやすくしたうえで、腰を支える筋肉の運動を少しずつ増やします。"],
+    red:false},
+  ldh:{chip:"椎間板と神経", term:"腰椎椎間板ヘルニア（の可能性）",
+    title:s=>`椎間板の一部が、${s.lv==="l4l5"?"L5":"S1"}の神経を刺激していると考えられます`,
+    hot:[], discHot:true, nerves:["root","sciatic"], view:"auto",
+    labels:[["DISC","椎間板"],["ROOT","神経根（模式）"],["SCI","坐骨神経（模式）"]],
+    now:[s=>`背骨と背骨の間のクッション（椎間板 ${s.lv==="l4l5"?"L4/L5":"L5/S1"}）の一部が後ろにふくらみ、すぐそばを通る${s.lv==="l4l5"?"L5":"S1"}の神経が刺激されている可能性があります。`,"この神経はお尻から脚の後ろ・外側へつながっているため、腰だけでなく脚に痛みやしびれが出ます。"],
+    know:[["椎間板のふくらみは、痛みのない人のMRIでもよく見られます（突出は20歳で約3割、80歳で約4割）。","brin"],["飛び出した部分は時間とともに自然に小さくなることが多く、大きく飛び出したタイプほど小さくなりやすいと分かっています（脱出型で約7割、遊離型で約9割）。","chiu"],"多くの方は、手術をしなくても良くなっていきます。"],
+    todo:["脚の痛みやしびれが先へ広がらない姿勢・動きを一緒に探し、そこから動かしていきます。","神経の状態（力・感覚・反射）を来院ごとに確かめます。"],
+    red:true},
+  lss:{chip:"神経の通り道が狭い", term:"腰部脊柱管狭窄症（の可能性）",
+    title:()=>"腰の神経の通り道が、立つ・歩く姿勢で狭くなりやすい状態です",
+    hot:[], discHot:true, nerves:["cauda"], view:"side",
+    labels:[["CANAL","神経の通り道（脊柱管）"],["DISC","椎間板"]],
+    now:["背骨の中には、脚へ向かう神経の束が通るトンネル（脊柱管）があります。椎間板や関節、靭帯が厚くなり、このトンネルが狭くなると、歩くうちに脚がしびれたり重くなったりします。","休む・前かがみになると楽になるのが特徴です。"],
+    know:[["前かがみになると神経の出口は広がり、反ると狭くなります。前かがみで楽になるのはこのためです。","inufusa"],["問診票の結果（診断サポートツール）も、この状態に当てはまるかの目安にしています。","konno"],"年齢とともに起こりやすい変化で、痛みのない人にもよく見られます。症状の強さと画像の見た目は一致しないことがあります。"],
+    todo:["前かがみが楽な姿勢を生かした運動と、歩き方・休み方の工夫をお伝えします。","自転車こぎのように前かがみでできる運動は、続けやすい方が多いです。"],
+    red:true},
+  dgs:{chip:"お尻の奥の筋肉と神経", term:"深殿部症候群（梨状筋症候群を含む）の可能性",
+    title:s=>`${s.side==="b"?"":SIDE_JP[s.side]+"の"}お尻の奥で、坐骨神経が刺激されていると考えられます`,
+    hot:["piri","gsup","ginf","oi"], showMus:["piri","gsup","ginf","oi"], hideMus:["gmax"], nerves:["sciatic"], view:"auto",
+    labels:[["piri","梨状筋"],["oi","内閉鎖筋・双子筋"],["SCI","坐骨神経（模式）"]],
+    now:["お尻の深いところにある小さな筋肉（梨状筋・内閉鎖筋・双子筋）のすぐそばを、太い坐骨神経が通っています。","この筋肉に負担がかかったり硬くなったりすると、神経が刺激されて、お尻から太ももの裏に痛みが出ることがあります。"],
+    know:[["腰や骨盤の関節が原因ではないことを確かめたうえで考える状態です。","martin"],"研究の数はまだ少ないため、施術の効き目を毎回確かめながら進めます。"],
+    todo:["お尻の筋肉をゆるめる施術と、神経をやさしく動かす運動を行います。","長く座る時間を区切るなど、お尻への負担を減らす工夫をお伝えします。"],
+    red:false},
+  scn:{chip:"骨盤のふちの皮膚の神経", term:"上殿皮神経障害（の可能性）",
+    title:s=>`${s.side==="b"?"":SIDE_JP[s.side]+"の"}骨盤のふちで、皮膚の神経が刺激されていると考えられます`,
+    hot:[], boneMark:true, nerves:["cluneal"], view:"back", showMus:[],
+    labels:[["CREST","腸骨稜（骨盤のふち）"],["CLU","上殿皮神経（模式）"]],
+    now:["骨盤のふち（腸骨稜）の上を、皮膚の感覚を伝える細い神経（上殿皮神経）がまたいでいます。","ここで神経が締めつけられると、腰からお尻にかけて痛みが出ることがあります。押すといつもの痛みが出る場所が手がかりになります。"],
+    know:[["背骨の中の神経とは別の、皮膚の神経の痛みで、腰痛の原因の1つとして報告されています。","kuniya"]],
+    todo:["痛む場所のまわりの筋肉や筋膜をゆるめる施術と、腰まわりの運動を行います。","よくならないときは、医療機関で神経ブロックなどの治療を受ける方法もあります。"],
+    red:false}
+};
+const REDBOX = `<div class="redbox"><b>すぐに病院へ行ってほしいサイン</b>：足に力が入らない・だんだん弱くなる、お尻や股のまわりがしびれる、尿や便が出にくい・もれる。どれかが出たら、次の予約を待たずに受診してください。<span class="cite">（${SRC.ifr}）</span></div>`;
+
+/* ===== 状態 ===== */
+const S = {c:"nslbp", side:"r", lv:"l4l5", view:"auto", allMus:false, labels:true};
+function readHash(){ const h=(location.hash||"").slice(1).split("-"); if(C[h[0]]) S.c=h[0]; for(const x of h.slice(1)){ if(["r","l","b"].includes(x)) S.side=x; if(["l4l5","l5s1"].includes(x)) S.lv=x; } }
+function writeHash(){ const h=[S.c,S.c==="ldh"?S.lv:null,S.side].filter(Boolean).join("-"); try{ history.replaceState(null,"","#"+h); }catch(e){ location.hash=h; } }
+
+/* ===== 3D ===== */
+const cv=document.getElementById("cv"), stage=document.getElementById("stage");
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+renderer.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(32,1,5,5000);
+const controls=new THREE.OrbitControls(camera,cv);
+controls.enableDamping=true; controls.dampingFactor=.08; controls.minDistance=180; controls.maxDistance=1400; controls.enablePan=true;
+scene.add(new THREE.HemisphereLight(0xfff6ea,0x2a2420,.75));
+const key=new THREE.DirectionalLight(0xffffff,.9); key.position.set(-300,500,400); scene.add(key);
+const rim=new THREE.DirectionalLight(0x9fc6ff,.45); rim.position.set(400,200,-500); scene.add(rim);
+const fill=new THREE.DirectionalLight(0xffe2c8,.35); fill.position.set(200,-200,600); scene.add(fill);
+
+const COL={bone:0xe7dcc4, disc:0xc9dde4, muscle:0x8f3a31, hot:0xff6b4a, nerve:0xf4c430};
+const CEN=PARTS.center;
+const toV=(x,y,z)=>new THREE.Vector3(x-CEN[0],z-CEN[2],-(y-CEN[1]));
+const meshes={};
+function buildMeshes(buf){
+  for(const p of PARTS.parts){
+    const q=new Int16Array(buf,p.vo,p.vc*3), pos=new Float32Array(p.vc*3), k=PARTS.scale/32767;
+    for(let i=0;i<q.length;i++) pos[i]=q[i]*k;
+    const idx=p.i32?new Uint32Array(buf,p.io,p.ic):new Uint16Array(buf,p.io,p.ic);
+    const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(pos,3)); g.setIndex(new THREE.BufferAttribute(idx.slice(),1));
+    g.computeVertexNormals(); g.computeBoundingBox();
+    const base=p.t==="bone"?COL.bone:p.t==="disc"?COL.disc:COL.muscle;
+    const m=new THREE.MeshStandardMaterial({color:base,roughness:p.t==="disc"?.35:p.t==="bone"?.72:.58,metalness:0,side:THREE.DoubleSide});
+    const mesh=new THREE.Mesh(g,m); mesh.userData={...p,base}; scene.add(mesh); meshes[p.k]=mesh;
+  }
+}
+/* 神経と印（模式図）。座標はBodyParts3Dの元の座標（mm）で、右側を書いて左は反転 */
+const NERVE_R={
+  L5:[[-6,-64,968],[-12,-66,945],[-22,-68,922],[-32,-78,905],[-44,-90,884]],
+  S1:[[-6,-62,930],[-10,-62,905],[-20,-70,888],[-30,-86,878],[-48,-88,864]],
+  L4:[[-20,-68,962],[-32,-80,936],[-40,-90,906],[-46,-92,880]],
+  sciatic:[[-46,-92,880],[-58,-84,848],[-70,-64,826],[-82,-32,804],[-90,-28,775],[-98,-40,730],[-103,-52,680],[-100,-60,630],[-96,-64,575]],
+  clu1:[[-38,-22,1015],[-55,-30,985],[-68,-47,966],[-76,-40,940],[-86,-22,900]],
+  clu2:[[-46,-20,1020],[-63,-30,990],[-77,-53,970],[-86,-45,945],[-96,-26,905]],
+  clu3:[[-30,-24,1005],[-46,-30,975],[-58,-43,960],[-66,-34,935],[-74,-18,900]]
+};
+const extras=new THREE.Group(); scene.add(extras);
+const nerveMat=()=>new THREE.MeshStandardMaterial({color:COL.nerve,emissive:0x6a4c00,emissiveIntensity:.6,roughness:.4});
+function tube(pts,r,mat,mirror){ const v=pts.map(([x,y,z])=>toV(mirror?-x:x,y,z)); const cur=new THREE.CatmullRomCurve3(v); const m=new THREE.Mesh(new THREE.TubeGeometry(cur,64,r,10,false),mat); extras.add(m); return {mesh:m,mid:cur.getPoint(.5),at:t=>cur.getPoint(t)}; }
+function dot(p,r,color,mirror){ const m=new THREE.Mesh(new THREE.SphereGeometry(r,24,16),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.5,transparent:true,opacity:.9})); m.position.copy(toV(mirror?-p[0]:p[0],p[1],p[2])); extras.add(m); return m; }
+
+let pulse=[], LABELS=[];
+function apply(){
+  const c=C[S.c], sides=S.side==="b"?["r","l"]:[S.side];
+  extras.clear(); pulse=[]; LABELS=[];
+  const hotSet=new Set(); (c.hot||[]).forEach(b=>sides.forEach(s=>hotSet.add(b+"_"+s)));
+  const discKeys=c.discHot?(S.c==="lss"?["dl3l4","dl4l5"]:[S.c==="ldh"?"d"+S.lv:""]):[];
+  for(const [k,m] of Object.entries(meshes)){
+    const u=m.userData, mat=m.material, base=k.replace(/_[rl]$/,"");
+    mat.emissive.setHex(0); mat.emissiveIntensity=1; mat.color.setHex(u.base); mat.transparent=false; mat.opacity=1; mat.depthWrite=true; m.visible=true;
+    if(u.t==="muscle"){
+      const hot=hotSet.has(k);
+      if(hot){ mat.color.setHex(0xd4553c); pulse.push(mat); }
+      else if((c.hideMus||[]).includes(base)&&!S.allMus){ m.visible=false; }
+      else if(!S.allMus){ mat.transparent=true; mat.opacity=(c.showMus||[]).length||S.c==="nslbp"?.12:.1; mat.depthWrite=false; }
+    }
+    if(u.t==="disc"&&discKeys.includes(k)){ mat.color.setHex(0xff8c6e); pulse.push(mat); }
+    const seeThru={lss:["l1","l2","l3","l4","l5","sacrum","t12","hip_r","hip_l","femur_r","femur_l"],ldh:["l4","l5","sacrum","hip_r","hip_l"],dgs:["hip_r","hip_l","sacrum"]}[S.c]||[];
+    if(seeThru.includes(k)&&!S.allMus){ mat.transparent=true; mat.opacity=S.c==="dgs"?.6:.38; mat.depthWrite=false; }
+  }
+  // 神経
+  sides.forEach(sd=>{
+    const mir=sd==="l";
+    if(c.nerves.includes("sciatic")){ const t=tube(NERVE_R.sciatic,4.2,nerveMat(),mir); pulse.push(t.mesh.material); LABELS.push({t:"坐骨神経（模式）",p:t.at(.62),cls:"n"});
+      if(S.c==="ldh"){ ["L4","L5","S1"].forEach(n=>tube(NERVE_R[n],n===(S.lv==="l4l5"?"L5":"S1")?3.2:2.2,nerveMat(),mir)); } }
+    if(c.nerves.includes("root")){ const n=S.lv==="l4l5"?"L5":"S1"; const m=new THREE.MeshStandardMaterial({color:0xffb347,emissive:0xff7a00,emissiveIntensity:.8,roughness:.4}); const t=tube(NERVE_R[n],3.4,m,mir); pulse.push(m); LABELS.push({t:`${n}神経根（模式）`,p:t.at(.85),cls:"n"}); }
+    if(c.nerves.includes("cluneal")){ ["clu1","clu2","clu3"].forEach((n,i)=>{ const t=tube(NERVE_R[n],1.6,nerveMat(),mir); pulse.push(t.mesh.material); if(i===1) LABELS.push({t:"上殿皮神経（模式）",p:t.at(.2),cls:"n"}); }); const d=dot([-72,-44,968],6,0xff6b4a,mir); pulse.push(d.material); LABELS.push({t:"腸骨稜（骨盤のふち）",p:toV(mir?90:-90,-50,955),cls:"h"}); }
+    if(S.c==="ldh"){ const p=S.lv==="l4l5"?[-11,-71,951]:[-11,-62,918]; const d=dot(p,5.5,0xff3b1f,mir); pulse.push(d.material); }
+  });
+  if(c.nerves.includes("cauda")){
+    const m=nerveMat(); for(let i=0;i<7;i++){ const a=i/7*Math.PI*2, ox=Math.cos(a)*3.2, oy=Math.sin(a)*2.4; tube([[ox,-62+oy,1080],[ox*.9,-63+oy,1000],[ox*.8,-63+oy,950],[ox*1.1,-62+oy,905]],1.3,m,false); }
+    pulse.push(m);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(10,2,12,40),new THREE.MeshStandardMaterial({color:0xff6b4a,emissive:0xff3b1f,emissiveIntensity:.6,transparent:true,opacity:.85}));
+    ring.position.copy(toV(0,-63,952)); ring.rotation.x=Math.PI/2; extras.add(ring); pulse.push(ring.material);
+    LABELS.push({t:"神経の通り道（脊柱管）",p:toV(0,-63,1000),cls:"n"});
+  }
+  // 筋肉・椎間板のラベル
+  const centerOf=k=>{ const m=meshes[k]; if(!m) return null; const b=m.geometry.boundingBox; return b.getCenter(new THREE.Vector3()); };
+  (c.labels||[]).forEach(([k,t])=>{
+    if(k==="DISC"){ discKeys.forEach(d=>{ const p=centerOf(d); if(p) LABELS.push({t:`椎間板（${d.slice(1,3).toUpperCase()}/${d.slice(3).toUpperCase()}）`,p,cls:"h"}); }); return; }
+    const A=LAB_AT[k]; if(A){ const mir=sides[0]==="l"; LABELS.push({t,p:toV(mir?-A[0]:A[0],A[1],A[2]),cls:"h"}); }
+  });
+  renderLabelsDom(); renderPanel(); setView(S.view,true); writeHash();
+}
+
+const LAB_AT={multifidus:[-16,-30,915],longiss:[-30,-20,1060],ql:[-62,-48,1010],piri:[-95,-50,860],oi:[-100,-45,800]};
+/* カメラ */
+const TARGET=toV(0,-70,930);
+function viewFor(v){
+  const c=C[S.c], sd=S.side==="l"?1:-1;
+  if(v==="auto") v=c.view;
+  const t=TARGET.clone(); let p;
+  if(v==="back") p=new THREE.Vector3(0,40,-720);
+  else if(v==="front") p=new THREE.Vector3(0,40,720);
+  else if(v==="side") p=new THREE.Vector3(sd*720,20,-60);
+  else p=new THREE.Vector3(sd*430,90,-560);   // 斜め後ろ（症状の側）
+  if(S.c==="dgs"){ t.add(new THREE.Vector3(sd*40,-60,0)); }
+  if(S.c==="ldh"){ t.add(new THREE.Vector3(sd*30,-20,0)); p.multiplyScalar(1.15); }
+  if(S.c==="lss"){ t.copy(toV(0,-70,975)); p.multiplyScalar(.85); }
+  if(S.c==="scn"){ t.add(new THREE.Vector3(0,20,0)); }
+  return {p:p.add(t),t};
+}
+let anim=null;
+function setView(v,soft){
+  S.view=v; document.querySelectorAll("#views button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===v)));
+  const {p,t}=viewFor(v); const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce||!soft&&false){ camera.position.copy(p); controls.target.copy(t); return; }
+  anim={p0:camera.position.clone(),t0:controls.target.clone(),p1:p,t1:t,s:performance.now()};
+}
+
+/* ラベル */
+const labEl=document.getElementById("labels");
+function renderLabelsDom(){ labEl.innerHTML=S.labels?LABELS.map((l,i)=>`<span class="lab ${l.cls||""}" id="lb${i}">${l.t}</span>`).join(""):""; }
+function placeLabels(){
+  if(!S.labels) return; const w=cv.clientWidth,h=cv.clientHeight;
+  LABELS.forEach((l,i)=>{ const el=document.getElementById("lb"+i); if(!el) return; const v=l.p.clone().project(camera); const off=v.z>1||v.x<-1.2||v.x>1.2||v.y<-1.2||v.y>1.2; el.hidden=off; el.style.left=((v.x+1)/2*w)+"px"; el.style.top=((1-v.y)/2*h-14)+"px"; });
+}
+
+function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage);
+const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
+function loop(now){
+  if(anim){ const k=Math.min(1,(now-anim.s)/700), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; camera.position.lerpVectors(anim.p0,anim.p1,e); controls.target.lerpVectors(anim.t0,anim.t1,e); if(k>=1) anim=null; }
+  const g=reduceMotion.matches?.55:.35+.35*(1+Math.sin(now/420))/2;
+  pulse.forEach(m=>{ if(m.emissive){ if(m.color.getHex()===0xd4553c||m.color.getHex()===0xff8c6e){ m.emissive.setHex(0xff2a00); } m.emissiveIntensity=g; } });
+  controls.update(); renderer.render(scene,camera); placeLabels(); requestAnimationFrame(loop);
+}
+
+/* ===== 説明パネル ===== */
+const used=new Set();
+function cite(k){ used.add(k); return ` <span class="cite">［${[...used].indexOf(k)+1}］</span>`; }
+function line(x){ if(typeof x==="function") x=x(S); if(Array.isArray(x)) return `<li>${x[0]}${cite(x[1])}</li>`; return `<li>${x}</li>`; }
+function renderPanel(){
+  const c=C[S.c]; used.clear();
+  const now=c.now.map(line).join(""), know=c.know.map(line).join(""), todo=c.todo.map(line).join("");
+  document.getElementById("panel").innerHTML=`
+    <div><div class="eyebrow">今日の検査から考えられること</div><h2>${c.title(S)}</h2><div class="term">専門用語：${c.term}</div></div>
+    <div class="blk"><h3>体の中で起きていること</h3><ul>${now}</ul></div>
+    <div class="blk"><h3>知っておいてほしいこと</h3><ul>${know}</ul></div>
+    <div class="blk"><h3>これからやること</h3><ul>${todo}</ul></div>
+    ${c.red?REDBOX:""}
+    <div class="foot"><span>根拠</span><ol>${[...used].map(k=>`<li>${SRC[k]}</li>`).join("")}</ol></div>`;
+}
+
+/* ===== 操作 ===== */
+function syncUi(){
+  document.getElementById("conds").innerHTML=Object.entries(C).map(([k,v])=>`<button type="button" class="chip" data-c="${k}" aria-pressed="${S.c===k}">${v.chip}</button>`).join("");
+  document.querySelectorAll("#sideSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.side===S.side)));
+  document.querySelectorAll("#lvSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lv===S.lv)));
+  document.getElementById("lvWrap").hidden=S.c!=="ldh";
+  document.getElementById("tgMus").setAttribute("aria-pressed",String(S.allMus));
+  document.getElementById("tgLab").setAttribute("aria-pressed",String(S.labels));
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.c){ S.c=b.dataset.c; S.view="auto"; }
+  else if(b.dataset.side) S.side=b.dataset.side;
+  else if(b.dataset.lv) S.lv=b.dataset.lv;
+  else if(b.dataset.view){ setView(b.dataset.view,true); return; }
+  else if(b.id==="tgMus") S.allMus=!S.allMus;
+  else if(b.id==="tgLab") S.labels=!S.labels;
+  else return;
+  syncUi(); if(Object.keys(meshes).length) apply(); else renderPanel();
+});
+window.addEventListener("hashchange",()=>{ readHash(); syncUi(); if(Object.keys(meshes).length) apply(); });
+
+readHash(); syncUi(); renderPanel(); resize();
+camera.position.copy(viewFor("auto").p); controls.target.copy(viewFor("auto").t);
+const loadEl=document.getElementById("loading");
+fetch("parts.txt").then(r=>{ if(!r.ok) throw new Error(r.status); const total=+r.headers.get("Content-Length")||0; if(!r.body||!total) return r.text();
+  const rd=r.body.getReader(), chunks=[]; let got=0;
+  const pump=()=>rd.read().then(({done,value})=>{ if(done){ const out=new Uint8Array(got); let o=0; chunks.forEach(c=>{out.set(c,o);o+=c.length;}); return new TextDecoder().decode(out); } chunks.push(value); got+=value.length; loadEl.textContent=`3Dの体を読み込んでいます… ${Math.round(got/total*100)}%`; return pump(); });
+  return pump(); })
+ .then(txt=>{ const bin=atob(txt.trim()), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i); buildMeshes(u8.buffer); loadEl.hidden=true; apply(); requestAnimationFrame(loop); })
+ .catch(()=>{ loadEl.textContent="3Dの体を読み込めませんでした。ページを開き直してください。"; });
+</script>
+</body></html>
