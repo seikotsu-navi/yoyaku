@@ -12,7 +12,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>経過の記録（スタッフ用）</title>
-<!-- 経過の記録（スタッフ用） kiroku.html v1.4（2026-11-30）
+<!-- 経過の記録（スタッフ用） kiroku.html v1.5（2026-12-05）
+     v1.5：スマホがない・忘れた方の受付。一覧の「受付する」で来院済みに。「予約なしの方を受付する」で会員から選ぶか名前を入れて受付（Selflog.gs v2.7 が必要）
      v1.4：患者さんが受付QRで答えた「おうちでの様子」を表示。患者さんが「前回のあと」を答えた日は、その質問を出さない
      v1.3：新しく気になる症状「あり」で内容を書ける／つらい動作は「部位」と「動き（屈曲・伸展・側屈・回旋）」を選ぶ
      v1.2：施術の前と後の両方を記録する（施術前→施術後の順。一覧に「施術後まだ」と出る）
@@ -35,6 +36,12 @@ h1{font-size:20px;margin:0}
 .list{display:flex;flex-direction:column;gap:8px}
 .pt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;color:inherit;cursor:pointer}
 .pt:active{transform:scale(.99)}
+.prow{display:flex;gap:8px;align-items:stretch}.prow .pt{flex:1}
+.ck{flex:0 0 auto;border:none;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;padding:0 14px;cursor:pointer;min-width:86px}
+.ck:disabled{opacity:.5}
+.wk-list{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;margin:8px 0}
+.wk-list button{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer}
+.wk-list small{color:var(--sub);margin-left:8px}
 .pt .t{font-weight:700;min-width:52px;color:var(--sub)}
 .pt .n{font-weight:700;flex:1}
 .tag{font-size:12px;border-radius:999px;padding:2px 10px;background:var(--surface2);color:var(--sub);white-space:nowrap}
@@ -136,7 +143,7 @@ textarea.note{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--l
 
   function listView() {
     const d = LIST;
-    const items = d.list.map((p, i) => `<button class="pt" data-i="${i}">
+    const items = d.list.map((p, i) => `<div class="prow"><button class="pt" data-i="${i}">
         <span class="t">${esc(p.time)}</span>
         <span class="n">${esc(p.name)}</span>
         ${p.linked === false ? '<span class="tag red">会員につながっていません</span>' : ''}
@@ -145,13 +152,58 @@ textarea.note{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--l
         ${p.pat ? '<span class="tag ok">患者さん回答済み</span>' : ''}
         ${p.done ? `<span class="tag ok">施術前 ${esc(p.done.pain)}</span>` : ''}
         ${p.post ? `<span class="tag ok">施術後 ${esc(p.post.pain)}</span>` : (p.done ? '<span class="tag new">施術後まだ</span>' : '')}
-      </button>`).join('');
+        ${p.status === '来院済み' ? '<span class="tag ok">受付済み</span>' : ''}
+      </button>${p.status === '来院済み' ? '' : `<button class="ck" data-ck="${p.row}">受付する</button>`}</div>`).join('');
     $app.innerHTML = `<header><h1>経過の記録</h1><span class="date">${esc(d.date)}</span></header>
       <p class="sub" style="margin:0 0 10px">施術の前と後に患者さんに聞いて、答えた数を入れます。記録すると予約は「来院済み」になります。</p>
       <div class="list">${items || '<section class="card"><p class="sub">今日の予約はまだありません。</p></section>'}</div>
+      <button class="btn" id="walkin" style="margin-top:12px">予約なしの方を受付する</button>
+      <p class="sub" style="margin:6px 0 10px">スマホがない・忘れた方は、ここで受付します（受付QRと同じく「来院済み」になります）。</p>
       <button class="btn sub" id="reload">読み込み直す</button>`;
+    $app.querySelectorAll('.ck').forEach((b) => { b.onclick = async () => {
+      b.disabled = true; b.textContent = '受付中…';
+      try { const r = await ask({ op: 'checkin', row: b.dataset.ck }); if (r && r.ok) { LIST = r; listView(); } else { alert((r && r.msg) || '受付できませんでした。'); b.disabled = false; b.textContent = '受付する'; } }
+      catch (e) { b.disabled = false; b.textContent = 'もう一度'; }
+    }; });
+    document.getElementById('walkin').onclick = walkinView;
     $app.querySelectorAll('.pt').forEach((b) => { b.onclick = () => formView(d.list[Number(b.dataset.i)]); });
     document.getElementById('reload').onclick = load;
+  }
+
+  // ===== 予約なしの方の受付（2026-12-05）=====
+  function walkinView() {
+    const ms = (LIST && LIST.members) || [];
+    $app.innerHTML = `<header><h1>予約なしの方を受付</h1></header>
+      <section class="card"><p class="h">会員から選ぶ</p>
+        <input type="search" id="q" placeholder="お名前の一部か、電話の下4けたで探す（例：立花・1234）" autocomplete="off">
+        <div class="wk-list" id="wl"></div>
+      </section>
+      <section class="card"><p class="h">会員にいない方（初めての方など）</p>
+        <input type="text" id="wn" placeholder="お名前" maxlength="40">
+        <button class="btn" id="wgo" style="margin-top:8px">この名前で受付する</button>
+      </section>
+      <p class="err" id="werr" hidden></p>
+      <button class="btn sub" id="back">もどる</button>`;
+    const kana = (t) => String(t || '').replace(/[\s　]/g, '').replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+    const draw = () => {
+      const q = kana(document.getElementById('q').value);
+      const hit = ms.filter((m) => !q || kana(m.name).indexOf(q) >= 0 || (m.tel4 && m.tel4 === q)).slice(0, 30);
+      document.getElementById('wl').innerHTML = hit.map((m) => `<button type="button" data-no="${esc(m.no)}">${esc(m.name)}<small>${m.tel4 ? '電話 …' + esc(m.tel4) : ''}</small></button>`).join('') || '<p class="sub">見つかりません。下の「会員にいない方」から受付してください。</p>';
+    };
+    const send = async (params, el) => {
+      if (el) { el.disabled = true; }
+      try {
+        const r = await ask(Object.assign({ op: 'walkin' }, params));
+        if (r && r.ok) { LIST = r; listView(); return; }
+        const er = document.getElementById('werr'); er.textContent = (r && r.msg) || '受付できませんでした。'; er.hidden = false;
+      } catch (e) { const er = document.getElementById('werr'); er.textContent = 'つながりませんでした。もう一度押してください。'; er.hidden = false; }
+      if (el) el.disabled = false;
+    };
+    document.getElementById('q').oninput = draw;
+    document.getElementById('wl').onclick = (e) => { const b = e.target.closest('[data-no]'); if (!b) return; if (confirm(b.textContent.trim() + ' さんを受付しますか？')) send({ mno: b.dataset.no }, b); };
+    document.getElementById('wgo').onclick = (e) => { const n = document.getElementById('wn').value.trim(); if (!n) return; send({ wname: n }, e.target); };
+    document.getElementById('back').onclick = listView;
+    draw();
   }
 
   const nums = (name, val) => `<div class="nums" data-name="${name}">${Array.from({ length: 11 }, (_, i) => `<button type="button" data-v="${i}" class="${val === i ? 'on' : ''}">${i}</button>`).join('')}</div>`;
