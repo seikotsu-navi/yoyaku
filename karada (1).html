@@ -1,0 +1,629 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><title>からだの状態説明</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#eef2f1; --surface:#ffffff; --surface-2:#e3e9e7; --line:#cfd8d5;
+  --fg:#1b2422; --muted:#56645f;
+  --accent:#1f6f63; --accent-soft:#d6ebe6; --on-accent:#ffffff;
+  --hot:#c4432b; --hot-soft:#f7e0d9; --nerve:#b88a00; --nerve-soft:#f5ebc8;
+  --warn:#9a5d00; --warn-soft:#f7ead0;
+  --stage:#141b1a; --stage-2:#26302e; --stage-fg:#e8efec; --stage-muted:#9fb0ab;
+  --f-display:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;
+  --f-body:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111716; --surface:#192120; --surface-2:#222c2a; --line:#33403c;
+  --fg:#e4ebe8; --muted:#9aa9a4;
+  --accent:#5cbfad; --accent-soft:#1f3a35; --on-accent:#0d1a17;
+  --hot:#f08a72; --hot-soft:#3d2620; --nerve:#e6c04a; --nerve-soft:#3a3115;
+  --warn:#e3a94a; --warn-soft:#3a2e17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111716; --surface:#192120; --surface-2:#222c2a; --line:#33403c;
+  --fg:#e4ebe8; --muted:#9aa9a4;
+  --accent:#5cbfad; --accent-soft:#1f3a35; --on-accent:#0d1a17;
+  --hot:#f08a72; --hot-soft:#3d2620; --nerve:#e6c04a; --nerve-soft:#3a3115;
+  --warn:#e3a94a; --warn-soft:#3a2e17; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 24px}
+.app{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+header.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+header.bar h1{font-family:var(--f-display);font-size:1.3rem;margin:0;letter-spacing:.02em}
+header.bar h1 small{font-family:var(--f-body);font-weight:500;font-size:.8rem;color:var(--muted);margin-left:10px}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:.88rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-size:.85rem;border:0;border-left:1px solid var(--line);background:var(--surface);color:var(--fg);padding:7px 12px;cursor:pointer;min-height:40px}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg);font-weight:700}
+.seglabel{font-size:.75rem;color:var(--muted);font-weight:700;letter-spacing:.06em;margin-right:2px}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+
+/* 3Dの舞台：ライトボックス。テーマに関係なく暗い面で、骨と筋の色を正しく見せる */
+.stage{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 35%,var(--stage-2),var(--stage));height:min(74vh,720px);min-height:420px;color:var(--stage-fg)}
+@media (max-width:900px){.stage{height:58vh;min-height:360px}}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.views{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+.views button,.toggles button{font:inherit;font-size:.8rem;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,13,.55);color:var(--stage-fg);border-radius:8px;padding:6px 10px;cursor:pointer;backdrop-filter:blur(6px)}
+.views button[aria-pressed="true"],.toggles button[aria-pressed="true"]{background:rgba(255,255,255,.9);color:#141b1a;font-weight:700}
+.toggles{position:absolute;right:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.legend{position:absolute;left:12px;bottom:12px;display:flex;gap:12px;flex-wrap:wrap;font-size:.75rem;color:var(--stage-muted);background:rgba(10,14,13,.55);padding:6px 10px;border-radius:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.hint{position:absolute;right:12px;bottom:12px;font-size:.72rem;color:var(--stage-muted)}
+.labels{position:absolute;inset:0;pointer-events:none}
+.lab{position:absolute;transform:translate(-50%,-100%);font-size:.78rem;font-weight:700;white-space:nowrap;color:#141b1a;background:rgba(255,255,255,.92);border-radius:6px;padding:2px 8px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.lab::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:14px;background:rgba(255,255,255,.8)}
+.lab.n{background:#f4d35e}
+.lab.h{background:#ff9b84}
+[hidden]{display:none!important}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font-size:.9rem;color:var(--stage-muted)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{font-size:.72rem;letter-spacing:.12em;font-weight:700;color:var(--accent)}
+.panel h2{word-break:auto-phrase;font-family:var(--f-display);font-size:1.45rem;line-height:1.35;margin:2px 0 0;text-wrap:balance}
+.term{font-size:.82rem;color:var(--muted)}
+.blk h3{font-size:.8rem;letter-spacing:.08em;color:var(--muted);margin:0 0 6px;font-weight:700}
+.blk ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;max-width:62ch}
+.blk li{font-size:1rem}
+.blk .cite{font-family:var(--f-num);font-size:.7rem;color:var(--muted);white-space:nowrap}
+.redbox{background:var(--warn-soft);border-radius:10px;padding:10px 12px;font-size:.9rem}
+.redbox b{color:var(--warn)}
+.foot{font-size:.72rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.foot ol{margin:0;padding-left:1.4em}
+.note{font-size:.78rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+@media (prefers-reduced-motion:reduce){.chip,.seg button{transition:none}}
+
+.regs{display:flex;flex-wrap:wrap;gap:6px}
+.reg{font:inherit;font-size:.85rem;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);padding:6px 10px;cursor:pointer;min-height:40px}
+.reg[aria-pressed="true"]{color:var(--fg);border-bottom-color:var(--accent);font-weight:700}
+.sidenote{font-size:.75rem;color:var(--muted)}
+@media (max-width:700px){.toggles{top:54px;right:auto;left:12px;justify-content:flex-start}.hint{display:none}.legend{right:12px;gap:8px;font-size:.7rem}}
+</style>
+
+<div class="app">
+  <header class="bar">
+    <h1>からだの状態説明</h1>
+    <nav class="regs" id="regs" aria-label="部位"></nav>
+  </header>
+  <div class="chips" id="conds" role="group" aria-label="考えられる状態"></div>
+  <div class="ctrls">
+    <span class="seglabel">症状の側</span>
+    <div class="seg" id="sideSeg"><button type="button" data-side="r">右</button><button type="button" data-side="l">左</button><button type="button" data-side="b">両方</button></div>
+    <span class="sidenote" id="sideNote" hidden>両側のときは、右側で説明します</span>
+    <span id="lvWrap" hidden><span class="seglabel" style="margin-left:10px">高さ</span><span class="seg" id="lvSeg"></span></span>
+  </div>
+
+  <div class="main">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="からだの3Dモデル。ドラッグで回転、ピンチで拡大"></canvas>
+      <div class="labels" id="labels"></div>
+      <div class="views" id="views">
+        <button type="button" data-view="back">後ろから</button><button type="button" data-view="side">横から</button><button type="button" data-view="front">前から</button><button type="button" data-view="auto">おすすめ</button>
+      </div>
+      <div class="toggles"><button type="button" id="tgMus" aria-pressed="false">まわりの筋肉も見る</button><button type="button" id="tgLab" aria-pressed="true">名前</button></div>
+      <div class="legend"><span><i style="background:#ff6b4a"></i>負担がかかっている所</span><span><i style="background:#f4c430"></i>神経（模式図）</span><span><i style="background:#2fc2a8"></i>運動で鍛える所</span></div>
+      <div class="hint">ドラッグで回す・2本指で拡大</div>
+      <div class="loading" id="loading">3Dの体を読み込んでいます…</div>
+    </div>
+    <article class="panel" id="panel" aria-live="polite"></article>
+  </div>
+  <p class="note">3Dの骨・筋肉：BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International（一部を軽量化・切り取り）。神経・靭帯・半月板・足底腱膜・関節の印は院で加えた模式図で、実際の太さ・位置とは異なります。この画面は施術者が説明に使う資料で、医師の診断に代わるものではありません。</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const META = {"lumbar":{"scale":292.6688504640225,"center":[-0.6848345398046973,-70.81731056605656,853.1148343507413],"parts":[{"k":"t11","n":"第11胸椎","t":"bone","vo":0,"vc":1650,"io":9900,"ic":9900,"i32":false},{"k":"t12","n":"第12胸椎","t":"bone","vo":29700,"vc":2200,"io":42900,"ic":13200,"i32":false},{"k":"rib12_r","n":"第12肋骨（右）","t":"bone","vo":69300,"vc":881,"io":74588,"ic":5274,"i32":false},{"k":"rib12_l","n":"第12肋骨（左）","t":"bone","vo":85136,"vc":882,"io":90428,"ic":5280,"i32":false},{"k":"l1","n":"第1腰椎","t":"bone","vo":100988,"vc":3850,"io":124088,"ic":23100,"i32":false},{"k":"l2","n":"第2腰椎","t":"bone","vo":170288,"vc":3473,"io":191128,"ic":20838,"i32":false},{"k":"l3","n":"第3腰椎","t":"bone","vo":232804,"vc":3850,"io":255904,"ic":23100,"i32":false},{"k":"l4","n":"第4腰椎","t":"bone","vo":302104,"vc":3849,"io":325200,"ic":23094,"i32":false},{"k":"l5","n":"第5腰椎","t":"bone","vo":371388,"vc":3850,"io":394488,"ic":23100,"i32":false},{"k":"d_t12","n":"椎間板（T12/L1）","t":"disc","vo":440688,"vc":662,"io":444660,"ic":3960,"i32":false},{"k":"dl1l2","n":"椎間板（L1/L2）","t":"disc","vo":452580,"vc":989,"io":458516,"ic":5940,"i32":false},{"k":"dl2l3","n":"椎間板（L2/L3）","t":"disc","vo":470396,"vc":991,"io":476344,"ic":5934,"i32":false},{"k":"dl3l4","n":"椎間板（L3/L4）","t":"disc","vo":488212,"vc":992,"io":494164,"ic":5940,"i32":false},{"k":"dl4l5","n":"椎間板（L4/L5）","t":"disc","vo":506044,"vc":992,"io":511996,"ic":5940,"i32":false},{"k":"dl5s1","n":"椎間板（L5/S1）","t":"disc","vo":523876,"vc":992,"io":529828,"ic":5940,"i32":false},{"k":"sacrum","n":"仙骨","t":"bone","vo":541708,"vc":6585,"io":581220,"ic":39594,"i32":false},{"k":"hip_r","n":"寛骨（右）","t":"bone","vo":660408,"vc":4858,"io":689556,"ic":29148,"i32":false},{"k":"hip_l","n":"寛骨（左）","t":"bone","vo":747852,"vc":4735,"io":776264,"ic":28410,"i32":false},{"k":"femur_r","n":"大腿骨（右）","t":"bone","vo":833084,"vc":3318,"io":852992,"ic":19800,"i32":false},{"k":"femur_l","n":"大腿骨（左）","t":"bone","vo":892592,"vc":3320,"io":912512,"ic":19800,"i32":false},{"k":"multifidus_r","n":"多裂筋（右）","t":"muscle","vo":952112,"vc":4440,"io":978752,"ic":26397,"i32":false},{"k":"multifidus_l","n":"多裂筋（左）","t":"muscle","vo":1031548,"vc":4428,"io":1058116,"ic":26397,"i32":false},{"k":"iliocost_r","n":"腰腸肋筋（右）","t":"muscle","vo":1110912,"vc":4435,"io":1137524,"ic":26397,"i32":false},{"k":"iliocost_l","n":"腰腸肋筋（左）","t":"muscle","vo":1190320,"vc":4432,"io":1216912,"ic":26400,"i32":false},{"k":"longiss_r","n":"胸最長筋（右）","t":"muscle","vo":1269712,"vc":4453,"io":1296432,"ic":26400,"i32":false},{"k":"longiss_l","n":"胸最長筋（左）","t":"muscle","vo":1349232,"vc":4461,"io":1376000,"ic":26394,"i32":false},{"k":"ql_r","n":"腰方形筋（右）","t":"muscle","vo":1428788,"vc":2756,"io":1445324,"ic":16500,"i32":false},{"k":"ql_l","n":"腰方形筋（左）","t":"muscle","vo":1478324,"vc":2761,"io":1494892,"ic":16494,"i32":false},{"k":"psoas_r","n":"大腰筋（右）","t":"muscle","vo":1527880,"vc":3899,"io":1551276,"ic":23100,"i32":false},{"k":"psoas_l","n":"大腰筋（左）","t":"muscle","vo":1597476,"vc":3849,"io":1620572,"ic":23100,"i32":false},{"k":"iliacus_r","n":"腸骨筋（右）","t":"muscle","vo":1666772,"vc":2759,"io":1683328,"ic":16494,"i32":false},{"k":"iliacus_l","n":"腸骨筋（左）","t":"muscle","vo":1716316,"vc":2765,"io":1732908,"ic":16500,"i32":false},{"k":"gmax_r","n":"大殿筋（右）","t":"muscle","vo":1765908,"vc":4398,"io":1792296,"ic":26400,"i32":false},{"k":"gmax_l","n":"大殿筋（左）","t":"muscle","vo":1845096,"vc":4398,"io":1871484,"ic":26400,"i32":false},{"k":"gmed_r","n":"中殿筋（右）","t":"muscle","vo":1924284,"vc":3850,"io":1947384,"ic":23100,"i32":false},{"k":"gmed_l","n":"中殿筋（左）","t":"muscle","vo":1993584,"vc":3852,"io":2016696,"ic":23100,"i32":false},{"k":"gmin_r","n":"小殿筋（右）","t":"muscle","vo":2062896,"vc":2751,"io":2079404,"ic":16500,"i32":false},{"k":"gmin_l","n":"小殿筋（左）","t":"muscle","vo":2112404,"vc":2751,"io":2128912,"ic":16494,"i32":false},{"k":"piri_r","n":"梨状筋（右）","t":"muscle","vo":2161900,"vc":2209,"io":2175156,"ic":13194,"i32":false},{"k":"piri_l","n":"梨状筋（左）","t":"muscle","vo":2201544,"vc":2201,"io":2214752,"ic":13194,"i32":false},{"k":"gsup_r","n":"上双子筋（右）","t":"muscle","vo":2241140,"vc":678,"io":2245208,"ic":3960,"i32":false},{"k":"gsup_l","n":"上双子筋（左）","t":"muscle","vo":2253128,"vc":670,"io":2257148,"ic":3960,"i32":false},{"k":"ginf_r","n":"下双子筋（右）","t":"muscle","vo":2265068,"vc":882,"io":2270360,"ic":5280,"i32":false},{"k":"ginf_l","n":"下双子筋（左）","t":"muscle","vo":2280920,"vc":881,"io":2286208,"ic":5274,"i32":false},{"k":"oi_r","n":"内閉鎖筋（右）","t":"muscle","vo":2296756,"vc":2207,"io":2310000,"ic":13194,"i32":false},{"k":"oi_l","n":"内閉鎖筋（左）","t":"muscle","vo":2336388,"vc":2202,"io":2349600,"ic":13200,"i32":false}],"marks":{"L5":[[-6,-64,968],[-12,-66,945],[-22,-68,922],[-32,-78,905],[-44,-90,884]],"S1":[[-6,-62,930],[-10,-62,905],[-20,-70,888],[-30,-86,878],[-48,-88,864]],"L4":[[-20,-68,962],[-32,-80,936],[-40,-90,906],[-46,-92,880]],"sciatic":[[-46,-92,880],[-58,-84,848],[-70,-64,826],[-82,-32,804],[-90,-28,775],[-98,-40,730],[-103,-52,680],[-100,-60,630],[-96,-64,575]],"clu1":[[-38,-22,1015],[-55,-30,985],[-68,-47,966],[-76,-40,940],[-86,-22,900]],"clu2":[[-46,-20,1020],[-63,-30,990],[-77,-53,970],[-86,-45,945],[-96,-26,905]],"clu3":[[-30,-24,1005],[-46,-30,975],[-58,-43,960],[-66,-34,935],[-74,-18,900]],"crest":[-72,-44,968],"crest_lab":[-90,-50,955],"hern_l4l5":[-11,-71,951],"hern_l5s1":[-11,-62,918],"lss_ring":[0,-63,952],"canal_lab":[0,-63,1000],"lab_multifidus":[-16,-30,915],"lab_longiss":[-30,-20,1060],"lab_ql":[-62,-48,1010],"lab_piri":[-95,-50,860],"lab_oi":[-100,-45,800]}},"neck":{"scale":168.02378562969662,"center":[-0.6601180333882439,-78.87234381641454,1442.47998046875],"parts":[{"k":"occ","n":"後頭骨","t":"bone","vo":0,"vc":3897,"io":23384,"ic":23394,"i32":false},{"k":"par_r","n":"頭頂骨","t":"bone","vo":70172,"vc":1985,"io":82084,"ic":11700,"i32":false},{"k":"par_l","n":"頭頂骨","t":"bone","vo":105484,"vc":1987,"io":117408,"ic":11697,"i32":false},{"k":"temp_r","n":"側頭骨","t":"bone","vo":140804,"vc":2598,"io":156392,"ic":15600,"i32":false},{"k":"temp_l","n":"側頭骨","t":"bone","vo":187592,"vc":2601,"io":203200,"ic":15600,"i32":false},{"k":"c1","n":"第1頸椎（環椎）","t":"bone","vo":234400,"vc":3082,"io":252892,"ic":18516,"i32":false},{"k":"c2","n":"第2頸椎（軸椎）","t":"bone","vo":289924,"vc":3246,"io":309400,"ic":19500,"i32":false},{"k":"c3","n":"第3頸椎","t":"bone","vo":348400,"vc":2596,"io":363976,"ic":15600,"i32":false},{"k":"c4","n":"第4頸椎","t":"bone","vo":395176,"vc":2108,"io":407824,"ic":12672,"i32":false},{"k":"c5","n":"第5頸椎","t":"bone","vo":433168,"vc":2373,"io":447408,"ic":14262,"i32":false},{"k":"c6","n":"第6頸椎","t":"bone","vo":475932,"vc":2596,"io":491508,"ic":15600,"i32":false},{"k":"c7","n":"第7頸椎","t":"bone","vo":522708,"vc":2596,"io":538284,"ic":15600,"i32":false},{"k":"t1","n":"第1胸椎","t":"bone","vo":569484,"vc":1950,"io":581184,"ic":11700,"i32":false},{"k":"t2","n":"第2胸椎","t":"bone","vo":604584,"vc":1559,"io":613940,"ic":9354,"i32":false},{"k":"d23","n":"椎間板（C2/C3）","t":"disc","vo":632648,"vc":652,"io":636560,"ic":3900,"i32":false},{"k":"d34","n":"椎間板（C3/C4）","t":"disc","vo":644360,"vc":644,"io":648224,"ic":3900,"i32":false},{"k":"d45","n":"椎間板（C4/C5）","t":"disc","vo":656024,"vc":652,"io":659936,"ic":3900,"i32":false},{"k":"d56","n":"椎間板（C5/C6）","t":"disc","vo":667736,"vc":652,"io":671648,"ic":3900,"i32":false},{"k":"d67","n":"椎間板（C6/C7）","t":"disc","vo":679448,"vc":652,"io":683360,"ic":3900,"i32":false},{"k":"d7t1","n":"椎間板（C7/T1）","t":"disc","vo":691160,"vc":652,"io":695072,"ic":3900,"i32":false},{"k":"clav_r","n":"鎖骨","t":"bone","vo":702872,"vc":1562,"io":712244,"ic":9360,"i32":false},{"k":"clav_l","n":"鎖骨","t":"bone","vo":730964,"vc":1561,"io":740332,"ic":9354,"i32":false},{"k":"rib1_r","n":"第1肋骨","t":"bone","vo":759040,"vc":1302,"io":766852,"ic":7800,"i32":false},{"k":"rib1_l","n":"第1肋骨","t":"bone","vo":782452,"vc":1302,"io":790264,"ic":7800,"i32":false},{"k":"scap_r","n":"肩甲骨","t":"bone","vo":805864,"vc":3276,"io":825520,"ic":19497,"i32":false},{"k":"scap_l","n":"肩甲骨","t":"bone","vo":864516,"vc":3277,"io":884180,"ic":19500,"i32":false},{"k":"trap_r","n":"僧帽筋（上部）","t":"muscle","vo":923180,"vc":3245,"io":942652,"ic":19500,"i32":false},{"k":"trap_l","n":"僧帽筋（上部）","t":"muscle","vo":981652,"vc":3248,"io":1001140,"ic":19500,"i32":false},{"k":"levsc_r","n":"肩甲挙筋","t":"muscle","vo":1040140,"vc":1964,"io":1051924,"ic":11700,"i32":false},{"k":"levsc_l","n":"肩甲挙筋","t":"muscle","vo":1075324,"vc":1952,"io":1087036,"ic":11700,"i32":false},{"k":"splcap_r","n":"頭板状筋","t":"muscle","vo":1110436,"vc":2625,"io":1126188,"ic":15600,"i32":false},{"k":"splcap_l","n":"頭板状筋","t":"muscle","vo":1157388,"vc":2601,"io":1172996,"ic":15594,"i32":false},{"k":"splcer_r","n":"頸板状筋","t":"muscle","vo":1204184,"vc":1976,"io":1216040,"ic":11697,"i32":false},{"k":"splcer_l","n":"頸板状筋","t":"muscle","vo":1239436,"vc":1971,"io":1251264,"ic":11697,"i32":false},{"k":"sscap_r","n":"頭半棘筋","t":"muscle","vo":1274660,"vc":2564,"io":1290044,"ic":15600,"i32":false},{"k":"sscap_l","n":"頭半棘筋","t":"muscle","vo":1321244,"vc":2581,"io":1336732,"ic":15600,"i32":false},{"k":"sscer_r","n":"頸半棘筋","t":"muscle","vo":1367932,"vc":1952,"io":1379644,"ic":11700,"i32":false},{"k":"sscer_l","n":"頸半棘筋","t":"muscle","vo":1403044,"vc":1947,"io":1414728,"ic":11694,"i32":false},{"k":"scm_r","n":"胸鎖乳突筋","t":"muscle","vo":1438116,"vc":2588,"io":1453644,"ic":15600,"i32":false},{"k":"scm_l","n":"胸鎖乳突筋","t":"muscle","vo":1484844,"vc":2597,"io":1500428,"ic":15600,"i32":false},{"k":"scaa_r","n":"前斜角筋","t":"muscle","vo":1531628,"vc":1300,"io":1539428,"ic":7800,"i32":false},{"k":"scaa_l","n":"前斜角筋","t":"muscle","vo":1555028,"vc":1309,"io":1562884,"ic":7800,"i32":false},{"k":"scam_r","n":"中斜角筋","t":"muscle","vo":1578484,"vc":1560,"io":1587844,"ic":9354,"i32":false},{"k":"scam_l","n":"中斜角筋","t":"muscle","vo":1606552,"vc":1564,"io":1615936,"ic":9360,"i32":false},{"k":"scap2_r","n":"後斜角筋","t":"muscle","vo":1634656,"vc":1171,"io":1641684,"ic":7020,"i32":false},{"k":"scap2_l","n":"後斜角筋","t":"muscle","vo":1655724,"vc":1177,"io":1662788,"ic":7020,"i32":false},{"k":"lcol1_r","n":"頸長筋","t":"muscle","vo":1676828,"vc":778,"io":1681496,"ic":4674,"i32":false},{"k":"lcol1_l","n":"頸長筋","t":"muscle","vo":1690844,"vc":782,"io":1695536,"ic":4680,"i32":false},{"k":"lcol2_r","n":"頸長筋","t":"muscle","vo":1704896,"vc":1041,"io":1711144,"ic":6240,"i32":false},{"k":"lcol2_l","n":"頸長筋","t":"muscle","vo":1723624,"vc":1042,"io":1729876,"ic":6240,"i32":false},{"k":"lcol3_r","n":"頸長筋","t":"muscle","vo":1742356,"vc":781,"io":1747044,"ic":4674,"i32":false},{"k":"lcol3_l","n":"頸長筋","t":"muscle","vo":1756392,"vc":781,"io":1761080,"ic":4674,"i32":false},{"k":"lcap_r","n":"頭長筋","t":"muscle","vo":1770428,"vc":1299,"io":1778224,"ic":7794,"i32":false},{"k":"lcap_l","n":"頭長筋","t":"muscle","vo":1793812,"vc":1300,"io":1801612,"ic":7800,"i32":false},{"k":"rcpma_r","n":"大後頭直筋","t":"muscle","vo":1817212,"vc":781,"io":1821900,"ic":4674,"i32":false},{"k":"rcpma_l","n":"大後頭直筋","t":"muscle","vo":1831248,"vc":781,"io":1835936,"ic":4674,"i32":false},{"k":"rcpmi_r","n":"小後頭直筋","t":"muscle","vo":1845284,"vc":650,"io":1849184,"ic":3900,"i32":false},{"k":"rcpmi_l","n":"小後頭直筋","t":"muscle","vo":1856984,"vc":651,"io":1860892,"ic":3894,"i32":false},{"k":"ocs_r","n":"上頭斜筋","t":"muscle","vo":1868680,"vc":628,"io":1872448,"ic":3900,"i32":false},{"k":"ocs_l","n":"上頭斜筋","t":"muscle","vo":1880248,"vc":636,"io":1884064,"ic":3900,"i32":false},{"k":"oci_r","n":"下頭斜筋","t":"muscle","vo":1891864,"vc":782,"io":1896556,"ic":4680,"i32":false},{"k":"oci_l","n":"下頭斜筋","t":"muscle","vo":1905916,"vc":781,"io":1910604,"ic":4674,"i32":false}],"marks":{"root_C6":[[-5.0,-75.5,1414.6],[-13.8,-79.5,1410.6],[-27.8,-94.5,1404.6],[-48.0,-95.7,1388.6],[-90.0,-82.0,1340.0],[-145.0,-78.0,1318.0]],"disc_C6":[-9.0,-82.5,1410.6],"root_C7":[[-5.0,-70.3,1400.5],[-13.3,-74.3,1396.5],[-27.3,-89.3,1390.5],[-48.0,-91.7,1374.5],[-90.0,-82.0,1340.0],[-145.0,-78.0,1318.0]],"disc_C7":[-9.0,-77.3,1396.5],"root_C5":[[-5.0,-77.3,1430.0],[-11.9,-81.3,1426.0],[-25.9,-96.3,1420.0],[-48.0,-97.6,1404.0],[-90.0,-82.0,1340.0],[-145.0,-78.0,1318.0]],"disc_C5":[-9.0,-84.3,1426.0],"gon":[[-16.0,-53.2,1473.6],[-24.0,-43.2,1465.6],[-26.0,-33.2,1479.6],[-28.0,-29.2,1503.6],[-26.9,7.0,1550.4],[-30.9,3.0,1586.4]],"c12":[-22.0,-81.1,1473.6]}},"shoulder":{"scale":142.5,"center":[-97.23082886568055,-84.44488453302158,1282.5],"parts":[{"k":"scap_r","n":"肩甲骨","t":"bone","vo":0,"vc":5201,"io":31208,"ic":31194,"i32":false},{"k":"clav_r","n":"鎖骨","t":"bone","vo":93596,"vc":1952,"io":105308,"ic":11700,"i32":false},{"k":"hum_r","n":"上腕骨","t":"bone","vo":128708,"vc":4686,"io":156824,"ic":27462,"i32":false},{"k":"rib1_r","n":"第1肋骨","t":"bone","vo":211748,"vc":1172,"io":218780,"ic":7020,"i32":false},{"k":"rib2_r","n":"第2肋骨","t":"bone","vo":232820,"vc":1172,"io":239852,"ic":7020,"i32":false},{"k":"rib3_r","n":"第3肋骨","t":"bone","vo":253892,"vc":1172,"io":260924,"ic":7020,"i32":false},{"k":"rib4_r","n":"第4肋骨","t":"bone","vo":274964,"vc":1172,"io":281996,"ic":7020,"i32":false},{"k":"rib5_r","n":"第5肋骨","t":"bone","vo":296036,"vc":1172,"io":303068,"ic":7020,"i32":false},{"k":"c7","n":"第7頸椎","t":"bone","vo":317108,"vc":1556,"io":326444,"ic":9360,"i32":false},{"k":"t1","n":"第1胸椎","t":"bone","vo":345164,"vc":1299,"io":352960,"ic":7794,"i32":false},{"k":"t2","n":"第2胸椎","t":"bone","vo":368548,"vc":1169,"io":375564,"ic":7014,"i32":false},{"k":"t3","n":"第3胸椎","t":"bone","vo":389592,"vc":1170,"io":396612,"ic":7020,"i32":false},{"k":"t4","n":"第4胸椎","t":"bone","vo":410652,"vc":1170,"io":417672,"ic":7020,"i32":false},{"k":"supra_r","n":"棘上筋","t":"muscle","vo":431712,"vc":3251,"io":451220,"ic":19494,"i32":false},{"k":"infra_r","n":"棘下筋","t":"muscle","vo":490208,"vc":3253,"io":509728,"ic":19500,"i32":false},{"k":"tmin_r","n":"小円筋","t":"muscle","vo":548728,"vc":1562,"io":558100,"ic":9360,"i32":false},{"k":"subsc_r","n":"肩甲下筋","t":"muscle","vo":576820,"vc":3227,"io":596184,"ic":19494,"i32":false},{"k":"tmaj_r","n":"大円筋","t":"muscle","vo":635172,"vc":1951,"io":646880,"ic":11694,"i32":false},{"k":"delt_m_r","n":"三角筋（中部）","t":"muscle","vo":670268,"vc":2605,"io":685900,"ic":15600,"i32":false},{"k":"delt_a_r","n":"三角筋（前部）","t":"muscle","vo":717100,"vc":2341,"io":731148,"ic":14034,"i32":false},{"k":"delt_p_r","n":"三角筋（後部）","t":"muscle","vo":759216,"vc":2348,"io":773304,"ic":14040,"i32":false},{"k":"bic_l_r","n":"上腕二頭筋（長頭）","t":"muscle","vo":801384,"vc":1995,"io":813356,"ic":11697,"i32":false},{"k":"bic_s_r","n":"上腕二頭筋（短頭）","t":"muscle","vo":836752,"vc":1738,"io":847180,"ic":10137,"i32":false},{"k":"pmin_r","n":"小胸筋","t":"muscle","vo":867456,"vc":1567,"io":876860,"ic":9360,"i32":false},{"k":"trap_d_r","n":"僧帽筋（上部）","t":"muscle","vo":895580,"vc":2387,"io":909904,"ic":14034,"i32":false},{"k":"trap_t_r","n":"僧帽筋（中部）","t":"muscle","vo":937972,"vc":1963,"io":949752,"ic":11700,"i32":false},{"k":"trap_a_r","n":"僧帽筋（下部）","t":"muscle","vo":973152,"vc":1989,"io":985088,"ic":11694,"i32":false},{"k":"levsc_r","n":"肩甲挙筋","t":"muscle","vo":1008476,"vc":1349,"io":1016572,"ic":7797,"i32":false},{"k":"serr_r","n":"前鋸筋","t":"muscle","vo":1032168,"vc":3266,"io":1051764,"ic":19500,"i32":false},{"k":"rhmaj_r","n":"大菱形筋","t":"muscle","vo":1090764,"vc":1562,"io":1100136,"ic":9360,"i32":false},{"k":"rhmin_r","n":"小菱形筋","t":"muscle","vo":1118856,"vc":1050,"io":1125156,"ic":6240,"i32":false},{"k":"corb_r","n":"烏口腕筋","t":"muscle","vo":1137636,"vc":1178,"io":1144704,"ic":7020,"i32":false}],"marks":{"gh":[-156.6,-68.6,1328.0],"hc":[-164.7,-73.5,1326.0],"gl":[-148.6,-63.7,1330.0],"bursa":[-168.7,-71.5,1343.5],"acj":[-150.0,-64.3,1362.0],"ant":[-153.4,-80.6,1328.8]}},"elbow":{"scale":243.385986328125,"center":[-247.03160596338657,-114.88654970075822,906.614013671875],"parts":[{"k":"hum_r","n":"上腕骨","t":"bone","vo":0,"vc":3778,"io":22668,"ic":22023,"i32":false},{"k":"rad_r","n":"橈骨","t":"bone","vo":66716,"vc":1404,"io":75140,"ic":8412,"i32":false},{"k":"uln_r","n":"尺骨","t":"bone","vo":91964,"vc":1798,"io":102752,"ic":10776,"i32":false},{"k":"scaph_r","n":"舟状骨","t":"bone","vo":124304,"vc":539,"io":127540,"ic":3222,"i32":false},{"k":"lun_r","n":"月状骨","t":"bone","vo":133984,"vc":434,"io":136588,"ic":2592,"i32":false},{"k":"triq_r","n":"三角骨","t":"bone","vo":141772,"vc":354,"io":143896,"ic":2112,"i32":false},{"k":"pis_r","n":"豆状骨","t":"bone","vo":148120,"vc":200,"io":149320,"ic":1188,"i32":false},{"k":"trapm_r","n":"大菱形骨","t":"bone","vo":151696,"vc":515,"io":154788,"ic":3078,"i32":false},{"k":"trapd_r","n":"小菱形骨","t":"bone","vo":160944,"vc":310,"io":162804,"ic":1848,"i32":false},{"k":"cap_r","n":"有頭骨","t":"bone","vo":166500,"vc":644,"io":170364,"ic":3852,"i32":false},{"k":"ham_r","n":"有鉤骨","t":"bone","vo":178068,"vc":577,"io":181532,"ic":3450,"i32":false},{"k":"mc1_r","n":"中手骨","t":"bone","vo":188432,"vc":652,"io":192344,"ic":3900,"i32":false},{"k":"mc2_r","n":"中手骨","t":"bone","vo":200144,"vc":651,"io":204052,"ic":3894,"i32":false},{"k":"mc3_r","n":"中手骨","t":"bone","vo":211840,"vc":651,"io":215748,"ic":3894,"i32":false},{"k":"mc4_r","n":"中手骨","t":"bone","vo":223536,"vc":652,"io":227448,"ic":3900,"i32":false},{"k":"mc5_r","n":"中手骨","t":"bone","vo":235248,"vc":652,"io":239160,"ic":3900,"i32":false},{"k":"ecrb_r","n":"短橈側手根伸筋","t":"muscle","vo":246960,"vc":2347,"io":261044,"ic":14040,"i32":false},{"k":"ecrl_r","n":"長橈側手根伸筋","t":"muscle","vo":289124,"vc":2349,"io":303220,"ic":14034,"i32":false},{"k":"edc_r","n":"総指伸筋","t":"muscle","vo":331288,"vc":2599,"io":346884,"ic":15600,"i32":false},{"k":"brad_r","n":"腕橈骨筋","t":"muscle","vo":378084,"vc":2345,"io":392156,"ic":14037,"i32":false},{"k":"sup_r","n":"回外筋","t":"muscle","vo":420232,"vc":1304,"io":428056,"ic":7800,"i32":false},{"k":"anc_r","n":"肘筋","t":"muscle","vo":443656,"vc":782,"io":448348,"ic":4680,"i32":false},{"k":"fcr_r","n":"橈側手根屈筋","t":"muscle","vo":457708,"vc":1956,"io":469444,"ic":11700,"i32":false},{"k":"fcu_h_r","n":"尺側手根屈筋","t":"muscle","vo":492844,"vc":1689,"io":502980,"ic":10140,"i32":false},{"k":"fcu_u_r","n":"尺側手根屈筋","t":"muscle","vo":523260,"vc":1671,"io":533288,"ic":10134,"i32":false},{"k":"pl_r","n":"長掌筋","t":"muscle","vo":553556,"vc":1164,"io":560540,"ic":7020,"i32":false},{"k":"fds_h_r","n":"浅指屈筋","t":"muscle","vo":574580,"vc":1951,"io":586288,"ic":11694,"i32":false},{"k":"fds_r_r","n":"浅指屈筋","t":"muscle","vo":609676,"vc":1172,"io":616708,"ic":7020,"i32":false},{"k":"fdp_r","n":"深指屈筋","t":"muscle","vo":630748,"vc":2607,"io":646392,"ic":15594,"i32":false},{"k":"fpl_r","n":"長母指屈筋","t":"muscle","vo":677580,"vc":1548,"io":686868,"ic":9360,"i32":false},{"k":"pt_h_r","n":"円回内筋","t":"muscle","vo":705588,"vc":1557,"io":714932,"ic":9354,"i32":false},{"k":"pt_u_r","n":"円回内筋","t":"muscle","vo":733640,"vc":656,"io":737576,"ic":3900,"i32":false},{"k":"pq_r","n":"方形回内筋","t":"muscle","vo":745376,"vc":811,"io":750244,"ic":4674,"i32":false},{"k":"apl_r","n":"長母指外転筋","t":"muscle","vo":759592,"vc":1302,"io":767404,"ic":7800,"i32":false},{"k":"epb_r","n":"短母指伸筋","t":"muscle","vo":783004,"vc":1171,"io":790032,"ic":7014,"i32":false},{"k":"epl_r","n":"長母指伸筋","t":"muscle","vo":804060,"vc":1166,"io":811056,"ic":7014,"i32":false},{"k":"apb_r","n":"短母指外転筋","t":"muscle","vo":825084,"vc":785,"io":829796,"ic":4680,"i32":false},{"k":"opp_r","n":"母指対立筋","t":"muscle","vo":839156,"vc":799,"io":843952,"ic":4680,"i32":false},{"k":"fret_r","n":"屈筋支帯","t":"lig","vo":853312,"vc":647,"io":857196,"ic":3894,"i32":false},{"k":"brach_r","n":"上腕筋","t":"muscle","vo":864984,"vc":2398,"io":879372,"ic":14037,"i32":false},{"k":"tri_m_r","n":"上腕三頭筋","t":"muscle","vo":907448,"vc":1982,"io":919340,"ic":11697,"i32":false},{"k":"ph6_r","n":"指の骨","t":"bone","vo":942736,"vc":327,"io":944700,"ic":1950,"i32":false},{"k":"ph7_r","n":"指の骨","t":"bone","vo":948600,"vc":237,"io":950024,"ic":1398,"i32":false},{"k":"ph8_r","n":"指の骨","t":"bone","vo":952820,"vc":322,"io":954752,"ic":1920,"i32":false},{"k":"ph9_r","n":"指の骨","t":"bone","vo":958592,"vc":228,"io":959960,"ic":1356,"i32":false},{"k":"ph10_r","n":"指の骨","t":"bone","vo":962672,"vc":326,"io":964628,"ic":1950,"i32":false},{"k":"ph15_r","n":"指の骨","t":"bone","vo":968528,"vc":327,"io":970492,"ic":1950,"i32":false},{"k":"ph16_r","n":"指の骨","t":"bone","vo":974392,"vc":327,"io":976356,"ic":1950,"i32":false},{"k":"ph17_r","n":"指の骨","t":"bone","vo":980256,"vc":327,"io":982220,"ic":1950,"i32":false},{"k":"ph18_r","n":"指の骨","t":"bone","vo":986120,"vc":326,"io":988076,"ic":1944,"i32":false},{"k":"ph24_r","n":"指の骨","t":"bone","vo":991964,"vc":327,"io":993928,"ic":1950,"i32":false},{"k":"ph25_r","n":"指の骨","t":"bone","vo":997828,"vc":327,"io":999792,"ic":1950,"i32":false},{"k":"ph26_r","n":"指の骨","t":"bone","vo":1003692,"vc":327,"io":1005656,"ic":1950,"i32":false},{"k":"ph27_r","n":"指の骨","t":"bone","vo":1009556,"vc":327,"io":1011520,"ic":1950,"i32":false},{"k":"ph28_r","n":"指の骨","t":"bone","vo":1015420,"vc":327,"io":1017384,"ic":1950,"i32":false}],"marks":{"lat_epi":[-241.6,-57.3,1064.4],"med_epi":[-178.3,-64.2,1058.9],"rad_sty":[-280.2,-113.0,821.5],"fret":[-253.3,-132.7,805.9],"median":[[-196.3,-78.2,1148.9],[-197.9,-76.8,1071.6],[-203.9,-121.8,930.8],[-253.3,-128.7,827.9],[-253.3,-127.7,805.9],[-253.3,-130.7,789.9]],"median_br":[[[-253.3,-130.7,789.9],[-303.2,-143.7,774.5]],[[-253.3,-130.7,789.9],[-284.1,-136.8,733.0]],[[-253.3,-130.7,789.9],[-263.6,-136.7,734.9]]],"ulnar":[[-182.3,-48.2,1148.9],[-177.3,-52.2,1063.9],[-184.3,-60.2,1028.9],[-205.3,-113.8,930.8],[-242.7,-130.9,825.8],[-243.7,-132.9,799.8]],"ulnar_br":[[[-243.7,-132.9,799.8],[-248.1,-136.4,739.4]],[[-243.7,-132.9,799.8],[-232.2,-139.0,746.2]]]}},"hip":{"scale":197.47000122070312,"center":[-58.307872047093866,-72.82877054619004,812.4700012207031],"parts":[{"k":"hipb_r","n":"寛骨","t":"bone","vo":0,"vc":4858,"io":29148,"ic":29148,"i32":false},{"k":"sacrum","n":"仙骨","t":"bone","vo":87444,"vc":5222,"io":118776,"ic":31197,"i32":false},{"k":"l5","n":"第5腰椎","t":"bone","vo":181172,"vc":2613,"io":196852,"ic":15594,"i32":false},{"k":"l4","n":"第4腰椎","t":"bone","vo":228040,"vc":2345,"io":242112,"ic":14037,"i32":false},{"k":"fem_r","n":"大腿骨","t":"bone","vo":270188,"vc":3477,"io":291052,"ic":20253,"i32":false},{"k":"gmax_r","n":"大殿筋","t":"muscle","vo":331560,"vc":4547,"io":358844,"ic":27294,"i32":false},{"k":"gmed_r","n":"中殿筋","t":"muscle","vo":413432,"vc":3899,"io":436828,"ic":23394,"i32":false},{"k":"gmin_r","n":"小殿筋","t":"muscle","vo":483616,"vc":2601,"io":499224,"ic":15600,"i32":false},{"k":"tfl_r","n":"大腿筋膜張筋","t":"muscle","vo":530424,"vc":1953,"io":542144,"ic":11700,"i32":false},{"k":"itt_r","n":"腸脛靭帯","t":"lig","vo":565544,"vc":2622,"io":581276,"ic":15597,"i32":false},{"k":"piri_r","n":"梨状筋","t":"muscle","vo":612472,"vc":1571,"io":621900,"ic":9360,"i32":false},{"k":"iliac_r","n":"腸骨筋","t":"muscle","vo":640620,"vc":2610,"io":656280,"ic":15600,"i32":false},{"k":"psoas_r","n":"大腰筋","t":"muscle","vo":687480,"vc":3290,"io":707220,"ic":19497,"i32":false},{"k":"qf_r","n":"大腿方形筋","t":"muscle","vo":746216,"vc":1035,"io":752428,"ic":6240,"i32":false},{"k":"rf_r","n":"大腿直筋","t":"muscle","vo":764908,"vc":2629,"io":780684,"ic":15594,"i32":false},{"k":"sart_r","n":"縫工筋","t":"muscle","vo":811872,"vc":2340,"io":825912,"ic":14040,"i32":false},{"k":"addl_r","n":"長内転筋","t":"muscle","vo":853992,"vc":1996,"io":865968,"ic":11697,"i32":false},{"k":"addb_r","n":"短内転筋","t":"muscle","vo":889364,"vc":1558,"io":898712,"ic":9360,"i32":false},{"k":"pect_r","n":"恥骨筋","t":"muscle","vo":917432,"vc":1305,"io":925264,"ic":7800,"i32":false}],"marks":{"gt":[-126.2,-76.4,819.2],"gt_b":[-134.2,-74.4,797.2],"fhead":[-65.9,-91.8,819.1]}},"knee":{"scale":165.0,"center":[-82.36150169372559,-72.23195742679063,405.0],"parts":[{"k":"fem_r","n":"大腿骨","t":"bone","vo":0,"vc":3201,"io":19208,"ic":18606,"i32":false},{"k":"tib_r","n":"脛骨","t":"bone","vo":56420,"vc":2377,"io":70684,"ic":13788,"i32":false},{"k":"fib_r","n":"腓骨","t":"bone","vo":98260,"vc":1168,"io":105268,"ic":6453,"i32":false},{"k":"pat_r","n":"膝蓋骨","t":"bone","vo":118176,"vc":669,"io":122192,"ic":4002,"i32":false},{"k":"vm_r","n":"内側広筋","t":"muscle","vo":130196,"vc":3304,"io":150020,"ic":19500,"i32":false},{"k":"vl_r","n":"外側広筋","t":"muscle","vo":189020,"vc":3330,"io":209000,"ic":19497,"i32":false},{"k":"vi_r","n":"中間広筋","t":"muscle","vo":247996,"vc":2638,"io":263824,"ic":15594,"i32":false},{"k":"rf_r","n":"大腿直筋","t":"muscle","vo":295012,"vc":2635,"io":310824,"ic":15597,"i32":false},{"k":"bfl_r","n":"大腿二頭筋","t":"muscle","vo":342020,"vc":2400,"io":356420,"ic":14037,"i32":false},{"k":"bfs_r","n":"大腿二頭筋","t":"muscle","vo":384496,"vc":1584,"io":394000,"ic":9357,"i32":false},{"k":"st_r","n":"半腱様筋","t":"muscle","vo":412716,"vc":1973,"io":424556,"ic":11697,"i32":false},{"k":"sm_r","n":"半膜様筋","t":"muscle","vo":447952,"vc":2387,"io":462276,"ic":14040,"i32":false},{"k":"gasm_r","n":"腓腹筋（内側）","t":"muscle","vo":490356,"vc":2370,"io":504576,"ic":14040,"i32":false},{"k":"gasl_r","n":"腓腹筋（外側）","t":"muscle","vo":532656,"vc":2117,"io":545360,"ic":12474,"i32":false},{"k":"pop_r","n":"膝窩筋","t":"muscle","vo":570308,"vc":1046,"io":576584,"ic":6240,"i32":false},{"k":"sart_r","n":"縫工筋","t":"muscle","vo":589064,"vc":1981,"io":600952,"ic":11697,"i32":false},{"k":"grac_r","n":"薄筋","t":"muscle","vo":624348,"vc":1596,"io":633924,"ic":9357,"i32":false},{"k":"itt_r","n":"腸脛靭帯","t":"lig","vo":652640,"vc":2370,"io":666860,"ic":14037,"i32":false}],"marks":{"med_pl":[-63.9,-72.6,401.1],"lat_pl":[-93.3,-71.5,401.4],"mcl":[[-30.4,-63.7,436.9],[-29.4,-63.7,410.2],[-52.6,-67.3,361.2]],"ptend":[[-87.0,-102.6,399.1],[-86.0,-104.8,384.8],[-85.0,-102.9,372.6]],"pf":[-83.5,-92.8,416.4]}},"ankle":{"scale":134.98965695573375,"center":[-91.16110038757324,-114.96688461303711,130.01034304426625],"parts":[{"k":"tib_r","n":"脛骨","t":"bone","vo":0,"vc":1307,"io":7844,"ic":7314,"i32":false},{"k":"fib_r","n":"腓骨","t":"bone","vo":22472,"vc":1457,"io":31216,"ic":8295,"i32":false},{"k":"tal_r","n":"距骨","t":"bone","vo":47808,"vc":1952,"io":59520,"ic":11700,"i32":false},{"k":"calc_r","n":"踵骨","t":"bone","vo":82920,"vc":2602,"io":98532,"ic":15600,"i32":false},{"k":"nav_r","n":"舟状骨","t":"bone","vo":129732,"vc":912,"io":135204,"ic":5460,"i32":false},{"k":"cub_r","n":"立方骨","t":"bone","vo":146124,"vc":912,"io":151596,"ic":5460,"i32":false},{"k":"cun1_r","n":"楔状骨","t":"bone","vo":162516,"vc":652,"io":166428,"ic":3900,"i32":false},{"k":"cun2_r","n":"楔状骨","t":"bone","vo":174228,"vc":522,"io":177360,"ic":3120,"i32":false},{"k":"cun3_r","n":"楔状骨","t":"bone","vo":183600,"vc":522,"io":186732,"ic":3120,"i32":false},{"k":"mt1_r","n":"中足骨","t":"bone","vo":192972,"vc":782,"io":197664,"ic":4680,"i32":false},{"k":"mt2_r","n":"中足骨","t":"bone","vo":207024,"vc":652,"io":210936,"ic":3900,"i32":false},{"k":"mt3_r","n":"中足骨","t":"bone","vo":218736,"vc":652,"io":222648,"ic":3900,"i32":false},{"k":"mt4_r","n":"中足骨","t":"bone","vo":230448,"vc":651,"io":234356,"ic":3894,"i32":false},{"k":"mt5_r","n":"中足骨","t":"bone","vo":242144,"vc":652,"io":246056,"ic":3900,"i32":false},{"k":"gasm_r","n":"腓腹筋（内側）","t":"muscle","vo":253856,"vc":2703,"io":270076,"ic":15600,"i32":false},{"k":"gasl_r","n":"腓腹筋（外側）","t":"muscle","vo":301276,"vc":2427,"io":315840,"ic":14040,"i32":false},{"k":"sol_r","n":"ヒラメ筋","t":"muscle","vo":343920,"vc":3344,"io":363984,"ic":19497,"i32":false},{"k":"ach_r","n":"アキレス腱","t":"lig","vo":402980,"vc":1563,"io":412360,"ic":9354,"i32":false},{"k":"fibl_r","n":"長腓骨筋","t":"muscle","vo":431068,"vc":1967,"io":442872,"ic":11700,"i32":false},{"k":"fibb_r","n":"短腓骨筋","t":"muscle","vo":466272,"vc":1580,"io":475752,"ic":9354,"i32":false},{"k":"ta_r","n":"前脛骨筋","t":"muscle","vo":494460,"vc":2412,"io":508932,"ic":14040,"i32":false},{"k":"tp_r","n":"後脛骨筋","t":"muscle","vo":537012,"vc":1968,"io":548820,"ic":11697,"i32":false},{"k":"fhl_r","n":"長母趾屈筋","t":"muscle","vo":572216,"vc":1571,"io":581644,"ic":9360,"i32":false},{"k":"fdl_r","n":"長趾屈筋","t":"muscle","vo":600364,"vc":1575,"io":609816,"ic":9360,"i32":false},{"k":"edl_r","n":"長趾伸筋","t":"muscle","vo":628536,"vc":1972,"io":640368,"ic":11697,"i32":false},{"k":"abh_r","n":"母趾外転筋","t":"muscle","vo":663764,"vc":1302,"io":671576,"ic":7800,"i32":false},{"k":"fdb_r","n":"短趾屈筋","t":"muscle","vo":687176,"vc":1323,"io":695116,"ic":7797,"i32":false},{"k":"lpl_r","n":"長足底靭帯","t":"lig","vo":710712,"vc":808,"io":715560,"ic":4674,"i32":false},{"k":"ph6_r","n":"指の骨","t":"bone","vo":724908,"vc":327,"io":726872,"ic":1950,"i32":false},{"k":"ph7_r","n":"指の骨","t":"bone","vo":730772,"vc":183,"io":731872,"ic":1086,"i32":false},{"k":"ph8_r","n":"指の骨","t":"bone","vo":734044,"vc":141,"io":734892,"ic":822,"i32":false},{"k":"ph9_r","n":"指の骨","t":"bone","vo":736536,"vc":235,"io":737948,"ic":1398,"i32":false},{"k":"ph10_r","n":"指の骨","t":"bone","vo":740744,"vc":169,"io":741760,"ic":1002,"i32":false},{"k":"ph15_r","n":"指の骨","t":"bone","vo":743764,"vc":262,"io":745336,"ic":1560,"i32":false},{"k":"ph16_r","n":"指の骨","t":"bone","vo":748456,"vc":149,"io":749352,"ic":882,"i32":false},{"k":"ph17_r","n":"指の骨","t":"bone","vo":751116,"vc":327,"io":753080,"ic":1950,"i32":false},{"k":"ph18_r","n":"指の骨","t":"bone","vo":756980,"vc":319,"io":758896,"ic":1902,"i32":false},{"k":"ph24_r","n":"指の骨","t":"bone","vo":762700,"vc":327,"io":764664,"ic":1950,"i32":false},{"k":"ph25_r","n":"指の骨","t":"bone","vo":768564,"vc":327,"io":770528,"ic":1950,"i32":false},{"k":"ph26_r","n":"指の骨","t":"bone","vo":774428,"vc":327,"io":776392,"ic":1950,"i32":false},{"k":"ph27_r","n":"指の骨","t":"bone","vo":780292,"vc":326,"io":782248,"ic":1944,"i32":false},{"k":"ph28_r","n":"指の骨","t":"bone","vo":786136,"vc":327,"io":788100,"ic":1950,"i32":false}],"marks":{"atfl":[[-106.3,-54.7,48.3],[-99.8,-70.2,52.0],[-87.3,-85.8,55.6]],"cfl":[[-106.3,-44.7,42.3],[-105.4,-43.8,31.5],[-96.6,-41.0,22.6]],"pfas":[[[-70.9,-37.8,-2.2],[-73.1,-95.7,-4.8],[-75.7,-171.3,1.9]],[[-70.9,-37.8,-2.2],[-82.0,-95.8,-5.3],[-95.6,-171.7,0.9]],[[-70.9,-37.8,-2.2],[-87.6,-94.0,-5.3],[-107.9,-167.6,0.8]],[[-70.9,-37.8,-2.2],[-92.0,-90.0,-5.7],[-117.8,-158.7,-0.1]],[[-70.9,-37.8,-2.2],[-97.0,-84.4,-6.8],[-129.0,-146.2,-2.4]]],"pf_origin":[-70.9,-33.8,-2.2],"ach_mid":[-76.2,-16.9,60.9]}}};
+
+/* ===== 根拠 ===== */
+const SRC = {
+  hart:"Hartvigsen 2018 Lancet（腰痛の大部分は原因を1つに決められない）",
+  costa:"da C Menezes Costa 2012 CMAJ（急な腰痛は6週間で大きく軽くなる人が多い）",
+  gl:"腰痛診療ガイドライン2019／JOSPT 2021 腰痛CPG",
+  brin:"Brinjikji 2015 AJNR（痛みのない3,110人の腰のMRI）",
+  chiu:"Chiu 2015 Clin Rehabil（ヘルニアの自然退縮の系統的レビュー）",
+  inufusa:"Inufusa 1996 Spine（前かがみで椎間孔が約12%広がり、反ると約15%狭くなる）",
+  konno:"紺野 2007（腰部脊柱管狭窄症 診断サポートツール）",
+  martin:"Martin 2014 KSSTA（深殿部症候群の検査）",
+  kuniya:"Kuniya 2014 J Orthop Surg Res（上殿皮神経障害、834例）",
+  nakashima:"Nakashima 2015 Spine（痛みのない日本人1,211人の首のMRI：椎間板のふくらみ87.6%）",
+  neckCPG:"JOSPT 2017 頸部痛CPG（運動と手技の組み合わせ）",
+  radha:"Radhakrishnan 1994 Brain（頸椎神経根症561例の経過）",
+  hall:"Hall 2008 JOSPT（屈曲回旋テスト）",
+  jull:"Jull 2002 Spine（頸原性頭痛への手技と運動の無作為化試験）",
+  carroll:"Carroll 2008 Spine（頸部痛タスクフォース：経過と予後）",
+  fsCPG:"JOSPT 2013 凍結肩CPG",
+  sher:"Sher 1995 JBJS Am（痛みのない96人の肩のMRI）",
+  beard:"Beard 2018 Lancet（CSAW試験）／Paavola 2018 BMJ（FIMPACT試験）",
+  rcCPG:"JOSPT 2025 腱板腱障害CPG（段階的な負荷運動）",
+  hovelius:"Hovelius 2008 JBJS Am（肩の初回脱臼の25年の経過）",
+  chrono:"Chronopoulos 2004 Am J Sports Med（肩鎖関節の3つの検査）",
+  smidt:"Smidt 2002 Lancet（テニス肘：様子を見た群も1年で約8割が改善）",
+  coombes:"Coombes 2013 JAMA（テニス肘への注射と1年後の再発）",
+  leCPG:"JOSPT 2022 外側上顆痛CPG",
+  ctsCPG:"JOSPT 2019 手根管症候群CPG",
+  svern:"Svernlöv 2009 J Hand Surg Eur（肘部管症候群の保存療法）",
+  goubau:"Goubau 2014 J Hand Surg Eur（WHATテスト）",
+  mellor:"Mellor 2018 BMJ（LEAP試験：大転子痛の説明と運動）",
+  kim:"Kim 2015 BMJ（股関節の痛みとX線の変化の一致）",
+  oarsi:"OARSI 2019（変形性関節症の治療ガイドライン）",
+  bedson:"Bedson & Croft 2008 BMC Musculoskelet Disord（ひざの痛みとX線の変化）",
+  englund:"Englund 2008 NEJM（中高年のひざのMRIの半月板の変化）",
+  sihvonen:"Sihvonen 2013 NEJM（半月板の内視鏡手術と見せかけの手術の比較）",
+  pfpCPG:"JOSPT 2019 膝蓋大腿部痛CPG",
+  vuurberg:"Vuurberg 2018 BJSM（足関節外側捻挫の国際ガイドライン）",
+  pfCPG:"JOSPT 2023 足底腱膜炎（踵の痛み）CPG",
+  achCPG:"JOSPT アキレス腱障害CPG（2018・改訂案）",
+  ifr:"各ガイドライン共通の受診サイン"
+};
+const SJ = {r:"右",l:"左",b:"両"};
+const side = (s,t)=>s.side==="b"?"":SJ[s.side]+t;
+const RED = {
+  back:"足に力が入らない・だんだん弱くなる、お尻や股のまわりがしびれる、尿や便が出にくい・もれる。",
+  neck:"手に力が入らない、箸やボタンが使いにくくなった、歩くとふらつく。",
+  head:"今までにない激しい頭痛、ろれつが回らない、物が二重に見える、手足のしびれ。救急に連絡してください。",
+  hand:"手の筋肉がやせてきた、指を開いたり閉じたりしにくい。",
+  knee:"ひざが伸びなくなって戻らない（引っかかって動かない）、大きく腫れて熱を持っている。"
+};
+
+/* ===== 部位と状態 =====
+   hot：負担がかかっている所（赤）／train：運動で鍛える所（緑）／show：薄くしない筋肉／hide：隠す筋肉／thru：透かす骨
+   tubes・dots・arcs：模式図（m は目印の名前）／view：d は見る向き（右側から見たとき。左はx反転）、t は見る中心、dist は距離 */
+const REG = {
+ lumbar:{name:"腰・お尻・脚", both:true, def:"nslbp", p:{
+  nslbp:{chip:"筋肉・関節の負担", term:"非特異的腰痛（筋・筋膜性、関節性を含む）",
+    title:s=>`${side(s,"側の")}腰を支える筋肉と関節に、負担がかかっています`,
+    hot:["multifidus","iliocost","longiss","ql"], show:["multifidus","iliocost","longiss","ql"],
+    labels:[["#lab_multifidus","多裂筋","h"],["#lab_longiss","脊柱起立筋","h"],["#lab_ql","腰方形筋","h"]],
+    view:{d:[0,.055,-1],t:[0,-70,930],dist:720},
+    now:["背骨のすぐ横で腰を支える筋肉（多裂筋・脊柱起立筋・腰方形筋）や背骨の関節に負担がかかり、痛みが出ている状態と考えられます。","骨や神経に大きな問題があるときのサインは、今日の問診と検査では見つかっていません。"],
+    know:[["腰痛の大部分は、1か所の傷ではなく、筋肉や関節への負担・疲れ・睡眠・ストレスなどが重なって起こります。","hart"],["急に出た腰痛は、多くの方が6週間ほどで大きく軽くなります。","costa"]],
+    todo:[["安静にしすぎず、痛みが強くならない範囲で普段の生活を続けるほうが回復が早いとされています。","gl"],"施術で動きやすくしたうえで、腰を支える筋肉の運動を少しずつ増やします。"]},
+  ldh:{chip:"椎間板と神経", term:"腰椎椎間板ヘルニア（の可能性）", levels:[["l4l5","L4/L5（L5神経）"],["l5s1","L5/S1（S1神経）"]],
+    title:s=>`椎間板の一部が、${s.lv==="l4l5"?"L5":"S1"}の神経を刺激していると考えられます`,
+    hot:s=>["d"+s.lv], thru:["l4","l5","sacrum","hip_r","hip_l"],
+    tubes:s=>{ const n=s.lv==="l4l5"?"L5":"S1"; return [{m:"sciatic",r:4.2,k:"nerve",lab:"坐骨神経（模式）",at:.62},...["L4","L5","S1"].map(x=>({m:x,r:x===n?3.4:2.2,k:x===n?"nhot":"nerve",lab:x===n?`${n}神経根（模式）`:null,at:.85}))]; },
+    dots:s=>[{m:s.lv==="l4l5"?"hern_l4l5":"hern_l5s1",r:5.5,k:"hot"}],
+    labels:s=>[["@d"+s.lv,`椎間板（${s.lv==="l4l5"?"L4/L5":"L5/S1"}）`,"h"]],
+    view:{d:[-430,90,-560],t:[-30,-70,910],dist:820},
+    now:[s=>`背骨と背骨の間のクッション（椎間板 ${s.lv==="l4l5"?"L4/L5":"L5/S1"}）の一部が後ろにふくらみ、すぐそばを通る${s.lv==="l4l5"?"L5":"S1"}の神経が刺激されている可能性があります。`,"この神経はお尻から脚の後ろ・外側へつながっているため、腰だけでなく脚に痛みやしびれが出ます。"],
+    know:[["椎間板のふくらみは、痛みのない人のMRIでもよく見られます（突出は20歳で約3割、80歳で約4割）。","brin"],["飛び出した部分は時間とともに自然に小さくなることが多く、大きく飛び出したタイプほど小さくなりやすいと分かっています（脱出型で約7割、遊離型で約9割）。","chiu"],"多くの方は、手術をしなくても良くなっていきます。"],
+    todo:["脚の痛みやしびれが先へ広がらない姿勢・動きを一緒に探し、そこから動かしていきます。","神経の状態（力・感覚・反射）を来院ごとに確かめます。"], red:"back"},
+  lss:{chip:"神経の通り道が狭い", term:"腰部脊柱管狭窄症（の可能性）",
+    title:()=>"腰の神経の通り道が、立つ・歩く姿勢で狭くなりやすい状態です",
+    hot:["dl3l4","dl4l5"], thru:["l1","l2","l3","l4","l5","sacrum","t12","hip_r","hip_l","femur_r","femur_l"], cauda:true,
+    labels:[["#canal_lab","神経の通り道（脊柱管）","n"],["@dl3l4","椎間板（L3/L4）","h"],["@dl4l5","椎間板（L4/L5）","h"]],
+    view:{d:[-1,.03,-.08],t:[0,-70,975],dist:612},
+    now:["背骨の中には、脚へ向かう神経の束が通るトンネル（脊柱管）があります。椎間板や関節、靭帯が厚くなり、このトンネルが狭くなると、歩くうちに脚がしびれたり重くなったりします。","休む・前かがみになると楽になるのが特徴です。"],
+    know:[["前かがみになると神経の出口は広がり、反ると狭くなります。前かがみで楽になるのはこのためです。","inufusa"],["問診票の結果（診断サポートツール）も、この状態に当てはまるかの目安にしています。","konno"],"年齢とともに起こりやすい変化で、痛みのない人にもよく見られます。症状の強さと画像の見た目は一致しないことがあります。"],
+    todo:["前かがみが楽な姿勢を生かした運動と、歩き方・休み方の工夫をお伝えします。","自転車こぎのように前かがみでできる運動は、続けやすい方が多いです。"], red:"back"},
+  dgs:{chip:"お尻の奥の筋肉と神経", term:"深殿部症候群（梨状筋症候群を含む）の可能性",
+    title:s=>`${side(s,"の")}お尻の奥で、坐骨神経が刺激されていると考えられます`,
+    hot:["piri","gsup","ginf","oi"], show:["piri","gsup","ginf","oi"], hide:["gmax"], thru:["hip_r","hip_l","sacrum"], thruOp:.6,
+    tubes:[{m:"sciatic",r:4.2,k:"nerve",lab:"坐骨神経（模式）",at:.7}],
+    labels:[["#lab_piri","梨状筋","h"],["#lab_oi","内閉鎖筋・双子筋","h"]],
+    view:{d:[-430,90,-560],t:[-40,-70,870],dist:712},
+    now:["お尻の深いところにある小さな筋肉（梨状筋・内閉鎖筋・双子筋）のすぐそばを、太い坐骨神経が通っています。","この筋肉に負担がかかったり硬くなったりすると、神経が刺激されて、お尻から太ももの裏に痛みが出ることがあります。"],
+    know:[["腰や骨盤の関節が原因ではないことを確かめたうえで考える状態です。","martin"],"研究の数はまだ少ないため、施術の効き目を毎回確かめながら進めます。"],
+    todo:["お尻の筋肉をゆるめる施術と、神経をやさしく動かす運動を行います。","長く座る時間を区切るなど、お尻への負担を減らす工夫をお伝えします。"]},
+  scn:{chip:"骨盤のふちの皮膚の神経", term:"上殿皮神経障害（の可能性）",
+    title:s=>`${side(s,"の")}骨盤のふちで、皮膚の神経が刺激されていると考えられます`,
+    show:[], tubes:[{m:"clu1",r:1.6,k:"nerve"},{m:"clu2",r:1.6,k:"nerve",lab:"上殿皮神経（模式）",at:.2},{m:"clu3",r:1.6,k:"nerve"}],
+    dots:[{m:"crest",r:6,k:"hot"}], labels:[["#crest_lab","腸骨稜（骨盤のふち）","h"]],
+    view:{d:[0,.055,-1],t:[0,-70,950],dist:720},
+    now:["骨盤のふち（腸骨稜）の上を、皮膚の感覚を伝える細い神経（上殿皮神経）がまたいでいます。","ここで神経が締めつけられると、腰からお尻にかけて痛みが出ることがあります。押すといつもの痛みが出る場所が手がかりになります。"],
+    know:[["背骨の中の神経とは別の、皮膚の神経の痛みで、腰痛の原因の1つとして報告されています。","kuniya"]],
+    todo:["痛む場所のまわりの筋肉や筋膜をゆるめる施術と、腰まわりの運動を行います。","よくならないときは、医療機関で神経ブロックなどの治療を受ける方法もあります。"]}
+ }},
+ neck:{name:"首・頭", both:true, def:"np", p:{
+  np:{chip:"筋肉・関節の負担", term:"可動性低下を伴う頸部痛（非特異的頸部痛）",
+    title:s=>`${side(s,"側の")}首と肩の筋肉・関節に、負担がかかっています`,
+    hot:["trap","levsc","splcap","sscer"], show:["trap","levsc","splcap","sscer"],
+    labels:[["@trap","僧帽筋","h"],["@levsc","肩甲挙筋","h"],["@splcap","板状筋","h"]],
+    view:{d:[-.35,.15,-1],t:"@c4",dist:430},
+    now:["首から肩にかけての筋肉（僧帽筋・肩甲挙筋・板状筋など）と首の関節に負担がかかり、動きが硬くなって痛みが出ている状態と考えられます。","骨や神経に大きな問題があるときのサインは、今日の問診と検査では見つかっていません。"],
+    know:[["首の椎間板のふくらみは、痛みのない人のMRIでも9割近くに見られます。画像の変化と痛みは一致しないことが多いです。","nakashima"],["首の痛みは、運動と手技を組み合わせると良くなりやすいことが分かっています。","neckCPG"]],
+    todo:["首と背中の関節をやさしく動かす手技で、動きを取り戻します。","首の深い筋肉と、肩甲骨まわりの運動を少しずつ増やします。"]},
+  cr:{chip:"腕へ向かう神経", term:"頸椎神経根症（の可能性）", levels:[["c67","C6/C7（C7神経）"],["c56","C5/C6（C6神経）"]],
+    title:s=>`首の骨の間で、腕へ向かう${s.lv==="c67"?"C7":"C6"}の神経が刺激されていると考えられます`,
+    hot:s=>[s.lv==="c67"?"d67":"d56"], thru:["c4","c5","c6","c7","t1"],
+    tubes:s=>{ const n=s.lv==="c67"?"C7":"C6"; return [{m:"root_"+n,r:3.2,k:"nhot",lab:`${n}神経（模式）`,at:.55}]; },
+    dots:s=>[{m:"disc_"+(s.lv==="c67"?"C7":"C6"),r:4,k:"hot"}],
+    labels:s=>[["@"+(s.lv==="c67"?"d67":"d56"),`椎間板（${s.lv==="c67"?"C6/C7":"C5/C6"}）`,"h"]],
+    view:{d:[-1,.25,-.9],t:"@c6",dist:400},
+    now:[s=>`首の骨と骨の間（${s.lv==="c67"?"C6/C7":"C5/C6"}）の出口の近くで、腕へ向かう${s.lv==="c67"?"C7":"C6"}の神経が刺激されている可能性があります。`,"この神経は肩から腕・手へつながっているため、首だけでなく腕や指に痛みやしびれが出ます。"],
+    know:[["首の神経の痛みは、9割ほどの方が手術をしなくても軽くなっていきます。","radha"],["椎間板のふくらみは、痛みのない人のMRIでもよく見られます。","nakashima"]],
+    todo:["腕の痛みやしびれが強まらない姿勢・動きを一緒に探し、そこから首を動かしていきます。","腕の力・感覚・反射を来院ごとに確かめます。"], red:"neck"},
+  cgh:{chip:"首からの頭痛", term:"頸原性頭痛（の可能性）",
+    title:s=>`首の上のほうの関節と筋肉から、${side(s,"側の")}頭に痛みが出ていると考えられます`,
+    hot:["rcpma","rcpmi","ocs","oci","sscap"], show:["rcpma","rcpmi","ocs","oci","sscap"], hide:["trap","splcap"],
+    tubes:[{m:"gon",r:2,k:"nerve",lab:"大後頭神経（模式）",at:.85}], dots:[{m:"c12",r:6,k:"hot"}],
+    labels:[["@oci","後頭下の筋肉","h"],["#c12","第1・第2頸椎の関節","h"]],
+    view:{d:[-.6,.2,-1],t:"@c1",dist:430},
+    now:["首の上のほう（第1・第2頸椎）の関節や、頭の付け根の小さな筋肉（後頭下筋）が硬くなると、同じ神経につながる後頭部やこめかみに痛みを感じることがあります。","頭そのものではなく、首から来る頭痛と考えられます。"],
+    know:[["首を下に曲げたまま左右に回す検査で回り方が小さい側があると、首からの頭痛の手がかりになります。","hall"],["首の手技と、首の深い筋肉の運動を続けると、頭痛の回数と強さが減ったという研究があります。","jull"]],
+    todo:["首の上のほうの関節をやさしく動かす手技と、頭の付け根の筋肉をゆるめる施術を行います。","あごを軽く引く運動（深い首の筋肉の運動）を、自宅でも続けていただきます。"], red:"head"},
+  wad:{chip:"むち打ち", term:"むち打ち（WAD）",
+    title:()=>"事故の衝撃で、首を支える筋肉と関節に負担がかかっています",
+    hot:["lcol1","lcol2","lcol3","lcap","sscer","splcap"], show:["lcol1","lcol2","lcol3","lcap","sscer","splcap"], hide:["scm","trap"],
+    labels:[["@lcol2","頸長筋（首の深い筋肉）","h"],["@sscer","頸半棘筋","h"]],
+    view:{d:[-1,.15,.35],t:"@c4",dist:420},
+    now:["事故の衝撃で首が大きく振られ、首の筋肉・関節・靭帯に負担がかかっている状態と考えられます。","首を内側から支える深い筋肉（頸長筋など）が働きにくくなり、首まわりが緊張しやすくなっています。"],
+    know:[["回復の早さは人によって違い、はじめの痛みが強い方や不安が強い方は長引きやすいことが分かっています。","carroll"],["安静にしすぎず、普段の生活を続けて首を動かすほうが、回復しやすいとされています。","neckCPG"]],
+    todo:["痛みの出ない範囲で首を動かす運動と、首の深い筋肉の運動を行います。","来院ごとに回復の具合を確かめ、遅れているときは早めに対応します。"], red:"neck"}
+ }},
+ shoulder:{name:"肩", def:"sis", p:{
+  sis:{chip:"肩の腱の負担", term:"腱板関連の肩の痛み（肩峰下インピンジメント）",
+    title:s=>`${side(s,"の")}肩の上の筋肉の腱に、負担がかかっています`,
+    hot:["supra","infra"], show:["supra","infra","tmin","subsc"], hide:["delt_m","delt_a","delt_p","trap_d","trap_t","trap_a"],
+    dots:[{m:"bursa",r:7,k:"hot",sy:.5}],
+    labels:[["@supra","棘上筋","h"],["@infra","棘下筋","h"]],
+    view:{d:[-1,.6,-.6],t:"#hc",dist:420},
+    now:["肩の上と後ろにある筋肉（棘上筋・棘下筋）の腱に負担がかかり、腕を上げる途中で痛みが出ている状態と考えられます。"],
+    know:[["腱の傷（腱板断裂）は、痛みのない人のMRIでも見られ、60歳以上では半数以上にありました。画像の変化と痛みは一致しないことがあります。","sher"],["肩の骨を削る手術は、見せかけの手術と結果が変わらなかったという大きな研究があり、まず運動から始めるのが勧められています。","beard"]],
+    todo:[["肩の筋肉に少しずつ負荷をかける運動を、段階を上げながら続けます。","rcCPG"],"運動の前に、肩まわりの関節や筋肉を動きやすくする施術を行います。"]},
+  fs:{chip:"肩の関節の袋が硬い", term:"凍結肩（肩関節周囲炎）",
+    title:s=>`${side(s,"の")}肩の関節を包む袋が、硬くなっています`,
+    show:["subsc"], hide:["delt_m","delt_a","delt_p"], dots:[{m:"gh",r:26,k:"shell"}],
+    labels:[["#gh","関節包（肩の関節を包む袋）","h"]],
+    view:{d:[-1,.25,.8],t:"#gh",dist:400},
+    now:["肩の関節を包む袋（関節包）が厚く硬くなり、腕が上がりにくい、外にひねりにくい状態と考えられます。"],
+    know:[["痛みが強い時期 → 固まる時期 → 戻っていく時期と移り、時間はかかりますが、多くの方は動く範囲が戻っていきます。糖尿病や甲状腺の病気がある方に起こりやすいことも分かっています。","fsCPG"]],
+    todo:[["痛みの強さに合わせてストレッチの強さを決めます。痛みが強い時期は強く伸ばしません。","fsCPG"],"肩の関節をやさしく動かす手技と、自宅での運動を組み合わせます。"]},
+  inst:{chip:"肩の前がゆるい", term:"肩の前方不安定性",
+    title:s=>`${side(s,"の")}肩の前側が、ゆるくなっています`,
+    hot:["subsc"], show:["subsc","supra","infra"], hide:["delt_m","delt_a","delt_p","pmin"], dots:[{m:"ant",r:11,k:"hot",sz:.45}],
+    labels:[["#ant","関節の前側（関節包・関節唇）","h"],["@subsc","肩甲下筋","h"]],
+    view:{d:[-.6,.2,1],t:"#gh",dist:380},
+    now:["肩の関節の前側（関節包・関節唇）がゆるみ、腕を横に上げて外にひねると、外れそうな不安が出る状態と考えられます。"],
+    know:[["若い方ほどくり返しやすいことが分かっています。肩の深い筋肉と肩甲骨を安定させる練習が大切です。","hovelius"]],
+    todo:["肩の深い筋肉（肩甲下筋など）と、肩甲骨まわりの運動を行います。","くり返し外れる場合は、整形外科で手術を含めて相談します。"]},
+  acj:{chip:"鎖骨と肩甲骨のつなぎ目", term:"肩鎖関節の痛み",
+    title:s=>`${side(s,"の")}鎖骨と肩甲骨のつなぎ目に、負担がかかっています`,
+    hide:["delt_m","delt_a","delt_p","trap_d"], dots:[{m:"acj",r:8,k:"hot"}],
+    labels:[["#acj","肩鎖関節","h"]],
+    view:{d:[-.5,1,.5],t:"#acj",dist:360},
+    now:["鎖骨と肩甲骨のつなぎ目（肩鎖関節）に負担がかかり、腕を体の前で反対側へ動かすと痛む状態と考えられます。"],
+    know:[["3つの検査がそろって陽性だと、この関節の痛みの可能性が高くなります。","chrono"],"施術の効果を比べた研究はまだ少ないため、効き目を確かめながら進めます。"],
+    todo:["重い物を頭の上に上げる、腕立て伏せなどの負担になる動きを、しばらく減らします。","肩甲骨まわりの運動で、肩全体の動きを整えます。"]}
+ }},
+ elbow:{name:"ひじ・手首", def:"let", p:{
+  let:{chip:"ひじの外側", term:"外側上顆痛（テニス肘）",
+    title:s=>`${side(s,"の")}ひじの外側の腱に、負担がかかっています`,
+    hot:["ecrb"], show:["ecrb","ecrl","edc"], dots:[{m:"lat_epi",r:5,k:"hot"}],
+    labels:[["@ecrb","短橈側手根伸筋","h"],["#lat_epi","外側上顆","h"]],
+    view:{d:[-1,.3,.25],t:"#lat_epi",dist:480},
+    now:["ひじの外側の骨（外側上顆）についている、手首を反らす筋肉（短橈側手根伸筋）の腱に負担がかかっている状態と考えられます。物をつかむ・持ち上げると痛みます。"],
+    know:[["様子を見た方でも、1年でおよそ8割が良くなったという研究があります。","smidt"],["ステロイド注射は、すぐは楽になっても1年後にぶり返す方が多いと分かっています。","coombes"]],
+    todo:[["物の持ち方（手のひらを上に向けて持つ）を工夫し、前腕の筋肉の運動を少しずつ増やします。","leCPG"]]},
+  cts:{chip:"手首のトンネルの神経", term:"手根管症候群",
+    title:s=>`${side(s,"の")}手首のトンネルで、正中神経が圧迫されていると考えられます`,
+    hot:["fret"], show:["apb","opp"],
+    tubes:[{m:"median",r:2.6,k:"nhot",lab:"正中神経（模式）",at:.3},{m:"median_br",r:1.4,k:"nerve"}],
+    labels:[["@fret","屈筋支帯（手根管の屋根）","h"],["@apb","母指球の筋肉","n"]],
+    view:{d:[.2,.1,1],t:"#fret",dist:340},
+    now:["手首の手のひら側には、骨と靭帯（屈筋支帯）でできたトンネル（手根管）があり、その中を正中神経が通っています。ここで神経が圧迫されると、親指から薬指の半分にしびれが出ます。","夜中や明け方にしびれ、手を振ると楽になるのが特徴です。"],
+    know:[["夜に手首をまっすぐに保つ装具（スプリント）が勧められています。","ctsCPG"]],
+    todo:["夜の装具と、神経をやさしく動かす運動を行います。","手首を強く曲げ続ける作業を減らす工夫をお伝えします。"], red:"hand"},
+  cub:{chip:"ひじの内側の神経", term:"肘部管症候群（尺骨神経）",
+    title:s=>`${side(s,"の")}ひじの内側で、尺骨神経が刺激されていると考えられます`,
+    show:["fcu_h","fcu_u"], tubes:[{m:"ulnar",r:2.6,k:"nhot",lab:"尺骨神経（模式）",at:.25},{m:"ulnar_br",r:1.4,k:"nerve"}],
+    dots:[{m:"med_epi",r:5,k:"hot"}], labels:[["#med_epi","内側上顆（ひじの内側の骨）","h"]],
+    view:{d:[1,.2,-.4],t:"#med_epi",dist:470},
+    now:["ひじの内側の骨（内側上顆）の後ろを通る尺骨神経が、ひじを深く曲げると引き伸ばされ、圧迫されている状態と考えられます。薬指・小指にしびれが出ます。"],
+    know:[["ひじを深く曲げる時間を減らす工夫だけで、軽い方の多くが良くなったという研究があります。","svern"]],
+    todo:["寝るときにひじを伸ばしておく工夫、ひじをつく姿勢を避けることをお伝えします。","神経をやさしく動かす運動を行います。"], red:"hand"},
+  dq:{chip:"手首の親指側", term:"ドケルバン病",
+    title:s=>`${side(s,"の")}手首の親指側で、腱がこすれて痛んでいます`,
+    hot:["apl","epb"], show:["apl","epb","epl"], dots:[{m:"rad_sty",r:5,k:"hot"}],
+    labels:[["@apl","長母指外転筋","h"],["@epb","短母指伸筋","h"]],
+    view:{d:[-1,.1,.3],t:"#rad_sty",dist:400},
+    now:["手首の親指側で、親指を動かす2本の腱（長母指外転筋・短母指伸筋）が、骨のトンネルの中でこすれて痛みが出ている状態と考えられます。"],
+    know:[["手首を曲げて親指を開く検査で痛みが出ないときは、この病気の可能性は低いと分かっています。","goubau"],"出産後・育児中の方や、手をよく使う方に多く見られます。"],
+    todo:["親指を休める装具と、手の使い方の工夫をお伝えします。","痛みが強く続く場合は、注射などを医師と相談します。"]}
+ }},
+ hip:{name:"股関節", def:"gtps", p:{
+  gtps:{chip:"股関節の外側", term:"大転子痛（殿筋腱障害）",
+    title:s=>`${side(s,"の")}太ももの付け根の外側で、お尻の筋肉の腱に負担がかかっています`,
+    hot:["gmed","gmin"], show:["gmed","gmin"], hide:["gmax","itt","tfl"], dots:[{m:"gt_b",r:7,k:"hot"}],
+    labels:[["@gmed","中殿筋","h"],["@gmin","小殿筋","h"],["#gt","大転子","h"]],
+    view:{d:[-1,.15,-.2],t:"#gt",dist:520},
+    now:["太ももの付け根の外側の骨（大転子）についている、お尻の筋肉（中殿筋・小殿筋）の腱に負担がかかっている状態と考えられます。","痛い側を下にして寝る、脚を組む、階段で痛みが出やすいのが特徴です。"],
+    know:[["説明と運動のプログラムを受けた方は、様子を見た方より良くなり、注射と比べても1年後の結果が良かったと分かっています。","mellor"]],
+    todo:["脚を組まない、痛い側を下にして寝ない、などの負担を減らす工夫をお伝えします。","お尻の筋肉を少しずつ鍛える運動を行います。"]},
+  hoa:{chip:"股関節の軟骨", term:"変形性股関節症",
+    title:s=>`${side(s,"の")}股関節の動きが硬くなり、負担がかかっています`,
+    train:["gmed","gmin"], show:["gmed","gmin"], hide:["gmax","tfl","itt","iliac","psoas","rf","sart","pect","addl","addb"], dots:[{m:"fhead",r:28,k:"shell"}],
+    labels:[["#fhead","股関節（軟骨）","h"],["@gmed","中殿筋（鍛える所）","t"]],
+    view:{d:[-.9,.2,.8],t:"#fhead",dist:460},
+    now:["股関節の軟骨の厚みが少なくなり、関節のまわりが硬くなって、動かすと痛みが出ている状態と考えられます。"],
+    know:[["X線の変化の大きさと、痛みの強さは一致しないことが多いと分かっています。","kim"],["運動・体重の管理・病気の説明が、治療の中心とされています。","oarsi"]],
+    todo:["お尻と太ももの筋肉を鍛える運動で、関節を支える力をつけます。","歩き方や、関節への負担を減らす動き方をお伝えします。"]}
+ }},
+ knee:{name:"ひざ", def:"koa", p:{
+  koa:{chip:"ひざの軟骨", term:"変形性膝関節症",
+    title:s=>`${side(s,"の")}ひざの内側に、負担がかかっています`,
+    train:["vm","vl","rf","vi"], show:["vm","vl","rf","vi"], hide:["sart","grac","itt"], dots:[{m:"med_pl",r:12,k:"hot",sy:.25}],
+    labels:[["#med_pl","ひざの内側の軟骨","h"],["@vm","太ももの前の筋肉（鍛える所）","t"]],
+    view:{d:[.3,.15,1],t:"#med_pl",dist:460},
+    now:["ひざの内側の軟骨の厚みが少なくなり、関節のまわりが硬くなって、立つ・歩くときに痛みが出ている状態と考えられます。"],
+    know:[["X線の変化の大きさと、痛みの強さは一致しないことが多いと分かっています。","bedson"],["太ももの筋肉を鍛える運動は、ひざの痛みを和らげる治療の中心です。","oarsi"]],
+    todo:["太ももの前の筋肉（大腿四頭筋）を中心に、少しずつ鍛えます。","体重の管理や、歩き方の工夫もお伝えします。"]},
+  men:{chip:"ひざのクッション", term:"半月板損傷",
+    title:s=>`${side(s,"の")}ひざのクッション（半月板）に、負担がかかっています`,
+    train:["vm","vl","rf"], hide:["sart","grac","itt","gasm","gasl","vm","vl","vi","rf"], thru:["fem_r","pat_r"],
+    arcs:[{m:"med_pl",rx:13,ry:17,open:-1,k:"hot",lab:"内側半月板（模式）"},{m:"lat_pl",rx:12,ry:14,open:1,k:"pale",lab:"外側半月板（模式）"}],
+    view:{d:[.6,.8,.9],t:"#med_pl",dist:300},
+    now:["太ももとすねの骨の間にあるクッション（半月板）に負担がかかり、ひねる・しゃがむと痛む、引っかかる感じが出ている状態と考えられます。"],
+    know:[["半月板の変化は、ひざの痛みのない中高年のMRIでもよく見られます。","englund"],["中高年の半月板の内視鏡手術は、見せかけの手術と結果が変わらなかったという研究があります。","sihvonen"]],
+    todo:["太ももとお尻の筋肉の運動で、ひざを安定させます。","痛みの出ないしゃがみ方・ひねり方をお伝えします。"], red:"knee"},
+  mcl:{chip:"ひざの内側の靭帯", term:"内側側副靭帯損傷",
+    title:s=>`${side(s,"の")}ひざの内側の靭帯が、伸ばされて痛んでいます`,
+    hide:["sart","grac","st","sm","gasm"], thru:[],
+    tubes:[{m:"mcl",r:5,k:"lighot",lab:"内側側副靭帯（模式）",at:.5}],
+    view:{d:[1,.15,.3],t:"#med_pl",dist:380},
+    now:["ひざの内側にある靭帯（内側側副靭帯）が、ひざが内側に入るような力で伸ばされ、痛みが出ている状態と考えられます。"],
+    know:["内側側副靭帯は治りやすい靭帯で、多くは手術をせずに、守りながら動かすことで治っていきます。"],
+    todo:["装具やテーピングで守りながら、痛みに合わせてひざを動かしていきます。","太ももの筋肉の運動を、早めに始めます。"]},
+  pfp:{chip:"お皿のまわり", term:"膝蓋大腿部痛",
+    title:s=>`${side(s,"の")}ひざのお皿と太ももの骨の間に、負担がかかっています`,
+    train:["vm","vl","rf"], show:["vm","vl","rf"], dots:[{m:"pf",r:13,k:"hot",sz:.35}],
+    tubes:[{m:"ptend",r:5,k:"lig"}], labels:[["@pat_r","膝蓋骨（お皿）","h"],["@vm","太ももの前の筋肉（鍛える所）","t"]],
+    view:{d:[-.3,.2,1],t:"@pat_r",dist:420},
+    now:["ひざのお皿（膝蓋骨）と太ももの骨の間に負担がかかり、しゃがむ・階段・長く座ったあとに、ひざの前が痛む状態と考えられます。"],
+    know:[["太ももとお尻の筋肉の運動を組み合わせると良くなりやすいことが分かっています。","pfpCPG"],"画像では原因が見えないことが多い痛みです。"],
+    todo:["太ももの前とお尻の筋肉を鍛える運動を行います。","運動量や走る量を一時的に調整します。"]}
+ }},
+ ankle:{name:"足首・足", def:"las", p:{
+  las:{chip:"足首の外側の靭帯", term:"足関節外側捻挫",
+    title:s=>`${side(s,"の")}足首の外側の靭帯が、伸ばされて痛んでいます`,
+    train:["fibl","fibb"], show:["fibl","fibb"], hide:["gasm","gasl","sol","edl","ta"],
+    tubes:[{m:"atfl",r:3.4,k:"lighot",lab:"前距腓靭帯（模式）",at:.5},{m:"cfl",r:3,k:"lighot",lab:"踵腓靭帯（模式）",at:.6}],
+    labels:[["@fibl","腓骨筋（鍛える所）","t"]],
+    view:{d:[-1,.25,.35],t:"#atfl0",dist:300},
+    now:["足首の外側にある靭帯（前距腓靭帯・踵腓靭帯）が、内側にひねったときに伸ばされ、痛みと腫れが出ている状態と考えられます。"],
+    know:[["固めすぎず、サポーターなどで守りながら早めに動かすほうが良いとされています。","vuurberg"],["バランスの練習で、くり返しのねんざが減ることが分かっています。","vuurberg"]],
+    todo:["痛みと腫れに合わせて守りながら、足首を動かし始めます。","片脚立ちなどのバランス練習と、足首の外側の筋肉（腓骨筋）の運動を行います。"]},
+  pf:{chip:"足の裏の膜", term:"足底腱膜炎（踵の痛み）",
+    title:s=>`${side(s,"の")}足の裏の膜の、かかと側に負担がかかっています`,
+    hide:["abh","fdb"], thru:[],
+    tubes:[{m:"pfas",r:2.4,k:"lighot"}], dots:[{m:"pf_origin",r:7,k:"hot"}],
+    labels:[["#pf_origin","足底腱膜（かかと側）","h"]],
+    view:{d:[.6,-.7,.3],t:"#pf_origin",dist:320},
+    now:["かかとから足の指の付け根へ張っている膜（足底腱膜）の、かかと側に負担がかかっている状態と考えられます。朝起きて最初の一歩が痛いのが特徴です。"],
+    know:[["足底腱膜とふくらはぎのストレッチ、インソール、夜の装具などが勧められています。時間はかかることがありますが、多くは手術をせずに良くなります。","pfCPG"]],
+    todo:["足の裏とふくらはぎのストレッチを、朝の一歩目の前にも行います。","靴やインソールで、かかとへの負担を減らします。"]},
+  acht:{chip:"アキレス腱", term:"アキレス腱障害（中央部）",
+    title:s=>`${side(s,"の")}アキレス腱に、負担がかかっています`,
+    hot:["ach"], train:["gasm","gasl","sol"], show:["gasm","gasl","sol"],
+    labels:[["#ach_mid","アキレス腱","h"],["@gasm","ふくらはぎの筋肉（鍛える所）","t"]],
+    view:{d:[-.5,.2,-1],t:"#ach_mid",dist:420},
+    now:["かかとの少し上のアキレス腱に負担がかかり、走る・跳ぶ・歩き始めに痛みが出ている状態と考えられます。"],
+    know:[["腱に少しずつ負荷をかける運動が、治療の中心です。休むだけでは腱は強くなりにくいことが分かっています。","achCPG"]],
+    todo:["ふくらはぎの筋肉に少しずつ負荷をかける運動（かかとの上げ下げなど）を、段階を上げながら続けます。","走る量・跳ぶ量を、痛みに合わせて調整します。"]}
+ }}
+};
+const ORDER=["neck","shoulder","elbow","lumbar","hip","knee","ankle"];
+
+/* ===== 状態とアドレス（#部位-状態-高さ-側） ===== */
+const S={reg:"lumbar",c:"nslbp",side:"r",lv:null,view:"auto",allMus:false,labels:true};
+function readHash(){
+  const h=(location.hash||"").slice(1).split("-").filter(Boolean); if(!h.length) return;
+  let i=0; if(REG[h[0]]){ S.reg=h[0]; i=1; } else if(REG.lumbar.p[h[0]]) S.reg="lumbar";
+  const R=REG[S.reg]; S.c=R.p[h[i]]?h[i]:R.def;
+  for(const x of h.slice(i+1)){ if(["r","l","b"].includes(x)) S.side=x; else S.lv=x; }
+  fixLv();
+}
+function fixLv(){ const P=REG[S.reg].p[S.c]; if(P.levels){ if(!P.levels.some(l=>l[0]===S.lv)) S.lv=P.levels[0][0]; } else S.lv=null; }
+function writeHash(){ const h=[S.reg,S.c,S.lv,S.side].filter(Boolean).join("-"); try{ history.replaceState(null,"","#"+h); }catch(e){} }
+const val=(x)=>typeof x==="function"?x(S):(x||[]);
+
+/* ===== 3D ===== */
+const cv=document.getElementById("cv"), stage=document.getElementById("stage");
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.08;
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(32,1,2,6000);
+const controls=new THREE.OrbitControls(camera,cv); controls.enableDamping=true; controls.dampingFactor=.08; controls.minDistance=60; controls.maxDistance=1600;
+scene.add(new THREE.HemisphereLight(0xfff6ea,0x2a2420,.55));
+[[-300,500,400,1.25,0xffffff],[400,200,-500,.6,0x9fc6ff],[200,-200,600,.3,0xffe2c8],[0,-400,-300,.22,0xffffff]].forEach(([x,y,z,i,c])=>{ const l=new THREE.DirectionalLight(c,i); l.position.set(x,y,z); scene.add(l); });
+const root=new THREE.Group(), extras=new THREE.Group(); scene.add(root); root.add(extras);
+const COL={bone:0xeee3cc,disc:0xc9dde4,muscle:0x9a3a30,lig:0xe6dcc0,hot:0xc93a26,train:0x2fa894,nerve:0xf4c430};
+let CUR=null, meshes={}, pulse=[], LABELS=[];
+const cache={};
+function loadRegion(reg){
+  if(cache[reg]) return Promise.resolve(cache[reg]);
+  const loadEl=document.getElementById("loading"); loadEl.hidden=false; loadEl.textContent="3Dの体を読み込んでいます…";
+  return fetch(`parts_${reg}.txt`).then(r=>{ if(!r.ok) throw new Error(r.status); const total=+r.headers.get("Content-Length")||0; if(!r.body||!total) return r.text();
+    const rd=r.body.getReader(), chunks=[]; let got=0;
+    const pump=()=>rd.read().then(({done,value})=>{ if(done){ const out=new Uint8Array(got); let o=0; chunks.forEach(c=>{out.set(c,o);o+=c.length;}); return new TextDecoder().decode(out); } chunks.push(value); got+=value.length; loadEl.textContent=`3Dの体を読み込んでいます… ${Math.round(got/total*100)}%`; return pump(); });
+    return pump(); })
+  .then(txt=>{ const bin=atob(txt.trim()), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i); cache[reg]=u8.buffer; return u8.buffer; });
+}
+/* 筋肉に線維の筋目、骨と筋肉の輪郭に陰影をつけて、くっきり見せる */
+function look(mat,kind,axis){
+  mat.onBeforeCompile=sh=>{
+    sh.uniforms.uAxis={value:axis||new THREE.Vector3(0,1,0)}; sh.uniforms.uFib={value:kind==="muscle"?1:0}; sh.uniforms.uRim={value:kind==="bone"?.28:kind==="muscle"?.42:.2};
+    sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vOP;").replace("#include <begin_vertex>","#include <begin_vertex>\nvOP=position;");
+    sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vOP;\nuniform vec3 uAxis;\nuniform float uFib;\nuniform float uRim;")
+      .replace("#include <color_fragment>",`#include <color_fragment>
+      if(uFib>0.5){ vec3 a=normalize(uAxis); vec3 t=normalize(abs(a.y)<.9?cross(a,vec3(0.,1.,0.)):cross(a,vec3(1.,0.,0.))); vec3 b=cross(a,t);
+        float u=dot(vOP,t), w=dot(vOP,b), s2=dot(vOP,a);
+        float f=sin(u*2.3+sin(s2*.07)*1.6)*.5+.5, g=sin(w*3.1+u*.6)*.5+.5;
+        diffuseColor.rgb*=.80+.30*mix(f,g,.5); }
+      { vec3 nn=normalize(vNormal); float fr=pow(1.-abs(nn.z),2.2); diffuseColor.rgb*=1.-uRim*fr; }`);
+  };
+  mat.customProgramCacheKey=()=>"look-"+kind;
+}
+function axisOf(pos){ const n=pos.length/3, st=Math.max(1,Math.floor(n/400)); let mx=0,my=0,mz=0,c=0; for(let i=0;i<n;i+=st){ mx+=pos[i*3]; my+=pos[i*3+1]; mz+=pos[i*3+2]; c++; } mx/=c; my/=c; mz/=c;
+  const C=[0,0,0,0,0,0]; for(let i=0;i<n;i+=st){ const x=pos[i*3]-mx,y=pos[i*3+1]-my,z=pos[i*3+2]-mz; C[0]+=x*x;C[1]+=x*y;C[2]+=x*z;C[3]+=y*y;C[4]+=y*z;C[5]+=z*z; }
+  let v=new THREE.Vector3(.3,1,.2).normalize(); for(let k=0;k<20;k++){ v=new THREE.Vector3(C[0]*v.x+C[1]*v.y+C[2]*v.z,C[1]*v.x+C[3]*v.y+C[4]*v.z,C[2]*v.x+C[4]*v.y+C[5]*v.z).normalize(); } return v; }
+const tint=(hex,key)=>{ let h=0; for(const ch of key) h=(h*31+ch.charCodeAt(0))>>>0; const c=new THREE.Color(hex), hsl={}; c.getHSL(hsl); c.setHSL(hsl.h+((h%7)-3)*.006,hsl.s,hsl.l*(.9+(h%5)*.05)); return c.getHex(); };
+function buildMeshes(reg,buf){
+  [...root.children].forEach(o=>{ if(o!==extras){ root.remove(o); o.geometry.dispose(); o.material.dispose(); } });
+  meshes={}; const M=META[reg];
+  for(const p of M.parts){
+    const q=new Int16Array(buf,p.vo,p.vc*3), pos=new Float32Array(p.vc*3), k=M.scale/32767;
+    for(let i=0;i<q.length;i++) pos[i]=q[i]*k;
+    const idx=p.i32?new Uint32Array(buf,p.io,p.ic):new Uint16Array(buf,p.io,p.ic);
+    const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(pos,3)); g.setIndex(new THREE.BufferAttribute(idx.slice(),1)); g.computeVertexNormals(); g.computeBoundingBox();
+    const base=p.t==="bone"?COL.bone:p.t==="disc"?COL.disc:p.t==="lig"?COL.lig:tint(COL.muscle,p.k.replace(/_[rl]$/,""));
+    const mat=new THREE.MeshStandardMaterial({color:base,roughness:p.t==="disc"?.3:p.t==="bone"?.55:.5,metalness:0,side:THREE.DoubleSide});
+    look(mat,p.t,p.t==="muscle"?axisOf(pos):null);
+    const m=new THREE.Mesh(g,mat);
+    m.userData={...p,base}; root.add(m); meshes[p.k]=m;
+  }
+  CUR=reg;
+}
+const C0=()=>META[S.reg].center;
+const toV=(x,y,z)=>{ const c=C0(); return new THREE.Vector3(x-c[0],z-c[2],-(y-c[1])); };
+const both=()=>!!REG[S.reg].both;
+const sidesOf=()=>both()?(S.side==="b"?["r","l"]:[S.side]):["r"];
+function keysOf(base){ if(meshes[base]) return [base]; return sidesOf().map(s=>base+"_"+s).filter(k=>meshes[k]); }
+const mark=n=>META[S.reg].marks[n];
+const pt=(p,mir)=>toV(mir?-p[0]:p[0],p[1],p[2]);
+function ref(r,mir){   // "@key"＝部品の中心、"#目印"＝目印の点（"#atfl0" は目印の1点目）、[x,y,z]＝座標
+  if(Array.isArray(r)) return pt(r,mir);
+  if(r[0]==="@"){ const k=keysOf(r.slice(1))[0]; if(!k) return null; return meshes[k].geometry.boundingBox.getCenter(new THREE.Vector3()); }
+  let n=r.slice(1), i=null; const m=n.match(/^(.*?)(\d)$/); if(m&&!mark(n)&&mark(m[1])){ n=m[1]; i=+m[2]; }
+  let v=mark(n); if(!v) return null; if(i!==null) v=v[i]; while(Array.isArray(v[0])) v=v[0].length===3&&!Array.isArray(v[0][0])?v[Math.floor(v.length/2)]:v[0];
+  return pt(v,mir);
+}
+const mats={
+  nerve:()=>new THREE.MeshStandardMaterial({color:COL.nerve,emissive:0x6a4c00,emissiveIntensity:.6,roughness:.4}),
+  nhot:()=>new THREE.MeshStandardMaterial({color:0xffb347,emissive:0xff7a00,emissiveIntensity:.8,roughness:.4}),
+  lig:()=>new THREE.MeshStandardMaterial({color:COL.lig,roughness:.5}),
+  lighot:()=>new THREE.MeshStandardMaterial({color:0xff8c6e,emissive:0xff2a00,emissiveIntensity:.5,roughness:.5}),
+  hot:()=>new THREE.MeshStandardMaterial({color:0xff6b4a,emissive:0xff3b1f,emissiveIntensity:.5,transparent:true,opacity:.92}),
+  shell:()=>new THREE.MeshStandardMaterial({color:0xff6b4a,emissive:0xff3b1f,emissiveIntensity:.35,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide}),
+  pale:()=>new THREE.MeshStandardMaterial({color:0xf2e6d0,roughness:.5})
+};
+function tube(pts,r,mat,mir){ const cur=new THREE.CatmullRomCurve3(pts.map(p=>pt(p,mir))); const m=new THREE.Mesh(new THREE.TubeGeometry(cur,Math.max(16,pts.length*14),r,10,false),mat); extras.add(m); return cur; }
+
+function apply(){
+  if(CUR!==S.reg) return;
+  const R=REG[S.reg], P=R.p[S.c], mirAll=!both()&&S.side==="l";
+  root.scale.x=mirAll?-1:1;
+  while(extras.children.length){ const o=extras.children.pop(); o.geometry.dispose(); o.material.dispose(); }
+  pulse=[]; LABELS=[];
+  const set=a=>new Set(val(a).flatMap(keysOf));
+  const hot=set(P.hot), train=set(P.train), show=set(P.show), hide=set(P.hide), thru=set(P.thru);
+  for(const [k,m] of Object.entries(meshes)){
+    const u=m.userData, mt=m.material;
+    mt.color.setHex(u.base); mt.emissive.setHex(0); mt.emissiveIntensity=1; mt.transparent=false; mt.opacity=1; mt.depthWrite=true; m.visible=true;
+    if(hot.has(k)){ mt.color.setHex(u.t==="disc"?0xff8c6e:COL.hot); mt.emissive.setHex(0xff2a00); pulse.push(mt); continue; }
+    if(train.has(k)){ mt.color.setHex(COL.train); mt.emissive.setHex(0x0b5c50); mt.emissiveIntensity=.35; continue; }
+    if(S.allMus) continue;
+    if(hide.has(k)){ m.visible=false; continue; }
+    if(u.t==="muscle"&&!show.has(k)){ mt.transparent=true; mt.opacity=.12; mt.depthWrite=false; }
+    if(thru.has(k)){ mt.transparent=true; mt.opacity=P.thruOp||.38; mt.depthWrite=false; }
+  }
+  const sides=both()?sidesOf():["r"];
+  sides.forEach((sd,si)=>{
+    const mir=both()&&sd==="l", lab=si===0;
+    val(P.tubes).forEach(t=>{ let v=mark(t.m); if(!v) return; const sets=Array.isArray(v[0][0])?v:[v];
+      sets.forEach((pts,j)=>{ const mt=mats[t.k](); const cur=tube(pts,t.r,mt,mir); if(t.k!=="lig"&&t.k!=="pale") pulse.push(mt); if(lab&&t.lab&&j===0) LABELS.push({t:t.lab,p:cur.getPoint(t.at??.5),cls:t.k==="lig"||t.k==="lighot"?"h":"n"}); }); });
+    val(P.dots).forEach(d=>{ const p=ref("#"+d.m,mir); if(!p) return; const mt=mats[d.k](); const m=new THREE.Mesh(new THREE.SphereGeometry(d.r,32,20),mt); m.position.copy(p); m.scale.set(d.sx||1,d.sy||1,d.sz||1); extras.add(m); pulse.push(mt); });
+    val(P.arcs).forEach(a=>{ const c=mark(a.m); if(!c) return; const pts=[]; const o=a.open>0?0:Math.PI, gap=.75;
+      for(let i=0;i<=40;i++){ const th=o+gap+(Math.PI*2-2*gap)*i/40; pts.push([c[0]+a.rx*Math.cos(th),c[1]+a.ry*Math.sin(th),c[2]+3]); }
+      const mt=mats[a.k](); const cur=tube(pts,3.2,mt,mir); if(a.k!=="pale") pulse.push(mt); if(lab&&a.lab) LABELS.push({t:a.lab,p:cur.getPoint(.5),cls:a.k==="pale"?"":"h"}); });
+    if(P.cauda&&si===0){ const mt=mats.nerve(); for(let i=0;i<7;i++){ const a=i/7*Math.PI*2, ox=Math.cos(a)*3.2, oy=Math.sin(a)*2.4; tube([[ox,-62+oy,1080],[ox*.9,-63+oy,1000],[ox*.8,-63+oy,950],[ox*1.1,-62+oy,905]],1.3,mt,false); } pulse.push(mt);
+      const rg=new THREE.Mesh(new THREE.TorusGeometry(10,2,12,40),mats.hot()); rg.position.copy(pt(mark("lss_ring"))); rg.rotation.x=Math.PI/2; extras.add(rg); pulse.push(rg.material); }
+    if(lab) val(P.labels).forEach(([r,t,cls])=>{ const p=ref(r,mir); if(p) LABELS.push({t,p,cls}); });
+  });
+  renderLabelsDom(); renderPanel(); setView(S.view==="auto"?"auto":S.view); writeHash();
+}
+
+/* カメラ（右側を基準に書き、左はx反転） */
+function viewFor(v){
+  const P=REG[S.reg].p[S.c], V=P.view, fl=S.side==="l"?-1:1;
+  const tl=typeof V.t==="string"?ref(V.t,false):pt(V.t,false); const t=(tl||new THREE.Vector3()).clone(); t.x*=fl;
+  let d=new THREE.Vector3(...V.d);
+  if(v==="back") d.set(0,.15,-1); else if(v==="front") d.set(0,.15,1); else if(v==="side") d.set(-1,.12,0);
+  d.normalize(); d.x*=fl;
+  const asp=camera.aspect||1, k=asp<1?Math.pow(1/asp,.55):1;   /* 縦長の画面（スマホ）は少し引いて全体を入れる */
+  return {p:t.clone().add(d.multiplyScalar(V.dist*k)),t};
+}
+let anim=null;
+function setView(v,instant){
+  S.view=v; document.querySelectorAll("#views button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===v)));
+  const {p,t}=viewFor(v);
+  if(instant||matchMedia("(prefers-reduced-motion: reduce)").matches){ camera.position.copy(p); controls.target.copy(t); anim=null; return; }
+  anim={p0:camera.position.clone(),t0:controls.target.clone(),p1:p,t1:t,s:performance.now()};
+}
+const labEl=document.getElementById("labels");
+function renderLabelsDom(){ labEl.innerHTML=S.labels?LABELS.map((l,i)=>`<span class="lab ${l.cls||""}" id="lb${i}">${l.t}</span>`).join(""):""; }
+function placeLabels(){
+  if(!S.labels) return; const w=cv.clientWidth,h=cv.clientHeight; root.updateMatrixWorld();
+  LABELS.forEach((l,i)=>{ const el=document.getElementById("lb"+i); if(!el) return; const v=l.p.clone().applyMatrix4(root.matrixWorld).project(camera); el.hidden=v.z>1||Math.abs(v.x)>1.15||Math.abs(v.y)>1.15; el.style.left=((v.x+1)/2*w)+"px"; el.style.top=((1-v.y)/2*h-14)+"px"; });
+}
+function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage);
+const RM=matchMedia("(prefers-reduced-motion: reduce)");
+function loop(now){
+  if(anim){ const k=Math.min(1,(now-anim.s)/700), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; camera.position.lerpVectors(anim.p0,anim.p1,e); controls.target.lerpVectors(anim.t0,anim.t1,e); if(k>=1) anim=null; }
+  const g=RM.matches?.3:.12+.3*(1+Math.sin(now/420))/2; pulse.forEach(m=>{ m.emissiveIntensity=g; });
+  controls.update(); renderer.render(scene,camera); placeLabels(); requestAnimationFrame(loop);
+}
+
+/* ===== 説明パネル ===== */
+const used=[];
+function cite(k){ if(!used.includes(k)) used.push(k); return ` <span class="cite">［${used.indexOf(k)+1}］</span>`; }
+function line(x){ if(typeof x==="function") x=x(S); if(Array.isArray(x)) return `<li>${x[0]}${cite(x[1])}</li>`; return `<li>${x}</li>`; }
+function renderPanel(){
+  const P=REG[S.reg].p[S.c]; used.length=0;
+  const now=P.now.map(line).join(""), know=P.know.map(line).join(""), todo=P.todo.map(line).join("");
+  const red=P.red?`<div class="redbox"><b>すぐに病院へ行ってほしいサイン</b>：${RED[P.red]}どれかが出たら、次の予約を待たずに受診してください。<span class="cite">（${SRC.ifr}）</span></div>`:"";
+  document.getElementById("panel").innerHTML=`
+    <div><div class="eyebrow">今日の検査から考えられること</div><h2>${P.title(S)}</h2><div class="term">専門用語：${P.term}</div></div>
+    <div class="blk"><h3>体の中で起きていること</h3><ul>${now}</ul></div>
+    <div class="blk"><h3>知っておいてほしいこと</h3><ul>${know}</ul></div>
+    <div class="blk"><h3>これからやること</h3><ul>${todo}</ul></div>
+    ${red}
+    ${used.length?`<div class="foot"><span>根拠</span><ol>${used.map(k=>`<li>${SRC[k]}</li>`).join("")}</ol></div>`:""}`;
+}
+
+/* ===== 操作 ===== */
+function syncUi(){
+  const R=REG[S.reg], P=R.p[S.c];
+  document.getElementById("regs").innerHTML=ORDER.map(k=>`<button type="button" class="reg" data-reg="${k}" aria-pressed="${S.reg===k}">${REG[k].name}</button>`).join("");
+  document.getElementById("conds").innerHTML=Object.entries(R.p).map(([k,v])=>`<button type="button" class="chip" data-c="${k}" aria-pressed="${S.c===k}">${v.chip}</button>`).join("");
+  document.querySelectorAll("#sideSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.side===S.side)));
+  document.getElementById("sideNote").hidden=!(S.side==="b"&&!both());
+  document.getElementById("lvWrap").hidden=!P.levels;
+  document.getElementById("lvSeg").innerHTML=(P.levels||[]).map(([k,t])=>`<button type="button" data-lv="${k}" aria-pressed="${S.lv===k}">${t}</button>`).join("");
+  document.getElementById("tgMus").setAttribute("aria-pressed",String(S.allMus));
+  document.getElementById("tgLab").setAttribute("aria-pressed",String(S.labels));
+}
+function go(){
+  syncUi(); renderPanel();
+  if(CUR===S.reg){ apply(); return; }
+  const want=S.reg;
+  loadRegion(want).then(buf=>{ if(S.reg!==want) return; buildMeshes(want,buf); document.getElementById("loading").hidden=true; apply(); setView("auto",true); })
+    .catch(()=>{ document.getElementById("loading").textContent="3Dの体を読み込めませんでした。ページを開き直してください。"; });
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.reg){ S.reg=b.dataset.reg; S.c=REG[S.reg].def; S.view="auto"; fixLv(); }
+  else if(b.dataset.c){ S.c=b.dataset.c; S.view="auto"; fixLv(); }
+  else if(b.dataset.side) S.side=b.dataset.side;
+  else if(b.dataset.lv) S.lv=b.dataset.lv;
+  else if(b.dataset.view){ setView(b.dataset.view); return; }
+  else if(b.id==="tgMus") S.allMus=!S.allMus;
+  else if(b.id==="tgLab") S.labels=!S.labels;
+  else return;
+  go();
+});
+window.addEventListener("hashchange",()=>{ readHash(); go(); });
+readHash(); fixLv(); resize(); go(); requestAnimationFrame(loop);
+</script>
+</body></html>
