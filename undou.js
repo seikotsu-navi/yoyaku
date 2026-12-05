@@ -262,7 +262,7 @@
     } else {
       h += '<p class="stage" style="font-size:16px">部位から探す</p>' +
         '<div class="ud-tabs">' + PARTS.map(function (p) { return '<button type="button" data-ud-part="' + esc(p) + '" aria-pressed="' + (p === part) + '">' + esc(p) + '</button>'; }).join('') + '</div>' +
-        (list.length ? list.map(function (x) { return exCard(x, st); }).join('') : '<p class="sub">この部位の運動は、院でお伝えしたものをご覧ください。</p>');
+        (list.length ? list.map(function (x) { return exCard(x, st); }).join('') : '<p class="sub">この部位の運動は、いまは準備中です。気になるときはスタッフにおたずねください。</p>');
     }
     el.innerHTML = h;
   }
