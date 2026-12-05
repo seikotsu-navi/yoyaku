@@ -1,0 +1,32 @@
+{
+  "name": "経過の記録（スタッフ用）",
+  "short_name": "経過の記録",
+  "description": "2回目以降の来院ごとに、施術前・施術後の痛みとつらい動作を記録するスタッフ用のツール。",
+  "id": "./kiroku.html",
+  "start_url": "./kiroku.html",
+  "scope": "./kiroku.html",
+  "display": "standalone",
+  "lang": "ja",
+  "background_color": "#f4f6f8",
+  "theme_color": "#24548c",
+  "icons": [
+    {
+      "src": "kiroku-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "kiroku-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "kiroku-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
