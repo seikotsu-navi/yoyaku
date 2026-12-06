@@ -1,0 +1,17 @@
+{
+  "name": "予約表",
+  "short_name": "予約表",
+  "description": "予約台帳の予約表・Web予約の返事（スタッフ用）",
+  "start_url": "yoyakuhyo.html",
+  "scope": "./yoyakuhyo",
+  "id": "yoyakuhyo.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#2a6a9a",
+  "icons": [
+    { "src": "yoyakuhyo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "yoyakuhyo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "yoyakuhyo-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
