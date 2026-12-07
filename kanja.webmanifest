@@ -1,0 +1,17 @@
+{
+  "name": "患者カード",
+  "short_name": "患者カード",
+  "description": "予約台帳の患者カードを見る（スタッフ用・見るだけ）",
+  "start_url": "kanja.html",
+  "scope": "./kanja",
+  "id": "kanja.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#0f7b6c",
+  "icons": [
+    { "src": "kanja-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "kanja-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "kanja-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
