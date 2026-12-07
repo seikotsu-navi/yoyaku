@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>売上分析</title>
+<link rel="manifest" href="uriage.webmanifest">
+<meta name="theme-color" content="#1e8449">
+<link rel="icon" href="uriage-192.png">
+<link rel="apple-touch-icon" href="uriage-apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="売上分析">
+<meta name="robots" content="noindex,nofollow">
+<script src="config.js"></script>
+<!--
+  売上分析（院長用）  uriage.html  v1.0（2026-12-07）
+  予約台帳（Apps Script・Bunseki.gs v1.1 以降）に、院長用の合言葉つきで問い合わせて、商品別の売上・客層・目標を出す。
+  中身は Apps Script の bunseki.html（?view=bunseki）と同じ。予約台帳のURLは config.js の gasUrl。
+  合言葉がないと何も出ない。患者さんのお名前は出さない（人数だけ）。
+-->
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--ink:#191919;--sub:#5f6b66;--line:#dfe7e2;--soft:#eef3f0;--acc:#1e8449;--accbg:#e3f1e8;
+--bar:#1e8449;--bar2:#9cc9ad;--m:#257de0;--f:#f47230;--u:#c4c9c6;--warn:#b45f06;--warnbg:#fdf0e1;--good:#1e8449;--grid:#e6ebe8}
+@media (prefers-color-scheme:dark){:root{--bg:#121614;--card:#1b211e;--ink:#efefef;--sub:#9fada6;--line:#2f3a34;--soft:#232b27;--acc:#4fc27f;--accbg:#1f3328;
+--bar:#2ea862;--bar2:#2f5a40;--m:#338ced;--f:#e76624;--u:#4a524e;--warn:#f0a050;--warnbg:#3a2c1c;--good:#4fc27f;--grid:#2a332e}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:15px;line-height:1.5}
+button,input,select{font-family:inherit;font-size:15px}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+.hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hd b{font-size:16px}.hd .sp{flex:1}
+.hd select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);max-width:100%}
+.hd button,.btn{border:1px solid var(--line);background:var(--card);color:var(--acc);border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer}
+.st{font-size:12px;color:var(--sub)}
+main{max-width:960px;margin:0 auto;padding:10px 12px 60px}
+nav.jump{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}nav.jump a{flex:none;font-size:13px;color:var(--sub);text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:3px 10px;background:var(--card)}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+h2{font-size:16px;margin:0 0 2px}.cap{font-size:12.5px;color:var(--sub);margin:0 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.tile .l{font-size:12.5px;color:var(--sub)}.tile .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.tile .d{font-size:12px;color:var(--sub)}.up{color:var(--good);font-weight:700}.dn{color:var(--warn);font-weight:700}
+.goal{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:8px}
+.goal .t{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.goal .t b{font-size:15px}
+.goal .nums{font-variant-numeric:tabular-nums;font-size:14px}
+.track{position:relative;height:14px;background:var(--soft);border-radius:7px;margin:8px 0 4px;overflow:visible}
+.track .fill{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:7px}
+.track .fc{position:absolute;left:0;top:0;bottom:0;background:var(--bar2);border-radius:7px}
+.track .pace{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.goal .s{font-size:12.5px;color:var(--sub)}.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:9px;padding:0 8px}
+.b-ok{background:var(--accbg);color:var(--acc)}.b-ng{background:var(--warnbg);color:var(--warn)}
+.hb{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:4px 8px;align-items:center;font-size:13.5px}
+.hb .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb .bw{background:var(--soft);border-radius:0 4px 4px 0;height:16px;position:relative}
+.hb .b{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+.hb .vl{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.hb .vl small{color:var(--sub)}
+.sexbar{display:flex;height:22px;border-radius:6px;overflow:hidden;gap:2px;margin:6px 0}.sexbar div{min-width:2px}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+h3{font-size:14px;margin:4px 0 6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:8px}.seg button{border:0;background:var(--card);color:var(--sub);padding:5px 12px;font-size:13.5px}
+.seg button.on{background:var(--acc);color:#fff;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--sub);font-weight:700;border-bottom:1px solid var(--line);padding:5px 4px;white-space:nowrap}
+td{border-bottom:1px solid var(--soft);padding:6px 4px;vertical-align:top}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw{overflow-x:auto}
+svg text{fill:var(--sub);font-size:11px}
+#tip{position:fixed;z-index:30;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;padding:6px 8px;border-radius:6px;display:none;max-width:240px;line-height:1.45}
+.lock{max-width:360px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.lock input{width:100%;padding:10px;font-size:20px;letter-spacing:4px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin:8px 0}
+.lock button{width:100%;padding:10px;border:0;border-radius:8px;background:var(--acc);color:#fff;font-weight:700}
+.err{color:var(--warn);font-weight:700;margin-top:8px}
+.note{font-size:12.5px;color:var(--sub);line-height:1.7}
+.fm .r{display:grid;grid-template-columns:1fr 110px;gap:6px;margin-bottom:6px}.fm .r.l{grid-template-columns:1fr 100px 92px}
+.fm select,.fm input{width:100%;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px}
+.fm .hdr{font-size:12px;color:var(--sub);font-weight:700}
+.empty{color:var(--sub);font-size:13.5px;padding:6px 0}
+</style></head><body>
+<div id="app"></div><div id="tip"></div>
+<script>
+var KEY='',D=null,RANGE='',DEMO='all',EDIT=false;
+try{KEY=localStorage.getItem('bnKey')||''}catch(e){}
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function yen(n){if(n==null)return '—';n=Math.round(n);return (Math.abs(n)>=10000?(Math.round(n/1000)/10).toLocaleString('ja-JP')+'万':n.toLocaleString('ja-JP'))+'円'}
+function yenF(n){return n==null?'—':Math.round(n).toLocaleString('ja-JP')+'円'}
+function pct(x,d){return x==null?'—':(x*100).toFixed(d==null?0:d)+'%'}
+function ymT(k){var p=k.split('-');return p[0]+'年'+Number(p[1])+'月'}
+function unit(m,v){if(v==null)return '—';if(/円|売上/.test(m))return yenF(v);if(/％/.test(m))return Math.round(v)+'%';if(/人|新規/.test(m))return Math.round(v).toLocaleString('ja-JP')+'人';return Math.round(v).toLocaleString('ja-JP')+'回'}
+function diff(a,b,isYen){if(a==null||b==null||!b)return '';var r=(a-b)/Math.abs(b);var c=r>=0?'up':'dn';return '<span class="'+c+'">'+(r>=0?'+':'')+Math.round(r*100)+'%</span>'}
+
+/*API*/
+/* 予約台帳（Apps Script）とのやりとり：config.js の gasUrl に JSONP で問い合わせる（予約表・患者カードのアプリと同じ形） */
+var GAS=(window.CLINIC_CONFIG||{}).gasUrl||'',JN=0;
+function api(op,args,ok,ng){if(!GAS){ng('config.js に予約台帳のURL（gasUrl）が入っていません。');return}
+ var cb='bn_cb_'+Date.now()+'_'+(JN++),sc=document.createElement('script');
+ var done=function(){try{delete window[cb]}catch(e){window[cb]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc)};
+ var t=setTimeout(function(){done();ng('時間内に返事がありませんでした。電波を確かめて、もう一度押してください。')},60000);
+ window[cb]=function(d){clearTimeout(t);done();ok(d)};
+ sc.onerror=function(){clearTimeout(t);done();ng('予約台帳につながりませんでした。電波を確かめて、もう一度押してください。')};
+ sc.src=GAS+'?action=bn&op='+op+'&key='+encodeURIComponent(KEY)+'&a='+encodeURIComponent(JSON.stringify(args))+'&callback='+cb;
+ document.body.appendChild(sc)}
+/*/API*/
+function lock(msg){$('app').innerHTML='<div class="lock"><h2>売上分析</h2><p class="note">院長用の合言葉（8けた）を入れてください。スタッフの合言葉とは別です。</p>'+
+ '<input id="k" type="password" inputmode="numeric" autocomplete="off" value=""><button onclick="go()">ひらく</button><div class="err">'+esc(msg||'')+'</div></div>';
+ var k=$('k');k.addEventListener('keydown',function(e){if(e.key==='Enter')go()});k.focus()}
+function go(){KEY=$('k').value.trim();if(!KEY)return;load()}
+function load(r){if(r!=null)RANGE=r;var st=$('st');if(st)st.textContent='集計中…';else $('app').innerHTML='<p class="note" style="text-align:center;margin-top:60px">集計しています…（10〜20秒）</p>';
+ api('bnApi',[RANGE],function(res){
+  if(!res||!res.ok){if(res&&res.reason==='key'){try{localStorage.removeItem('bnKey')}catch(e){}lock(res.msg);return}
+   $('app').innerHTML='<div class="lock"><div class="err">'+esc(res&&res.msg||'読み込めませんでした')+'</div><button onclick="load()" style="margin-top:10px">もう一度</button></div>';return}
+  try{localStorage.setItem('bnKey',KEY)}catch(e){}D=res;draw()},
+ function(m){$('app').innerHTML='<div class="lock"><div class="err">読み込めませんでした：'+esc(m)+'</div><button onclick="load()" style="margin-top:10px">もう一度</button></div>'})}
+
+function draw(){var h='<header><div class="hd"><b>'+esc(D.clinic||'')+' 売上分析</b><span class="sp"></span><span class="st" id="st">'+esc(D.now)+' 時点</span><button onclick="load()">更新</button></div>'+
+ '<div class="hd" style="margin-top:6px"><select onchange="load(this.value)">'+
+ D.months.map(function(m){return '<option value="'+m+'"'+(D.range===m?' selected':'')+'>'+ymT(m)+(m===D.today.slice(0,7)?'（今月）':'')+'</option>'}).join('')+
+ '<option value="Y"'+(D.range==='Y'?' selected':'')+'>直近12か月</option></select></div>'+
+ '<nav class="jump"><a href="#s-goal">目標</a><a href="#s-kpi">数字</a><a href="#s-trend">推移</a><a href="#s-prod">商品別</a><a href="#s-demo">客層</a><a href="#s-pdemo">商品×客層</a><a href="#s-how">数え方</a></nav></header><main>';
+ h+=goalsHtml()+kpiHtml()+trendHtml()+prodHtml()+demoHtml()+pdemoHtml()+howHtml();
+ $('app').innerHTML=h+'</main>';drawTrend()}
+
+/* 目標 */
+function goalsHtml(){var G=D.goals,h='<section id="s-goal"><div class="hd"><h2>目標</h2><span class="sp"></span><button class="btn" onclick="EDIT=!EDIT;draw();location.hash=\'s-goal\'">'+(EDIT?'閉じる':'目標を変える')+'</button></div>';
+ if(EDIT)return h+editHtml()+'</section>';
+ h+='<p class="cap">短期＝今月の目標。営業日 '+G.pace.done+'／'+G.pace.total+'日。黒い線＝今日までに届いていたいところ、薄い色＝このペースでの着地見込み</p>';
+ if(!G.short.length)h+='<p class="empty">短期の目標がまだありません。「目標を変える」から入れてください。</p>';
+ G.short.forEach(function(g){var a=g.actual==null?0:g.actual,t=g.target;
+  var w=Math.min(100,a/t*100),fw=g.forecast==null?0:Math.min(100,g.forecast/t*100),pw=g.paceTarget!=null?Math.min(100,g.paceTarget/t*100):null;
+  var okk=g.flow?(g.forecast!=null&&g.forecast>=t):(a>=t);
+  h+='<div class="goal"><div class="t"><b>'+esc(g.metric)+'</b><span class="badge '+(okk?'b-ok':'b-ng')+'">'+(g.flow?(okk?'このペースなら届く':'このペースだと届かない'):(okk?'達成':'あと '+unit(g.metric,t-a)))+'</span></div>'+
+  '<div class="nums">'+unit(g.metric,g.actual)+' ／ 目標 '+unit(g.metric,t)+'　<b>'+Math.round(a/t*100)+'%</b></div>'+
+  '<div class="track" data-tip="'+esc(g.metric+'：今 '+unit(g.metric,g.actual)+(g.flow?'／見込み '+unit(g.metric,g.forecast)+'／今日までの目安 '+unit(g.metric,g.paceTarget):''))+'">'+(g.flow?'<div class="fc" style="width:'+fw+'%"></div>':'')+'<div class="fill" style="width:'+w+'%"></div>'+(pw!=null?'<div class="pace" style="left:'+pw+'%"></div>':'')+'</div>'+
+  '<div class="s">'+(g.flow?'着地見込み '+unit(g.metric,g.forecast)+(g.forecast<t?'（あと '+unit(g.metric,t-g.forecast)+' 足りない）':''):'')+(g.memo?'　'+esc(g.memo):'')+'</div></div>'});
+ h+='<h3 style="margin-top:12px">長期の目標</h3>';
+ if(!G.long.length)h+='<p class="empty">長期の目標がまだありません。</p>';
+ G.long.forEach(function(g){var n=g.now==null?0:g.now,w=Math.min(100,n/g.target*100);
+  var s=g.deadline?(g.months>0?'期限まであと'+g.months+'か月':'期限を過ぎています'):'期限が未設定です（「目標を変える」で入れると、毎月の伸び幅が出ます）';
+  if(g.need!=null)s+='　→ 毎月 <b>'+(g.need*100).toFixed(1)+'%</b> ずつ伸ばすと届く';else if(n>=g.target)s+='　→ もう届いています';
+  h+='<div class="goal"><div class="t"><b>'+esc(g.metric)+'</b><span class="s">'+(g.deadline?'期限 '+ymT(g.deadline):'')+'</span></div>'+
+  '<div class="nums">今月（見込み） '+unit(g.metric,g.now)+' ／ 目標 '+unit(g.metric,g.target)+'　<b>'+Math.round(n/g.target*100)+'%</b></div>'+
+  '<div class="track"><div class="fill" style="width:'+w+'%"></div></div><div class="s">'+s+(g.memo?'<br>'+esc(g.memo):'')+'</div></div>'});
+ return h+'</section>'}
+function editHtml(){var R=D.goals.raw,M=D.goals.metrics;
+ var sel=function(v){return '<select><option value="">（使わない）</option>'+M.map(function(m){return '<option'+(m===v?' selected':'')+'>'+esc(m)+'</option>'}).join('')+'</select>'};
+ var rows=function(list,n,l){var a=list.slice();while(a.length<n)a.push({metric:'',target:'',deadline:''});
+  return a.slice(0,n).map(function(g){return '<div class="r'+(l?' l':'')+'">'+sel(g.metric)+'<input inputmode="numeric" placeholder="目標" value="'+esc(g.target)+'">'+(l?'<input placeholder="2027/12" value="'+esc(g.deadline)+'">':'')+'</div>'}).join('')};
+ return '<div class="fm"><h3>短期（毎月）</h3><div class="r"><span class="hdr">項目</span><span class="hdr">目標</span></div><div id="es">'+rows(R.short,6,false)+'</div>'+
+ '<h3 style="margin-top:12px">長期（期限つき）</h3><div class="r l"><span class="hdr">項目</span><span class="hdr">目標</span><span class="hdr">期限</span></div><div id="el">'+rows(R.long,4,true)+'</div>'+
+ '<p class="note">金額は円（300万円なら 3000000）、割合は％の数字（60％なら 60）で入れます。メモは「目標」シートで直せます。</p>'+
+ '<button class="btn" style="width:100%;background:var(--acc);color:#fff;border:0;padding:10px" onclick="saveGoals()">保存する</button><div id="gm" class="err"></div></div>'}
+function saveGoals(){var pick=function(id,l){return Array.prototype.map.call($(id).querySelectorAll('.r'),function(r){var x=r.querySelectorAll('select,input');
+  return {metric:x[0].value,target:x[1].value,deadline:l?x[2].value:'',memo:memoOf(x[0].value,l)}})};
+ var g={short:pick('es',false),long:pick('el',true)};$('gm').textContent='保存しています…';
+ api('bnSaveGoals',[g],function(r){if(!r||!r.ok){$('gm').textContent=r&&r.msg||'保存できませんでした';return}EDIT=false;load()},function(m){$('gm').textContent=m})}
+function memoOf(m,l){var a=l?D.goals.raw.long:D.goals.raw.short;for(var i=0;i<a.length;i++)if(a[i].metric===m)return a[i].memo||'';return ''}
+
+/* 数字 */
+function kpiHtml(){var k=D.kpi,p=D.prev,y=D.ly,cmp=D.isMonth?(D.cut?'前の月の'+D.cut+'日まで':'前の月'):'その前の12か月';
+ var t=function(l,v,a,b,extra){return '<div class="tile"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="d">'+cmp+' '+(diff(a,b)||'—')+(y&&extra!==false?'　前年 '+(diff(a,extra)||'—'):'')+'</div></div>'};
+ var h='<section id="s-kpi"><h2>数字　'+esc(D.label)+'</h2><p class="cap">売上＝窓口でいただいた分＋月額プラン（目安）。保険・自賠責の請求分は入りません</p><div class="tiles">';
+ if(k.monthly&&!p.monthly)h+='<div class="tile"><div class="l">売上</div><div class="v">'+yen(k.sales)+'</div><div class="d">月額の記録がまだない月とは、窓口の売上で比べます</div></div>';
+ else h+=t('売上',yen(k.sales),k.sales,p.sales,y?y.sales:false);
+ h+=t('窓口の売上',yen(k.window),k.window,p.window,y?y.window:false);
+ h+='<div class="tile"><div class="l">月額プラン（目安）</div><div class="v">'+yen(k.monthly)+'</div><div class="d">今の会員 '+D.members.n+'人</div></div>';
+ h+=t('来院数',k.visits.toLocaleString('ja-JP')+'回',k.visits,p.visits,y?y.visits:false);
+ h+=t('来院した方（実人数）',k.people+'人',k.people,p.people,y?y.people:false);
+ h+=t('新規の方',k.news+'人',k.news,p.news,y?y.news:false);
+ h+=t('客単価（窓口）',yenF(k.avg),k.avg,p.avg,y?y.avg:false);
+ h+='<div class="tile"><div class="l">自費の割合</div><div class="v">'+pct(k.selfShare)+'</div><div class="d">'+cmp+' '+pct(p.selfShare)+'</div></div>';
+ h+='<div class="tile"><div class="l">2回目来院率（30日以内）</div><div class="v">'+pct(k.repeat)+'</div><div class="d">対象 '+k.repeatN+'人（初回から30日たった新規の方）</div></div>';
+ h+='</div>';
+ if(D.actualShare!=null&&D.actualShare<0.9)h+='<p class="note">※ この期間の来院のうち、日報で金額が入っているのは '+pct(D.actualShare)+'。残りはメニューの金額（目安）で数えています。</p>';
+ return h+'</section>'}
+
+/* 推移（SVG・1本の軸） */
+var TM='sales';
+function trendHtml(){var b=function(v,l){return '<button class="'+(TM===v?'on':'')+'" onclick="TM=\''+v+'\';document.querySelectorAll(\'#tseg button\').forEach(function(x){x.className=x.getAttribute(\'data-v\')===TM?\'on\':\'\'});drawTrend()" data-v="'+v+'">'+l+'</button>'};
+ return '<section id="s-trend"><h2>12か月の推移</h2><p class="cap">棒をさわると数字が出ます。月額プランは記録を始めた月から入ります</p><div class="seg" id="tseg">'+b('sales','売上')+b('visits','来院数')+b('news','新規')+b('avg','客単価')+'</div><div id="tch"></div></section>'}
+function drawTrend(){var el=$('tch');if(!el)return;var T=D.trend,W=Math.max(300,el.clientWidth),H=200,L=46,B=26,top=10;
+ var val=function(x){return x[TM]==null?0:x[TM]};var max=Math.max.apply(null,T.map(val).concat([1]));
+ var goal=null;if(TM==='sales')D.goals.short.forEach(function(g){if(g.metric==='売上（月）')goal=g.target});
+ if(TM==='news')D.goals.short.forEach(function(g){if(g.metric==='新規の方（月）')goal=g.target});
+ if(TM==='visits')D.goals.short.forEach(function(g){if(g.metric==='来院数（月）')goal=g.target});
+ if(TM==='avg')D.goals.short.forEach(function(g){if(g.metric==='客単価（円）')goal=g.target});
+ if(goal)max=Math.max(max,goal);max=nice(max);
+ var iw=W-L-6,bw=iw/T.length,ih=H-top-B,y=function(v){return top+ih-v/max*ih};
+ var fmt=function(v){return TM==='sales'||TM==='avg'?yen(v):Math.round(v).toLocaleString('ja-JP')};
+ var s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="12か月の推移">';
+ for(var i=0;i<=4;i++){var v=max*i/4,yy=y(v);s+='<line x1="'+L+'" x2="'+(W-6)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--grid)"/><text x="'+(L-4)+'" y="'+(yy+4)+'" text-anchor="end">'+fmt(v)+'</text>'}
+ T.forEach(function(x,i){var v=val(x),x0=L+i*bw+bw*0.18,w=bw*0.64,y0=y(v),hgt=top+ih-y0,sel=x.ym===D.range;
+  var tip=ymT(x.ym)+'<br>売上 '+yenF(x.sales)+(x.monthly?'（うち月額 '+yen(x.monthly)+'）':'')+'<br>来院 '+x.visits+'回・'+x.people+'人<br>新規 '+x.news+'人・客単価 '+yenF(x.avg);
+  s+='<g data-tip="'+esc(tip)+'" data-html="1"><rect x="'+(L+i*bw)+'" y="'+top+'" width="'+bw+'" height="'+ih+'" fill="transparent"/>';
+  if(hgt>0)s+='<path d="M'+x0+','+(top+ih)+' V'+(y0+Math.min(4,hgt))+' q0,-4 4,-4 H'+(x0+w-4)+' q4,0 4,4 V'+(top+ih)+' Z" fill="'+(sel?'var(--bar)':'var(--bar2)')+'"/>';
+  s+='<text x="'+(L+i*bw+bw/2)+'" y="'+(H-8)+'" text-anchor="middle">'+Number(x.ym.slice(5))+'月</text></g>'});
+ if(goal){var gy=y(goal);s+='<line x1="'+L+'" x2="'+(W-6)+'" y1="'+gy+'" y2="'+gy+'" stroke="var(--ink)" stroke-dasharray="4 3"/><text x="'+(W-8)+'" y="'+(gy-4)+'" text-anchor="end" style="fill:var(--ink)">目標</text>'}
+ el.innerHTML=s+'</svg>'}
+function nice(m){var p=Math.pow(10,Math.floor(Math.log10(m))),n=m/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
+
+/* 横棒 */
+function hbar(list,fmt,max){if(!list.length)return '<p class="empty">データがありません</p>';max=max||Math.max.apply(null,list.map(function(x){return x.v}).concat([1]));
+ return '<div class="hb">'+list.map(function(x){return '<div class="lb" title="'+esc(x.k)+'">'+esc(x.k)+'</div><div class="bw" data-tip="'+esc(x.tip||x.k+'：'+fmt(x.v))+'"><div class="b" style="width:'+(x.v/max*100)+'%"></div></div><div class="vl">'+fmt(x.v)+(x.s?' <small>'+x.s+'</small>':'')+'</div>'}).join('')+'</div>'}
+
+/* 商品別 */
+function prodHtml(){var P=D.products.filter(function(p){return p.yen||p.n}),cmp=D.isMonth?'前の月':'前の12か月';
+ var h='<section id="s-prod"><h2>商品別の売上</h2><p class="cap">オプション（楽トレ・低酸素・骨格矯正など）は、ついた分を別に数えています</p>';
+ h+=hbar(P.map(function(p){return {k:p.cat,v:p.yen,s:pct(p.share),tip:p.cat+'：'+yenF(p.yen)+'（'+pct(p.share,1)+'）／'+p.n+'回・'+p.people+'人／'+cmp+' '+yenF(p.prevYen)}}),yen);
+ h+='<div class="tw" style="margin-top:10px"><table><tr><th>商品</th><th style="text-align:right">売上</th><th style="text-align:right">回数</th><th style="text-align:right">1回あたり</th><th style="text-align:right">'+cmp+'比</th></tr>'+
+ P.map(function(p){return '<tr><td>'+esc(p.cat)+'</td><td class="n">'+yenF(p.yen)+'</td><td class="n">'+p.n+'</td><td class="n">'+(p.avg==null?'—':yenF(p.avg))+'</td><td class="n">'+(diff(p.yen,p.prevYen)||'—')+'</td></tr>'}).join('')+'</table></div>';
+ h+='<h3 style="margin-top:14px">よく出たメニュー（売上の多い順）</h3><div class="tw"><table><tr><th>メニュー</th><th style="text-align:right">回数</th><th style="text-align:right">売上</th></tr>'+
+ (D.items.length?D.items.map(function(x){return '<tr><td>'+esc(x.name)+'<div class="st">'+esc(x.cat)+'</div></td><td class="n">'+x.n+'</td><td class="n">'+yenF(x.yen)+'</td></tr>'}).join(''):'<tr><td colspan="3" class="empty">この期間の来院はまだありません</td></tr>')+'</table></div>';
+ if(D.members.n){var bp=D.members.byPlan;h+='<h3 style="margin-top:14px">月額プランの会員（今）</h3>'+hbar(Object.keys(bp).map(function(k){return {k:k,v:bp[k]}}).sort(function(a,b){return b.v-a.v}),function(v){return v+'人'})}
+ return h+'</section>'}
+
+/* 客層 */
+function demoHtml(){var X=D.demo[DEMO];
+ var h='<section id="s-demo"><h2>客層</h2><div class="seg"><button class="'+(DEMO==='all'?'on':'')+'" onclick="DEMO=\'all\';draw();location.hash=\'s-demo\'">来院した方全員</button><button class="'+(DEMO==='news'?'on':'')+'" onclick="DEMO=\'news\';draw();location.hash=\'s-demo\'">新規の方だけ</button></div>';
+ h+='<p class="cap">'+X.n+'人（1人1回で数える）。患者一覧の性別・生年月日・住所・知ったきっかけから</p>';
+ if(!X.n)return h+'<p class="empty">この期間の来院はまだありません</p></section>';
+ var s=X.sex,tot=X.n,f=s['女性'],m=s['男性'],u=s['不明'];
+ h+='<h3>男女比</h3><div class="sexbar">'+(f?'<div style="flex:'+f+';background:var(--f)" data-tip="女性 '+f+'人（'+pct(f/tot)+'）"></div>':'')+(m?'<div style="flex:'+m+';background:var(--m)" data-tip="男性 '+m+'人（'+pct(m/tot)+'）"></div>':'')+(u?'<div style="flex:'+u+';background:var(--u)" data-tip="不明 '+u+'人"></div>':'')+'</div>'+
+ '<div class="lg"><span><i style="background:var(--f)"></i>女性 '+f+'人（'+pct(f/tot)+'）</span><span><i style="background:var(--m)"></i>男性 '+m+'人（'+pct(m/tot)+'）</span>'+(u?'<span><i style="background:var(--u)"></i>不明 '+u+'人</span>':'')+'</div>';
+ var ppl=function(v){return v+'人'},pc=function(list){return list.map(function(x){return {k:x.k,v:x.n,s:pct(x.n/tot)}})};
+ h+='<div class="grid2" style="margin-top:12px"><div><h3>年代</h3>'+hbar(pc(X.ages.filter(function(a){return a.n||a.k!=='不明'})),ppl)+'</div>';
+ h+='<div><h3>地域（市・区）</h3>'+hbar(pc(X.areas),ppl)+'</div>';
+ h+='<div><h3>地域（町名・多い順）</h3>'+hbar(pc(X.towns),ppl)+'</div>';
+ h+='<div><h3>知ったきっかけ</h3>'+hbar(pc(X.srcs),ppl)+'</div></div>';
+ return h+'</section>'}
+
+/* 商品×客層 */
+function pdemoHtml(){var P=D.products.filter(function(p){return p.people});
+ return '<section id="s-pdemo"><h2>商品ごとの客層</h2><p class="cap">その商品を使った方の女性の割合・いちばん多い年代・いちばん多い地域</p><div class="tw"><table><tr><th>商品</th><th style="text-align:right">人数</th><th style="text-align:right">女性</th><th>多い年代</th><th>多い地域</th></tr>'+
+ (P.length?P.map(function(p){return '<tr><td>'+esc(p.cat)+'</td><td class="n">'+p.people+'</td><td class="n">'+pct(p.female)+'</td><td>'+esc(p.topAge||'—')+'</td><td>'+esc(p.topArea||'—')+'</td></tr>'}).join(''):'<tr><td colspan="5" class="empty">データがありません</td></tr>')+'</table></div></section>'}
+
+function howHtml(){return '<section id="s-how"><h2>数え方</h2><div class="note">'+
+ '・予約台帳の「来院済み」と、時間が過ぎた「確定」の予約を数えます。キャンセル・お断り・ブロックは数えません。<br>'+
+ '・1回の売上は、日報で金額を入れた方はその金額、入れていない方はメニューの金額（料金表）の目安です。プリペイドのチャージは前払いなので入れず、使ったときに入ります。<br>'+
+ '・保険の請求分（療養費）と自賠責の請求額は入りません（窓口でいただいた分だけ）。<br>'+
+ '・月額プランは「会員」シートの会員×「目標」シートの料金（目安）。毎月の数は「分析の記録」シートに残ります。<br>'+
+ '・新規の方＝予約台帳で初めて来院した日がこの期間にある方。客層は患者一覧の内容（問診票から自動で入ります）で、年齢は今日の年齢です。<br>'+
+ '・患者さんのお名前はこの画面に出しません。院長用の合言葉で開く画面です。</div></section>'}
+
+/* さわると数字が出る */
+var tip=$('tip');
+function showTip(e){var t=e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}
+ var v=t.getAttribute('data-tip');if(t.getAttribute('data-html'))tip.innerHTML=v;else tip.textContent=v;tip.style.display='block';
+ var x=(e.clientX||0)+12,y=(e.clientY||0)+12,w=tip.offsetWidth,h=tip.offsetHeight;
+ if(x+w>window.innerWidth-6)x=Math.max(6,window.innerWidth-w-6);if(y+h>window.innerHeight-6)y=Math.max(6,(e.clientY||0)-h-12);tip.style.left=x+'px';tip.style.top=y+'px'}
+document.addEventListener('pointermove',showTip);document.addEventListener('pointerdown',showTip);
+document.addEventListener('scroll',function(){tip.style.display='none'},true);
+var RZ;window.addEventListener('resize',function(){clearTimeout(RZ);RZ=setTimeout(drawTrend,200)});
+if(KEY)load();else lock('');
+</script></body></html>
