@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>患者カード</title>
+<link rel="manifest" href="kanja.webmanifest">
+<meta name="theme-color" content="#0f7b6c">
+<link rel="icon" href="kanja-192.png">
+<link rel="apple-touch-icon" href="kanja-apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="患者カード">
+<meta name="robots" content="noindex,nofollow">
+<script src="config.js"></script>
+<!--
+  患者カード（スタッフ用）  kanja.html  v1.6（2026-12-09）
+  v1.7：カードのいちばん下に「二重登録をまとめる・消す」（Yoyakumiru.gs v1.12 以降）
+  v1.6：「✎ 会員・プリペイド」で月額プラン・月の回数・繰り越しと、プリペイド（残高を直す・利用・チャージ）を入れられる（Yoyakumiru.gs v1.11 以降）
+  v1.5：一覧に「患者さん（全員）」（最初はこれ）。患者一覧の全員を最近来た順に（会員でない方も）。Yoyakumiru.gs v1.10 以降
+  v1.4：「今日の方」をなくした（予約表のアプリで見る）。開くと会員の一覧と名前の検索
+  v1.3：会員の一覧に「回数券」の絞り込みと残り回数（Yoyakumiru.gs v1.9 以降）
+  v1.2：基本情報（お名前・ふりがな・生年月日・性別・電話・郵便番号・住所など）を直せるように（予約台帳は Yoyakumiru.gs v1.7 以降）。
+        直した記録は予約台帳の隠しシート「患者情報の変更記録」に残る。症状・評価・来院の記録は直せない
+  v1.1：速くした（予約台帳の全部を読まない呼び出しに。一度開いたカード・一覧はすぐ出してから新しくする）。「会員」の一覧タブを足した
+  予約台帳は Yoyakumiru.gs v1.6 以降
+  予約台帳（Apps Script・Yoyakumiru.gs v1.5 以降）に、スタッフ用の合言葉（評価ナビと同じ STAFF_KEY）つきで問い合わせて、
+  スプレッドシートの「患者カード」と同じ中身を出す。書き換えはしない。
+  患者さんの情報を守るため：合言葉がないと何も出ない／5分さわらないと画面を閉じて検索に戻る／ブラウザに患者さんの情報は保存しない
+-->
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1c2430;--sub:#5d6978;--line:#c9d3dd;--soft:#e3e8ee;--acc:#0f7b6c;--accbg:#e2f2ef;--hd:#c9d6e3;--org:#e69138;--red:#cc4125}
+@media (prefers-color-scheme:dark){:root{--bg:#14181d;--card:#1e242b;--ink:#e6eaef;--sub:#9aa6b3;--line:#3a4450;--soft:#2c343d;--acc:#4fc0ae;--accbg:#1d3a35;--hd:#2d3b4a;--org:#e6a050;--red:#ef8a7a}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:15px;line-height:1.5}
+button,input{font-family:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--soft);padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--sub)}.top b{color:var(--ink);font-size:15px}
+.top button{border:0;background:none;color:var(--acc);font-size:13px;padding:4px 0}
+.sb{display:flex;gap:8px;margin-top:8px}.sb input{flex:1;min-width:0;font-size:17px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.sb button{font-size:15px;padding:10px 16px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:700}
+main{padding:12px 14px 60px;max-width:900px;margin:0 auto}
+.sec{font-size:13px;font-weight:700;color:var(--sub);margin:14px 0 6px}
+.item{background:var(--card);border:1px solid var(--soft);border-left:4px solid var(--acc);border-radius:10px;padding:9px 12px;margin-bottom:8px;cursor:pointer}
+.item:active{opacity:.8}.nm{font-weight:700;font-size:17px}.kn{font-size:12.5px;color:var(--sub);margin-left:6px}
+.tag{display:inline-block;font-size:12px;padding:0 7px;border-radius:9px;background:var(--accbg);color:var(--acc);margin-left:6px;vertical-align:2px}
+.sub{font-size:13px;color:var(--sub)}.todo{font-size:13px;color:var(--org);font-weight:700}
+.empty{color:var(--sub);font-size:14px;padding:10px 0}.err{color:var(--red);font-weight:700}
+.t{font-weight:700;font-variant-numeric:tabular-nums;margin-right:8px}
+/* カード */
+#cv{display:none}.back{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;font-size:15px;margin-bottom:8px}
+.pn{font-size:20px;font-weight:700;margin:4px 0 8px}
+.ps{background:#1c2430;color:#fff;font-weight:700;padding:6px 10px;border-radius:6px;margin:14px 0 6px;font-size:14px}
+.pa{border-radius:8px;padding:8px 11px;margin:5px 0;font-weight:700;white-space:pre-wrap;font-size:14px;color:#1c2430}
+.pk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:5px 0}.pk>div,.pf{background:var(--card);border:1px solid var(--soft);border-radius:8px;padding:7px 10px;white-space:pre-wrap;word-break:break-all}
+.pf{margin:5px 0}.pk b,.pf b{display:block;font-size:11.5px;color:var(--sub)}
+table.pt{width:100%;border-collapse:collapse;margin:5px 0;font-size:13.5px;background:var(--card)}table.pt th{background:var(--hd);padding:5px;border:1px solid var(--line);font-size:12px}table.pt td{border:1px solid var(--line);padding:5px 7px;vertical-align:top}
+.tabs{display:flex;margin:8px -14px -10px;border-top:1px solid var(--soft)}.tabs button{flex:1;border:0;background:none;padding:10px 2px 9px;font-size:15px;color:var(--sub);border-bottom:3px solid transparent}
+.tabs button.on{color:var(--acc);border-color:var(--acc);font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.pl{display:inline-block;font-size:12px;padding:0 7px;border-radius:9px;background:#d9d2e9;color:#4b2e83;margin-left:6px;vertical-align:2px}
+.pp{display:inline-block;font-size:12px;padding:0 7px;border-radius:9px;background:#fff2cc;color:#7a5b00;margin-left:6px;vertical-align:2px}
+.ed{border-color:var(--acc)!important;color:var(--acc)!important;font-weight:700}
+.ef label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin:10px 0 3px}.ef input,.ef select,.ef textarea{width:100%;font-size:16px;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-family:inherit;box-sizing:border-box}
+.save{width:100%;margin-top:12px;font-size:16px;padding:12px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:700}.er2{color:var(--red);font-weight:700;min-height:1.4em;margin:8px 0 0}
+.foot{font-size:12px;color:var(--sub);margin-top:16px;line-height:1.6}
+/* 合言葉 */
+#kv{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);padding:40px 20px}#kv .box{max-width:420px;margin:0 auto;background:var(--card);border:1px solid var(--soft);border-radius:14px;padding:20px}
+#kv h2{margin:0 0 8px}#kv p{font-size:14px;color:var(--sub);line-height:1.7}#kv input{width:100%;font-size:22px;letter-spacing:.2em;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-align:center}
+#kv button{width:100%;margin-top:12px;font-size:16px;padding:12px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:700}#kv .er{color:var(--red);font-weight:700;min-height:1.5em}
+@media (min-width:700px){.pk{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><div class="top"><b><span id="cn"></span> 患者カード</b><span><span id="st"></span>　<button id="rl">更新</button></span></div>
+<div class="sb"><input type="search" id="q" placeholder="お名前（一部でも、ひらがなでも）" autocomplete="off" enterkeyhint="search"><button id="go">さがす</button></div>
+</header>
+<main><div id="lv"></div><div id="cv"></div></main>
+<div id="kv"><div class="box"><h2>患者カード</h2><p>スタッフ用の合言葉（評価ナビ・予約表と同じ8けたの数字）を入れてください。この端末に保存され、次からは入れなくてよくなります。</p>
+<input type="password" id="kin" inputmode="numeric" autocomplete="off" maxlength="12"><p class="er" id="ker"></p><button id="kgo">はじめる</button></div></div>
+<script>
+(function(){
+ var C=window.CLINIC_CONFIG||{},GAS=C.gasUrl||'';
+ var $=function(i){return document.getElementById(i)};
+ $('cn').textContent=C.name||'';
+ function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function getKey(){try{return localStorage.getItem('yv_key')||''}catch(e){return ''}}
+ function setKey(k){try{if(k)localStorage.setItem('yv_key',k);else localStorage.removeItem('yv_key')}catch(e){}}
+ function showKey(m){$('kv').style.display='block';$('ker').textContent=m||'';setTimeout(function(){$('kin').focus()},50)}
+ $('kgo').onclick=function(){var k=$('kin').value.replace(/[^0-9]/g,'');if(k.length<6){$('ker').textContent='数字を入れてください。';return}setKey(k);$('kv').style.display='none';$('kin').value='';home()};
+ $('kin').onkeydown=function(e){if(e.key==='Enter')$('kgo').click()};
+ var n=0,MEM={},TAB='today',FIL='pt',CUR_CARD='';
+ function ask(args,ok,op){op=op||'yvApi';
+  var key=getKey();if(!key){showKey('');return}
+  if(!GAS){showKey('config.js に予約台帳のURL（gasUrl）が入っていません。');return}
+  $('st').textContent='読み込み中…';
+  var mk=JSON.stringify(args);if(op==='yvApi'&&MEM[mk]){try{ok(MEM[mk])}catch(e){}$('st').textContent='更新中…'}
+  var cb='kj_cb_'+Date.now()+'_'+(n++),sc=document.createElement('script');
+  var done=function(){try{delete window[cb]}catch(e){window[cb]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc)};
+  var t=setTimeout(function(){done();$('st').textContent='';fail('時間内に返事がありませんでした。電波を確かめて、もう一度押してください。')},45000);
+  window[cb]=function(d){clearTimeout(t);done();$('st').textContent=d&&d.now?d.now+' 時点':'';
+   if(d&&(d.reason==='key'||d.reason==='lock')){setKey('');showKey(d.msg);return}
+   if(!d||!d.ok){if(op!=='yvApi'){ok(d||{ok:false,msg:'保存できませんでした'});return}fail(d&&d.msg||'読み込めませんでした');return}
+   if(d.clinic&&!C.name)$('cn').textContent=d.clinic;if(op==='yvApi')MEM[mk]=d;ok(d)};
+  sc.onerror=function(){clearTimeout(t);done();$('st').textContent='';fail('予約台帳につながりませんでした。電波を確かめて、もう一度押してください。')};
+  sc.src=GAS+'?action=yv&op='+op+'&key='+encodeURIComponent(key)+'&a='+encodeURIComponent(JSON.stringify(args))+'&callback='+cb;
+  document.body.appendChild(sc)}
+ function fail(m){showList('<p class="err">'+esc(m)+'</p>')}
+ function showList(h){$('cv').style.display='none';$('cv').innerHTML='';$('cv').removeAttribute('data-id');$('lv').style.display='block';$('lv').innerHTML=h}
+ /* 今日の予約の方（開いたとき） */
+ function home(){$('q').value='';mem()}
+ function homeOld(){$('q').value='';showList('<p class="empty">読み込んでいます…</p>');
+  TAB='today';CUR_CARD='';tabs();
+  ask(['today',''],function(d){if(TAB!=='today'||CUR_CARD)return;var L=d.todayList||[];
+   var h='<div class="sec">今日（'+esc(d.todayText||'')+'）の予約の方　さわると患者カード</div>';
+   h+=L.length?L.map(function(x){
+    return '<div class="item" data-name="'+esc(x.name)+'"><span class="t">'+esc(x.time)+'</span><span class="nm">'+esc(x.name)+'</span>'+(x.visit?'<span class="tag">'+esc(x.visit)+'</span>':'')+
+     (x.danger?'<div class="todo" style="color:var(--red)">⚠ 危険サイン：'+esc(x.danger)+'</div>':'')+(x.menu?'<div class="sub">'+esc(x.menu)+'</div>':'')+'</div>'}).join(''):'<p class="empty">今日の予約はありません。上でお名前を探してください。</p>';
+   showList(h)})}
+ /* 名前で探す */
+ function search(q,auto){q=String(q||'').trim();if(!q)return;$('q').blur();showList('<p class="empty">さがしています…</p>');
+  CUR_CARD='';
+  ask(['pt',q],function(d){if(CUR_CARD)return;var f=d.found||{},P=f.pts;
+   if(P===null||P===undefined){fail('患者管理（Patient.gs）が入っていないか、Yoyakumiru.gs が古い版です（v1.6 以降が必要）。');return}
+   if(auto&&P.length===1){card(P[0].id);return}
+   var h='<div class="sec">「'+esc(q)+'」の患者さん（'+P.length+'人）</div>';
+   h+=P.length?P.map(function(p){return '<div class="item" data-id="'+esc(p.id)+'"><span class="nm">'+esc(p.name)+'</span>'+(p.kana?'<span class="kn">'+esc(p.kana)+'</span>':'')+(p.status?'<span class="tag">'+esc(p.status)+'</span>':'')+
+    '<div class="sub">'+[p.symptom?'症状：'+esc(p.symptom):'',p.last?'最終来院：'+esc(p.last):'',p.next?'次回：'+esc(p.next):''].filter(String).join('　')+'</div>'+(p.todo?'<div class="todo">▶ '+esc(p.todo)+'</div>':'')+'</div>'}).join('')
+    :'<p class="empty">患者一覧に見つかりませんでした。予約が「確定」「来院済み」になると患者一覧に入ります。</p>';
+   showList(h)})}
+ /* 患者カード */
+ function card(id){CUR_CARD=id;if(!MEM[JSON.stringify(['card',id])])showList('<p class="empty">読み込んでいます…</p>');
+  ask(['card',id],function(d){if(CUR_CARD!==id)return;var c=d.card;if(!c||!c.ok){fail(c&&c.msg||'読み込めませんでした');return}
+   CARD=c;var h='<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="back" id="bk">‹ もどる</button>'+(c.profile?'<button class="back ed" id="ed">✎ 基本情報を直す</button>':'')+(c.member?'<button class="back ed" id="em2">✎ 会員・プリペイド</button>':'')+'</div>',tb=false;
+   c.rows.forEach(function(x){
+    if(tb&&x.t!=='td'){h+='</table>';tb=false}
+    if(x.t==='name')h+='<div class="pn">'+esc(x.a)+'</div>';
+    else if(x.t==='sec')h+='<div class="ps">'+esc(x.a)+'</div>';
+    else if(x.t==='alert')h+='<div class="pa" style="background:'+(/^#[0-9a-fA-F]{3,6}$/.test(x.color)?x.color:'#ffffff')+'">'+esc(x.a)+'</div>';
+    else if(x.t==='kv')h+='<div class="pk"><div><b>'+esc(x.a)+'</b>'+esc(x.b)+'</div><div><b>'+esc(x.c)+'</b>'+esc(x.d)+'</div></div>';
+    else if(x.t==='full')h+='<div class="pf"><b>'+esc(x.a)+'</b>'+esc(x.b)+'</div>';
+    else if(x.t==='th'){h+='<table class="pt"><tr>'+x.v.map(function(v){return '<th>'+esc(v)+'</th>'}).join('')+'</tr>';tb=true}
+    else if(x.t==='td')h+='<tr>'+x.v.map(function(v){return '<td>'+esc(v)+'</td>'}).join('')+'</tr>'});
+   if(tb)h+='</table>';
+   if(c.profile)h+='<button class="back" id="dup" style="margin-top:14px;width:100%">二重登録をまとめる・消す</button>';
+   h+='<div class="foot">「✎ 基本情報を直す」で、お名前・生年月日・住所・電話などを直せます。症状・評価・来院の記録は予約台帳で直します。2回目以降の経過はカルテ（紙）に書きます。<br>5分さわらないと、この画面は自動で閉じます。</div>';
+   var first=$('cv').getAttribute('data-id')!==id||$('cv').style.display!=='block';
+   $('lv').style.display='none';$('cv').style.display='block';$('cv').innerHTML=h;$('cv').setAttribute('data-id',id);if(first)window.scrollTo(0,0);
+   if($('ed'))$('ed').onclick=function(){edit(id)};
+   if($('em2'))$('em2').onclick=function(){editMem(id)};
+   if($('dup'))$('dup').onclick=function(){dup(id)};
+   $('bk').onclick=function(){CUR_CARD='';var q=$('q').value.trim();if(q)search(q,false);else if(TAB==='mem')mem();else home()}})}
+ /* 基本情報を直す */
+ var CARD=null;
+ function edit(id){var c=CARD;if(!c||!c.profile)return;
+  var h='<button class="back" id="ec">‹ やめる（カードにもどる）</button><div class="pn">基本情報を直す</div><div class="ef">';
+  c.fields.forEach(function(f){var k=f[0],v=c.profile[k]||'',nm='f_'+k;
+   h+='<label>'+esc(k)+'</label>';
+   if(f[1]==='sex')h+='<select data-k="'+esc(k)+'"><option value="">（なし）</option><option'+(v==='男性'?' selected':'')+'>男性</option><option'+(v==='女性'?' selected':'')+'>女性</option></select>';
+   else if(k==='メモ'||k==='住所')h+='<textarea data-k="'+esc(k)+'" rows="'+(k==='メモ'?4:2)+'">'+esc(v)+'</textarea>';
+   else h+='<input data-k="'+esc(k)+'" value="'+esc(v)+'" '+(f[1]==='tel'||f[1]==='zip'?'inputmode="tel"':'')+' placeholder="'+(f[1]==='date'?'例：1980/4/1':f[1]==='zip'?'例：813-0044':f[1]==='tel'?'例：090-1234-5678':'')+'" autocomplete="off">'});
+  h+='</div><p id="em" class="er2"></p><button class="save" id="es">保存する</button><div class="foot">直した内容は予約台帳の「患者一覧」に入り、前と後の値が「患者情報の変更記録」に残ります。</div>';
+  $('cv').innerHTML=h;window.scrollTo(0,0);
+  $('ec').onclick=function(){card(id)};
+  $('es').onclick=function(){var f={};Array.prototype.forEach.call(document.querySelectorAll('.ef [data-k]'),function(x){var k=x.getAttribute('data-k');if((c.profile[k]||'')!==x.value.trim())f[k]=x.value.trim()});
+   if(!Object.keys(f).length){$('em').textContent='変わったところがありません。';return}
+   $('es').disabled=true;$('em').textContent='保存しています…';
+   ask([id,f],function(d){$('es').disabled=false;if(!d.ok){$('em').textContent=d.msg||'保存できませんでした';return}
+    delete MEM[JSON.stringify(['card',id])];Object.keys(MEM).forEach(function(k){if(/^\["(pt|members)"/.test(k))delete MEM[k]});
+    $('em').textContent=d.msg;setTimeout(function(){card(id)},700)},'yvPtSave')}}
+ /* 会員・プリペイドを直す（v1.6） */
+ function editMem(id){var c=CARD;if(!c||!c.member)return;var m=c.member,yen=function(n){return Number(n||0).toLocaleString('ja-JP')+'円'};
+  var pl=(c.planChoices||[]).slice();if(m.plan&&pl.indexOf(m.plan)<0)pl.unshift(m.plan);
+  var h='<button class="back" id="mc">‹ やめる（カードにもどる）</button><div class="pn">会員・プリペイド</div>'+
+   '<div class="ps">会員の情報</div><div class="ef">'+
+   '<p class="sub">'+(m.exists?'会員番号 '+esc(m.no):'まだ会員ではありません。保存すると会員になります（会員番号が付きます）。')+'</p>'+
+   '<label>月額プラン</label><select id="mp"><option value="">（月額プランなし）</option>'+pl.map(function(x){return '<option'+(x===m.plan?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select>'+
+   '<label>月の回数</label><select id="ml"><option value="">（なし）</option>'+['4','8','12'].map(function(x){return '<option'+(String(m.limit)===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select>'+
+   '<label>今月の繰り越し（先月から持ち越した回数）</label><input id="mcy" inputmode="numeric" value="'+esc(m.carry||'')+'" placeholder="例：1">'+
+   '</div><p id="mm" class="er2"></p><button class="save" id="ms">会員の情報を保存する</button>'+
+   '<div class="ps">プリペイド</div><p class="pn" style="font-size:18px">今の残高：'+yen(m.balance)+'</p><div class="ef">'+
+   '<label>すること</label><select id="pk"><option value="set">残高を直す（この金額にする）</option><option value="use">利用（使った金額を引く）</option><option value="charge">チャージ</option></select>'+
+   '<div id="pv1"><label id="pvl">直したあとの残高（円）</label><input id="pv" inputmode="numeric" placeholder="例：12500"></div>'+
+   '<div id="pv2" style="display:none"><label>チャージの種類</label><select id="pc">'+(c.charges||[]).map(function(x,i){return '<option value="'+i+'">'+esc(x.label)+'</option>'}).join('')+'</select></div>'+
+   '<label>メモ（あれば）</label><input id="pm" placeholder="例：返金のため">'+
+   '<p class="sub" id="pw"></p></div><p id="pmm" class="er2"></p><button class="save" id="ps">プリペイドに入れる</button>'+
+   '<div class="foot">「プリペイド」シートに1行足して、残高を計算し直します。直した記録は「患者情報の変更記録」に残ります。</div>';
+  $('cv').innerHTML=h;window.scrollTo(0,0);
+  var pk=function(){var k=$('pk').value;$('pv1').style.display=k==='charge'?'none':'';$('pv2').style.display=k==='charge'?'':'none';
+   $('pvl').textContent=k==='set'?'直したあとの残高（円）':'使った金額（円）';
+   $('pw').textContent=k==='use'?'日報の支払方法「自社ﾎﾟｲﾝﾄ」に入れた分は自動で入るので、ここでは入れないでください（二重になります）。':k==='charge'?'日報のメニューに「プリペイドチャージ」を入れたときは自動で入るので、ここでは入れないでください（二重になります）。チャージの売上は日報に入れてください。':'返金・入れ間違いの訂正などのときに使います。'};
+  $('pk').onchange=pk;pk();
+  $('mc').onclick=function(){card(id)};
+  var done=function(msgEl,d){if(!d.ok){$(msgEl).textContent=d.msg||'保存できませんでした';return}
+   delete MEM[JSON.stringify(['card',id])];Object.keys(MEM).forEach(function(k){if(/^\["(pt|members)"/.test(k))delete MEM[k]});
+   $(msgEl).textContent=d.msg;setTimeout(function(){card(id)},900)};
+  $('ms').onclick=function(){$('ms').disabled=true;$('mm').textContent='保存しています…';
+   ask([id,{plan:$('mp').value,limit:$('ml').value,carry:$('mcy').value}],function(d){$('ms').disabled=false;done('mm',d)},'yvMemberSave')};
+  $('ps').onclick=function(){var k=$('pk').value,v=k==='charge'?$('pc').value:$('pv').value.trim();
+   if(k!=='charge'&&!v){$('pmm').textContent='金額を入れてください。';return}
+   if(!window.confirm(k==='set'?'残高を '+v+'円 に直しますか？':k==='use'?v+'円 を利用として引きますか？':$('pc').options[$('pc').selectedIndex].text+' を入れますか？'))return;
+   $('ps').disabled=true;$('pmm').textContent='入れています…';
+   ask([id,k,v,$('pm').value.trim()],function(d){$('ps').disabled=false;done('pmm',d)},'yvPrepaid')}}
+ /* 二重登録をまとめる・消す（v1.7） */
+ function dup(id){var c=CARD;if(!c)return;var me=c.name||'';
+  var h='<button class="back" id="dc">‹ やめる（カードにもどる）</button><div class="pn">二重登録をまとめる・消す</div>'+
+   '<div class="ps">ほかの方にまとめる</div><p class="sub">同じ方が2人に分かれて登録されているときに使います。<b>'+esc(me)+'（'+esc(id)+'）</b>の予約・症状記録・会員・プリペイド・経過の記録などを、下で選ぶ方に移してから、'+esc(me)+'（'+esc(id)+'）を患者一覧から消します。</p>'+
+   '<div class="sb" style="margin:8px 0"><input type="search" id="dq" placeholder="まとめる先の方のお名前" value="'+esc(me)+'"><button id="dg">さがす</button></div><div id="dl"></div>'+
+   '<div class="ps">この登録を消す</div><p class="sub">まちがえて作った登録で、予約・症状記録・会員番号が何もないときだけ消せます（記録がある方は、施術録を5年残すため消せません。まとめてください）。</p>'+
+   '<button class="back" id="dd" style="width:100%;border-color:var(--red)!important;color:var(--red)!important">この登録（'+esc(me)+'・'+esc(id)+'）を消す</button><p id="dm" class="er2"></p>';
+  $('cv').innerHTML=h;window.scrollTo(0,0);
+  $('dc').onclick=function(){card(id)};
+  var find=function(){var q=$('dq').value.trim();if(!q)return;$('dl').innerHTML='<p class="empty">さがしています…</p>';
+   ask(['pt',q],function(d){var P=((d.found||{}).pts||[]).filter(function(p){return p.id!==id});
+    $('dl').innerHTML=P.length?P.map(function(p){return '<div class="item mg" data-to="'+esc(p.id)+'" data-nm="'+esc(p.name)+'"><span class="nm">'+esc(p.name)+'</span><span class="kn">'+esc(p.id)+'</span>'+(p.kana?'<span class="kn">'+esc(p.kana)+'</span>':'')+
+     '<div class="sub">'+[p.symptom?'症状：'+esc(p.symptom):'',p.last?'最終来院：'+esc(p.last):''].filter(String).join('　')+'</div><div class="todo" style="color:var(--acc)">→ この方にまとめる</div></div>'}).join(''):'<p class="empty">ほかに見つかりませんでした。お名前を変えて探してください。</p>'})};
+  $('dg').onclick=find;$('dq').onkeydown=function(e){if(e.key==='Enter')find()};find();
+  $('dl').onclick=function(e){var it=e.target.closest('.mg');if(!it)return;e.stopPropagation();var to=it.getAttribute('data-to'),nm=it.getAttribute('data-nm');
+   if(!window.confirm(me+'（'+id+'）の記録を、'+nm+'（'+to+'）に移して、'+me+'（'+id+'）を消します。\n元に戻せません。よろしいですか？'))return;
+   $('dm').textContent='まとめています…（10〜30秒）';
+   ask([id,to],function(d){if(!d.ok){$('dm').textContent=d.msg||'まとめられませんでした';return}MEM={};$('dm').textContent=d.msg;setTimeout(function(){card(to)},1500)},'yvPtMerge')};
+  $('dd').onclick=function(){if(!window.confirm(me+'（'+id+'）の登録を消しますか？'))return;$('dm').textContent='確かめています…';
+   ask([id],function(d){if(!d.ok){$('dm').textContent=d.msg||'消せませんでした';return}MEM={};$('dm').textContent=d.msg;setTimeout(home,1500)},'yvPtDelete')}}
+ /* 会員の一覧 */
+ function tabs(){}
+ function mem(){TAB='mem';CUR_CARD='';$('q').value='';tabs();if(!MEM[JSON.stringify(['members',''])])showList('<p class="empty">読み込んでいます…</p>');
+  ask(['members',''],function(d){if(TAB!=='mem'||CUR_CARD)return;var r=d.members;if(!r||!r.ok){fail(r&&r.msg||'読み込めませんでした');return}
+   var all=r.list,plan=all.filter(function(m){return m.plan}),pre=all.filter(function(m){return m.balance!==null}),tik=all.filter(function(m){return m.ticket!==null&&m.ticket!==undefined});
+   var P=r.pts||[];
+   var L=FIL==='plan'?plan:FIL==='pre'?pre:FIL==='tik'?tik:all;
+   var h='<div class="chips"><button data-f="pt" class="'+(FIL==='pt'?'on':'')+'">患者さん（全員 '+(r.ptsAll||P.length)+'）</button><button data-f="plan" class="'+(FIL==='plan'?'on':'')+'">月額プラン（'+plan.length+'）</button><button data-f="pre" class="'+(FIL==='pre'?'on':'')+'">プリペイド（'+pre.length+'）</button><button data-f="tik" class="'+(FIL==='tik'?'on':'')+'">回数券（'+tik.length+'）</button><button data-f="all" class="'+(FIL==='all'?'on':'')+'">すべての会員（'+all.length+'）</button></div>';
+   if(FIL==='pt'){
+    h+=P.length?P.map(function(p){return '<div class="item" data-id="'+esc(p.id)+'"><span class="nm">'+esc(p.name)+'</span>'+(p.kana?'<span class="kn">'+esc(p.kana)+'</span>':'')+(p.status?'<span class="tag">'+esc(p.status)+'</span>':'')+
+     '<div class="sub">'+[p.symptom?'症状：'+esc(p.symptom):'',p.last?'最終来院：'+esc(p.last):'',p.next?'次回：'+esc(p.next):''].filter(String).join('　')+'</div>'+(p.todo?'<div class="todo">▶ '+esc(p.todo)+'</div>':'')+'</div>'}).join('')
+     :(r.pts?'<p class="empty">患者一覧にまだ誰もいません。予約が「確定」「来院済み」になると入ります（予約台帳の「患者管理 → 全員の情報を更新」ですぐ入ります）。</p>':'<p class="empty">予約台帳の Yoyakumiru.gs が古い版です。v1.10 に入れ替えて「新バージョン」でデプロイしてください。</p>');
+    h+='<div class="foot">患者一覧の全員です（最近来た順'+((r.ptsAll||0)>P.length?'・新しい'+P.length+'人':'')+'）。お名前で探すこともできます。</div>';
+    showList(h);return}
+   h+=L.length?L.map(function(m){
+    var lim=m.limit?(m.limit+(m.carry||0)):0;
+    return '<div class="item" '+(m.pid?'data-id="'+esc(m.pid)+'"':'data-name="'+esc(m.name)+'"')+'><span class="nm">'+esc(m.name)+'</span>'+(m.kana?'<span class="kn">'+esc(m.kana)+'</span>':'')+
+     (m.plan?'<span class="pl">'+esc(m.plan)+(m.limit?' 月'+m.limit+'回':'')+'</span>':'')+(m.balance!==null?'<span class="pp">プリペイド '+Number(m.balance).toLocaleString('ja-JP')+'円</span>':'')+
+     (m.ticket!==null&&m.ticket!==undefined?'<span class="pp"'+(m.ticket<=1?' style="background:#fce5cd;color:#b45f06"':'')+'>回数券 のこり'+m.ticket+'回</span>':'')+
+     '<div class="sub">'+[lim&&m.month!==''?'今月 '+esc(m.month)+'／'+lim+'回':'',m.last?'最終来院：'+esc(m.last):'',m.next?'次回：'+esc(m.next):''].filter(String).join('　')+'</div>'+
+     (m.todo?'<div class="todo">▶ '+esc(m.todo)+'</div>':'')+'</div>'}).join(''):'<p class="empty">'+(FIL==='plan'?'月額プランの方はいません（「会員」シートの「月額プラン」を選ぶと出ます）':FIL==='pre'?'プリペイドの記録がある方はいません':FIL==='tik'?'回数券を買った方はいません':'会員はいません')+'</p>';
+   h+='<div class="foot">「会員」シートの内容です。今月の回数・最終来院・次回は患者一覧から（15分ごとに新しくなります）。</div>';
+   showList(h)})}
+ document.addEventListener('click',function(e){var f=e.target.closest('[data-f]');if(f){FIL=f.getAttribute('data-f');mem();return}
+  var it=e.target.closest('.item');if(!it)return;
+  if(it.getAttribute('data-id'))card(it.getAttribute('data-id'));else if(it.getAttribute('data-name')){$('q').value=it.getAttribute('data-name');search(it.getAttribute('data-name'),true)}});
+ $('go').onclick=function(){search($('q').value,false)};
+ $('q').onkeydown=function(e){if(e.key==='Enter')search($('q').value,false)};
+ $('rl').onclick=function(){MEM={};if(CUR_CARD)card(CUR_CARD);else if($('q').value.trim())search($('q').value,false);else if(TAB==='mem')mem();else home()};
+ /* 5分さわらないと閉じる（患者さんの情報を出したままにしない） */
+ var last=Date.now();['click','touchstart','keydown','scroll'].forEach(function(ev){document.addEventListener(ev,function(){last=Date.now()},{passive:true})});
+ setInterval(function(){if(Date.now()-last>300000&&($('cv').style.display==='block'||$('q').value)){last=Date.now();MEM={};home()}},15000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-last>300000){last=Date.now();MEM={};home()}});
+ if(getKey())home();else showKey('');
+})();
+</script>
+</body></html>
