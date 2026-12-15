@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>通い方のご案内</title>
+<script src="config.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/* navi.html v4.4（2026-12-15）：「この時期にすること」の下に「この時期に合うメニューを見る」のタブ（押すと開く。担当と決めたメニューに「おすすめ」の印、料金と予約ボタンつき。自賠責・労災の方には出さない）
+   navi.html v4.3（2026-12-15）：「おすすめのメニュー」をやめて「この時期にすること」（施術・ご自宅・次に確かめること）に。メニュー名は「いまの施術（担当と決めた内容）」として小さく、値段・おすすめの印は出さない。
+   お支払いの区分ごとに内容を分ける（保険・自賠責・労災・自費。自賠責は3つめの時期を「治療の終わりと、その後」に。Cancel.gs v1.3 の pay）
+   navi.html v4.2（2026-12-15）：名前をリッチメニューと同じ「通い方のご案内」にそろえた
+   navi.html v4.1（2026-12-15）：ぱっと見で分かるように整理（上に今の時期・ペース・次の目安、痛みのグラフ、おすすめメニュー1つと予約ボタン。くわしい内容はたたむ）。LINEの中で開くと会員証を通って自動で本人を確かめる（「会員証から開く」はなし）。ほかの状態・目的の通い方は下のボタンで開く
+   navi.html v4.0（2026-12-14）：会員証から開くと「あなたの通い方プラン」（問診・検査のあと担当と決めたこと・毎回の痛みの記録・来院の記録から、今の段階とこれからの通い方を出す。Cancel.gs v1.2 が必要）。会員証から開いていないときは、今までの「通い方のめやす」
+   navi.html v2.0（2026-11-21）：通院指導ガイド（通院ペース）と「メニューの選び方と続ける理由」に合わせて作り直し。回数券はなし（プリペイドカード）
+   v2.1（2026-11-21）：卒業チェックは使わない方針に合わせ、「ほとんど痛くない」の説明をふだんの痛み・動作の確認に変更
+   v2.2（2026-11-21）：おすすめを2つずつに（2週間以内＝基本施術・全身ケア／半分くらいに減った＝全身ケア・リカバリー）
+   v2.3（2026-11-21）：施術時間を変更（全身トータルケア 20〜30分・全身プレミアムケア 50〜60分）
+   v2.4（2026-11-22）：メニューを押すと、そのメニューを選んだ状態で予約ページが開く（予約ページの ?menu= を使う） */
+:root {
+  --bg: #f7f7f6; --surface: #ffffff; --surface2: #f2f2f0; --border: #e4e3e0;
+  --fg: #1a1a1a; --fg2: #555550; --fg3: #7d7d77; --ink: #1a1a1a; --on-ink: #ffffff;
+  --accent: #c9560a; --accent-strong: #e8650a; --accent-light: #fef0e6; --on-accent: #ffffff;
+  --green: #1e7a46; --green-bg: #e8f6ee;
+  --font: 'Noto Sans JP', -apple-system, 'Hiragino Sans', sans-serif;
+  --radius: 12px; --radius-sm: 8px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141412; --surface: #1f1f1c; --surface2: #2a2a26; --border: #38382f;
+    --fg: #f0efe8; --fg2: #b8b8aa; --fg3: #8a8a7e; --ink: #0d0d0b; --on-ink: #f0efe8;
+    --accent: #f07530; --accent-strong: #f07530; --accent-light: #2a1c08; --on-accent: #141412;
+    --green: #5fd18f; --green-bg: #0f2418; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141412; --surface: #1f1f1c; --surface2: #2a2a26; --border: #38382f;
+  --fg: #f0efe8; --fg2: #b8b8aa; --fg3: #8a8a7e; --ink: #0d0d0b; --on-ink: #f0efe8;
+  --accent: #f07530; --accent-strong: #f07530; --accent-light: #2a1c08; --on-accent: #141412;
+  --green: #5fd18f; --green-bg: #0f2418; color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font);
+  font-size: 15px; line-height: 1.75;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: max(48px, env(safe-area-inset-bottom, 0px));
+}
+.wrap { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+header.top {
+  background: var(--ink); color: var(--on-ink);
+  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding: 20px max(20px, env(safe-area-inset-right, 0px)) 16px max(20px, env(safe-area-inset-left, 0px));
+  text-align: center;
+}
+header.top .sub { font-size: 11px; letter-spacing: .15em; color: #a9a8a0; margin: 0; }
+header.top h1 { font-size: 21px; margin: 2px 0 0; letter-spacing: .06em; }
+header.top p { margin: 4px 0 0; font-size: 12px; color: var(--accent-strong); }
+
+h2 { font-size: 17px; margin: 0 0 10px; text-wrap: balance; }
+.q { margin-top: 18px; }
+.choices { display: flex; flex-direction: column; gap: 8px; }
+.choice { position: relative; }
+.choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.choice span { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; }
+.choice span b { font-size: 15px; }
+.choice span small { grid-column: 1; font-size: 12px; color: var(--fg3); line-height: 1.5; }
+.choice span::after { content: ""; grid-row: 1 / span 2; grid-column: 2; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); }
+.choice input:checked + span { border-color: var(--accent); background: var(--accent-light); }
+.choice input:checked + span::after { border-color: var(--accent); background: radial-gradient(var(--accent) 45%, transparent 50%); }
+.choice input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.seg { display: inline-flex; border: 1.5px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--surface); }
+.seg button { font: inherit; font-size: 13px; font-weight: 700; padding: 6px 16px; border: none; background: none; color: var(--fg2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+:root[data-theme="dark"] .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); } }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.segrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.segrow p { margin: 0; font-size: 13px; color: var(--fg2); }
+
+.road { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.road div { text-align: center; font-size: 11px; color: var(--fg3); line-height: 1.4; }
+.road div::before { content: ""; display: block; height: 6px; border-radius: 3px; background: var(--border); margin-bottom: 6px; }
+.road div.done::before { background: var(--accent); opacity: .45; }
+.road div.now { color: var(--accent); font-weight: 700; }
+.road div.now::before { background: var(--accent); }
+
+section.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; }
+section.card.main { border: 2px solid var(--accent); }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--accent); margin: 0; }
+.stage-title { font-size: 20px; font-weight: 700; margin: 0; line-height: 1.4; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fact { background: var(--surface2); border-radius: var(--radius-sm); padding: 10px 12px; }
+.fact .k { font-size: 11px; color: var(--fg3); font-weight: 700; letter-spacing: .05em; margin: 0; }
+.fact .v { font-size: 16px; font-weight: 700; margin: 2px 0 0; line-height: 1.45; }
+.fact.wide { grid-column: 1 / -1; }
+.fact.wide .v { font-size: 14px; }
+.lead { margin: 0; font-size: 14px; color: var(--fg2); }
+.mh { font-size: 13px; font-weight: 700; margin: 0 0 -6px; color: var(--fg2); }
+
+.menus { display: flex; flex-direction: column; gap: 8px; }
+.menu { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; display: grid; grid-template-columns: 1fr; gap: 2px; }
+.menu.pick { border: 1.5px solid var(--accent); background: var(--accent-light); }
+.menu .n { font-weight: 700; font-size: 15px; }
+.menu .p { font-weight: 700; font-size: 14px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.menu .d { font-size: 12.5px; color: var(--fg2); line-height: 1.65; }
+.menu .d b { color: var(--fg); }
+.menu.go { text-decoration: none; color: inherit; cursor: pointer; }
+.menu.go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.menu .goto { font-size: 13px; font-weight: 700; color: var(--accent); margin-top: 4px; }
+.menu .badge { display: inline-block; font-size: 10px; font-weight: 700; background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
+
+.next { display: flex; gap: 12px; align-items: flex-start; background: var(--green-bg); border-radius: var(--radius-sm); padding: 12px 14px; }
+.next .arrow { flex: 0 0 auto; font-weight: 700; color: var(--green); font-size: 18px; line-height: 1.4; }
+.next p { margin: 0; font-size: 14px; }
+.next b { color: var(--green); }
+.checks { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.checks li { display: flex; gap: 8px; }
+.checks li::before { content: "✓"; color: var(--accent); font-weight: 700; }
+.why { font-size: 12px; color: var(--fg3); margin: 0; }
+.hint { font-size: 12px; color: var(--fg3); margin: 0; }
+
+.cta { display: flex; flex-direction: column; gap: 8px; }
+.btn { display: block; text-align: center; text-decoration: none; font-weight: 700; font-size: 16px; border-radius: var(--radius-sm); padding: 14px; background: var(--accent-strong); color: #ffffff; }
+.btn.sub { background: var(--surface); color: var(--fg); border: 1.5px solid var(--border); font-size: 14px; padding: 11px; }
+.btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+.promise { font-size: 13px; color: var(--fg2); }
+.promise ul { margin: 6px 0 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
+.promise li b { color: var(--fg); }
+details.src { font-size: 12px; color: var(--fg2); }
+details.src summary { cursor: pointer; font-weight: 700; }
+details.src ol { padding-left: 1.3em; margin: 8px 0 0; display: flex; flex-direction: column; gap: 4px; }
+.foot { font-size: 12px; color: var(--fg3); text-align: center; margin: 0; }
+@media (prefers-reduced-motion: no-preference) { #result > * { animation: fade .25s ease; } @keyframes fade { from { opacity: .3; transform: translateY(4px); } to { opacity: 1; transform: none; } } }
+
+/* navi.html v3.3（2026-12-02）：施術時間を料金表に合わせた（全身プレミアムケア 50〜60分・ピンポイント痛みケア 10〜20分）
+   navi.html v3.2（2026-12-01）：シンプルプラン・ぶり返しを防ぐ体づくりは12か月契約をおすすめに（3か月契約も選べる）
+   navi.html v3.1（2026-12-01）：料金を最新の料金表に合わせた（レセプト代行費・学生の料金・施術時間・月額は12か月契約の月額と3か月契約の月額・3か月からの契約）
+   navi.html v3.0（2026-11-30）：だれが読んでも分かる言葉に作り直し（専門用語をなくし、根拠は「くわしく知りたい方へ」にたたむ）。
+   メニューやペースを押すと、そのメニュー（予約台帳のメニュー名）とペースを予約ページに渡す（予約ページ v2026-11-30 で受け取る） */
+.steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.steps3 div { background: var(--surface2); border-radius: var(--radius-sm); padding: 8px 6px; text-align: center; position: relative; }
+.steps3 div.now { background: var(--accent-light); outline: 2px solid var(--accent); }
+.steps3 .w { display: block; font-size: 11px; color: var(--fg3); line-height: 1.4; }
+.steps3 .p { display: block; font-size: 15px; font-weight: 700; margin-top: 2px; line-height: 1.35; }
+.steps3 .g { display: block; font-size: 11px; color: var(--fg2); margin-top: 2px; line-height: 1.4; }
+.steps3 div.now .w { color: var(--accent); font-weight: 700; }
+.bigpace { font-size: 28px; font-weight: 700; margin: 0; line-height: 1.3; color: var(--accent); }
+details.more { font-size: 12.5px; color: var(--fg2); }
+/* v4.0（2026-12-14）：あなたの通い方プラン */
+[hidden] { display: none !important; }
+#mine { margin-top: 16px; }
+.legend { font-size: 11px; color: var(--fg3); margin: -6px 0 0; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.legend .lg { display: inline-block; width: 18px; height: 0; border-top: 2.5px solid var(--accent); margin-right: 4px; vertical-align: middle; }
+.legend .lg.r { border-top: 1.5px dashed var(--fg3); }
+.todo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.todo li { display: grid; grid-template-columns: 7.5em 1fr; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 14px; }
+.todo li:first-child { border-top: none; padding-top: 0; }
+.todo .k { font-size: 12px; font-weight: 700; color: var(--accent); }
+.menutab { border: 1.5px solid var(--accent); border-radius: var(--radius-sm); padding: 0; overflow: hidden; }
+.menutab summary { cursor: pointer; list-style: none; padding: 11px 14px; font-weight: 700; font-size: 14px; color: var(--accent); background: var(--accent-light); display: flex; justify-content: space-between; align-items: center; }
+.menutab summary::-webkit-details-marker { display: none; }
+.menutab summary::after { content: '＋'; font-size: 16px; }
+.menutab[open] summary::after { content: '－'; }
+.menutab > .hint, .menutab > .menus { padding: 0 12px; }
+.menutab > .menus { padding-bottom: 12px; }
+.nowmenu { margin: 0; font-size: 13px; color: var(--fg2); background: var(--surface2); border-radius: var(--radius-sm); padding: 10px 12px; }
+.nowmenu small { font-size: 12px; color: var(--fg3); }
+.nowmenu a { color: var(--accent); }
+.hero .meta { font-size: 12.5px; color: var(--fg3); margin: 0; }
+.hero .road div { font-size: 10.5px; }
+ol.flow { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: var(--fg2); }
+ol.flow li.now { color: var(--fg); }
+ol.flow li.now b { color: var(--accent); }
+ol.flow small { color: var(--fg3); font-size: 12px; }
+.detail { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.detail .mh { margin: 6px 0 0; }
+.promise summary { cursor: pointer; }
+ol.plan { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+ol.plan li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; position: relative; padding-bottom: 14px; }
+ol.plan li:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; width: 2px; background: var(--border); }
+ol.plan li.done:not(:last-child)::before { background: var(--accent); opacity: .5; }
+ol.plan .dot { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--surface2); color: var(--fg3); border: 2px solid var(--border); }
+ol.plan li.done .dot { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+ol.plan li.now .dot { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+ol.plan .body p { margin: 0; }
+ol.plan .pt { font-weight: 700; font-size: 15px; }
+ol.plan li:not(.now) .pt { color: var(--fg2); }
+ol.plan .here { display: inline-block; font-size: 10px; font-weight: 700; background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
+ol.plan .pp { font-size: 13px; color: var(--fg2); }
+ol.plan .pp b { color: var(--fg); }
+ol.plan .pg { font-size: 12.5px; color: var(--fg3); }
+ol.plan li.now .pg { color: var(--fg2); }
+ol.plan .pe { font-size: 12.5px; color: var(--green); font-weight: 700; }
+.kvs { display: flex; flex-direction: column; }
+.kv { display: grid; grid-template-columns: 7.5em 1fr; gap: 8px; padding: 7px 0; border-top: 1px solid var(--border); font-size: 13.5px; }
+.kv:first-child { border-top: none; padding-top: 0; }
+.kv .k { color: var(--fg3); font-size: 12px; font-weight: 700; }
+.kv .v small { color: var(--fg3); font-size: 11px; margin-left: 4px; }
+button.btn { font: inherit; font-weight: 700; width: 100%; cursor: pointer; }
+section.login .btn { margin-top: 4px; }
+details.more summary { cursor: pointer; font-weight: 700; color: var(--fg2); }
+details.more p { margin: 6px 0 0; }
+.word { font-size: 12px; color: var(--fg3); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <p class="sub">千早駅整骨院</p>
+  <h1 id="pageTitle">通い方のご案内</h1>
+  <p id="pageLead">かんたんな質問に答えると、どのくらいのペースで通えばよいかが分かります</p>
+</header>
+
+<div class="wrap" id="mine" hidden></div>
+
+<div class="wrap" id="genericWrap">
+  <div class="q">
+    <h2>いまの体の状態に近いのは？</h2>
+    <div class="choices" id="stages"></div>
+  </div>
+
+  <div class="q" id="goalBox" hidden>
+    <h2>いちばんの目的は？</h2>
+    <div class="choices" id="goals"></div>
+  </div>
+
+  <div class="segrow">
+    <p>料金の表示</p>
+    <div class="seg" role="group" aria-label="料金の表示">
+      <button type="button" id="pGen" aria-pressed="true">一般</button>
+      <button type="button" id="pStu" aria-pressed="false">学生</button>
+    </div>
+  </div>
+
+  <div id="result"></div>
+
+  <section class="card promise"><details><summary><b>どのメニューでも、当院がお約束すること</b></summary>
+    <ul>
+      <li><b>数字で確かめます</b>：毎回、痛みを0〜10の数字でお聞きして、良くなっているかを一緒に見ます。</li>
+      <li><b>変わらなければ、やり方を変えます</b>：2か月たっても変化が少ないときは、施術の内容を変えるか、病院をご案内します。</li>
+      <li><b>決めるのはあなたです</b>：通う回数・メニュー・やめる時期は、結果を見ながら一緒に決めます。おすすめをお断りいただいても、施術の内容は変わりません。</li>
+      <li>「必ず治る」といった約束はしません。良くなる早さには個人差があります。</li>
+      <li>しびれ・力が入らない・じっとしていても痛い・熱がある、というときは、まず病院を受診してください。</li>
+    </ul>
+  </details></section>
+
+  <section class="card">
+    <details class="src">
+      <summary>このページの根拠（くわしく知りたい方へ）</summary>
+      <ol>
+        <li>急な腰痛・長引く腰痛の経過（Wallwork ほか, CMAJ 2024）：痛みは最初の6週間で大きく下がり、その後はゆるやかになる</li>
+        <li>急な腰痛への手技（手で動かす施術）の効果は10段階で約1点（Paige ほか, JAMA 2017）</li>
+        <li>長引く腰痛には運動の効果がいちばんはっきりしている（Hayden ほか, Cochrane 2021）。手技は運動とセットで（NICE ガイドライン 2016）</li>
+        <li>落ち着いた後も予定を決めて通うと、痛む日が1年で約13日少なかった（Eklund ほか, PLoS ONE 2018）</li>
+        <li>腰痛は1年以内に約7割がぶり返す（da Silva ほか, 2017・2019）。運動と体の使い方の説明で、ぶり返しが4割以上減った（Steffens ほか, JAMA Intern Med 2016）</li>
+        <li>足首のねんざのあと、8週間の自宅でのバランス練習で、くり返しのねんざが約3分の1減った（Hupperets ほか, BMJ 2009）</li>
+        <li>電気で筋肉を動かすトレーニング（EMS）と筋力（Kemmler ほか, 2021）。低酸素トレーニングの効果は研究によって分かれる（Chen ほか, 2022）</li>
+        <li>食事と運動を組み合わせると、食事だけより体重が減りやすい（Wu ほか, Obes Rev 2009）</li>
+        <li>新しい習慣が自然にできるまで、平均で約2か月（Lally ほか, 2010）</li>
+      </ol>
+      <p class="hint" style="margin-top:8px">通うペースは、これらの研究にある回復の流れをもとにした当院のめやすで、研究で決まった回数ではありません。</p>
+    </details>
+  </section>
+
+  <p class="foot">料金は当院の料金表（2026年12月時点）にもとづきます。月額プランは12か月契約の月額で、3か月・6か月契約や骨格矯正ありの料金は「料金表をすべて見る」でご確認ください。</p>
+</div>
+
+<script>
+(function () {
+  // ===== 設定（院の設定 config.js があれば、そちらのリンクを使います）=====
+  const CC = (window.CLINIC_CONFIG && window.CLINIC_CONFIG.links) || {};
+  const LINKS = {
+    booking: CC.booking || 'https://liff.line.me/2012705384-LmlyZald',
+    price: CC.price || 'https://claude.ai/artifact/3GhvKtop8ovhNpkKCjFgza'
+  };
+  // メニュー（院ごとに直すところ）
+  //  n：画面の名前／p：[一般, 学生]の料金／d：だれでも分かる説明／c：どう確かめるか
+  //  b：予約台帳の「メニュー」に入る名前（「設定」シートのメニュー一覧と同じ名前）。[一般, 学生]。保険のメニューは [初めて・2回目, 3回目以降]
+  //  ins：保険のメニュー（保険が使えるかは当日、施術者が検査して決める）／memo：予約のメモに足すこと
+  const M = {
+    basic:    { n: '基本施術', p: ['1・2回目 2,300円／3回目から 1,500円（＋月のはじめにレセプト代行費 200円）', '学生・医療助成の方は、全身ケアの料金（月のはじめ 3,200円・同じ月の2回目から 0円）でご案内します'], ins: true,
+      b: ['基本施術（初診・2回目）2,300円', '基本施術（3回目以降）1,500円'],
+      d: 'ケガの痛みをおさえて、早くふだんの動きに戻すための施術です。健康保険が使える場合があります（施術者が検査して決めます）。',
+      c: '毎回、痛みを0〜10の数字でお聞きします' },
+    zenshin:  { n: '全身ケアコース', p: ['1・2回目 4,800円／3回目から 3,700円（＋月のはじめにレセプト代行費 200円）', '学生・医療助成：月のはじめ 3,200円・同じ月の2回目から 0円'], ins: true,
+      b: ['全身ケアコース（初診・2回目）4,800円', '全身ケアコース（3回目以降）3,700円'],
+      d: '基本の施術に加えて、痛いところとつながっている全身の関節（足首・股関節・背中など）を動かしやすくします。同じところを何度も痛める方に。',
+      c: '痛みの数字と、しゃがむ・体をそらすなどの動きの変化' },
+    recovery: { n: 'リカバリーコース', p: ['1・2回目 5,300円／3回目から 4,500円（＋月のはじめにレセプト代行費 200円）', '学生・医療助成：月のはじめ 6,200円・同じ月の2回目から 3,000円（全身ケア＋楽トレか低酸素 3,000円）'], ins: true,
+      b: ['リカバリーコース（初診・2回目）5,300円', 'リカバリーコース（3回目以降）4,500円'],
+      d: '全身ケアに加えて、電気で筋肉を動かすトレーニング（楽トレ）か、空気の薄い状態でのトレーニング（低酸素）をします。痛くて動けない間も、筋力や体力を落とさないために。',
+      c: '筋力のチェックと、息の上がり方' },
+    total:    { n: '全身トータルケア（30〜40分）', p: ['5,500円', '3,000円'], b: ['全身トータルケア 5,500円', '全身トータルケア（学生）3,000円'],
+      d: 'ずっと続く痛みをやわらげ、体を動かしやすくします。家でできる運動もセットでお伝えします（施術と運動を一緒にすると、良くなりやすいことが分かっています）。',
+      c: '毎回の痛みの数字と、月1回のつらい動きのチェック。2か月で見直します' },
+    premium:  { n: '全身プレミアムケア（50〜60分）', p: ['8,800円', '5,000円'], b: ['全身プレミアムケア 8,800円', '全身プレミアムケア（学生）5,000円'],
+      d: '全身トータルケアに、電気で筋肉を動かすトレーニング（楽トレ）か、空気の薄い状態でのトレーニング（低酸素）を加えます。時間をかけて体全体の動きと筋力を調べ、これからの計画を一緒に立てます。初めての方や、見直しのときに。',
+      c: '前回と比べた結果を、紙でお渡しします' },
+    pinpoint: { n: 'ピンポイント痛みケア（10〜20分）', p: ['3,500円', '1,500円'], b: ['ピンポイント痛みケア 3,500円', 'ピンポイント痛みケア（学生）1,500円'],
+      d: '気になる1か所だけを、短い時間でやわらげます。効果が長もちするように、家でできる運動を1つお伝えします。',
+      c: '施術の前と後の痛みの数字' },
+    grad:     { n: 'ここで終える（家で運動を続ける）', p: ['0円', '0円'], noBook: true,
+      d: '痛みがなく、つらかった動きもふつうにできる方に。家でできる運動を、会員証の「自宅の運動」でお届けします。ぶり返したら、早めにご相談ください。' },
+    prevent:  { n: 'ぶり返しを防ぐ体づくり（週1回）', p: ['月4回 15,000円／月（おすすめ：12か月契約・1回あたり 3,750円）／3か月契約は 17,300円／月', '月4回 10,000円／月（おすすめ：12か月契約・1回あたり 2,500円）／3か月契約は 11,500円／月'],
+      b: ['月額：施術＋楽トレ 月4回 15,000円/月', '月額：施術＋楽トレ（学生）月4回 10,000円/月'], memo: 'ぶり返しを防ぐ体づくり（シンプルプラン。12か月契約をおすすめ・3か月契約も可。楽トレか低酸素かは当日相談）',
+      d: '月額のシンプルプランで、週1回、施術と動きのチェックをしながら、家での運動を少しずつ増やします。ぶり返しやすい方・動きが戻りきっていない方に。はじめの8週間はバランスと筋力の練習を中心にして、そのあとも3か月ごとに確かめながら、続け方を一緒に決めます。続けやすく、1回あたりの料金がいちばん安い12か月契約がおすすめです（3か月契約も選べます）。' },
+    simple:   { n: 'シンプルプラン（月額）', p: ['月4回 15,000円／月（おすすめ：12か月契約・1回あたり 3,750円）／3か月契約は 17,300円／月', '月4回 10,000円／月（おすすめ：12か月契約・1回あたり 2,500円）／3か月契約は 11,500円／月'],
+      b: ['月額：施術＋楽トレ 月4回 15,000円/月', '月額：施術＋楽トレ（学生）月4回 10,000円/月'], memo: 'シンプルプラン（12か月契約をおすすめ・3か月契約も可。楽トレか低酸素かは当日相談）',
+      d: '月4回。施術に、電気で筋肉を動かすトレーニング（楽トレ）か、空気の薄い状態でのトレーニング（低酸素）をつけます。',
+      c: '月1回、筋力や片足立ちなどをチェック' },
+    food:     { n: '食事改善プラン（月額）', p: ['月4回 18,000円〜／月（12か月契約。3か月契約は 20,700円）', '月4回 12,000円〜／月（12か月契約。3か月契約は 13,800円）'],
+      b: ['月額：施術＋食事指導 月4回 18,000円/月', '月額：施術＋食事指導（学生）月4回 12,000円/月'],
+      d: '月4回。施術に、食事のアドバイスをつけます。体重や体型を変えたい方に。',
+      c: '月1回、体重・体脂肪と食事の記録' },
+    rakutore: { n: '楽トレプラン（月額）', p: ['月4回 25,000円〜／月（12か月契約。3か月契約は 28,700円）', '月4回 16,000円〜／月（12か月契約。3か月契約は 18,400円）'],
+      b: ['月額：楽トレプラン 月4回 25,000円/月', '月額：楽トレプラン（学生）月4回 16,000円/月'],
+      d: '月4回。施術＋電気の筋トレ（楽トレ）＋食事のアドバイス。筋力と体重の両方を変えたい方に。',
+      c: '月1回、筋力・体重など' },
+    hypoxic:  { n: '低酸素プラン（月額）', p: ['月4回 25,000円〜／月（12か月契約。3か月契約は 28,700円）', '月4回 16,000円〜／月（12か月契約。3か月契約は 18,400円）'],
+      b: ['月額：低酸素プラン 月4回 25,000円/月', '月額：低酸素プラン（学生）月4回 16,000円/月'],
+      d: '月4回。施術＋空気の薄い状態でのトレーニング（低酸素）＋食事のアドバイス。体力と体重の両方を変えたい方に。低酸素の効果は研究によって分かれるので、息の上がり方などを記録して確かめながら続けます。' },
+    full:     { n: 'プレミアムプラン（月額）', p: ['月4回 35,000円〜／月（12か月契約・骨格矯正込み）', '月4回 22,000円〜／月（12か月契約・骨格矯正込み）'],
+      b: ['月額：プレミアムプラン 月4回 35,000円/月', '月額：プレミアムプラン（学生）月4回 22,000円/月'],
+      d: '月4回。施術＋楽トレ＋低酸素＋食事のアドバイス。スポーツで結果を出したい・本気で体を変えたい方に。組み合わせが多いほど効果が大きい、という根拠はないので、目的がはっきりした方におすすめします。' }
+  };
+  // 体の状態ごとのめやす。steps：[いつ, ペース, 何のため]、now：いまどこか
+  const STAGES = [
+    { id: 'acute', t: '最近ケガをした（2週間以内）', s: '例：足首をひねった・ぎっくり腰・寝ちがえ。痛みや腫れが強い', now: 0,
+      pace: '週に2〜3回', paceKey: '週2〜3回',
+      steps: [['いま', '週2〜3回', '痛みをおさえる'], ['痛みが半分くらいになったら', '週1〜2回', '動けるようにする'], ['痛みがほぼなくなったら', '終える・予防', 'ぶり返さないように']],
+      why: 'ケガの痛みは、多くの場合、はじめの数週間でぐっと良くなります。この時期は少し多めに通って、痛みの変化をこまめに見ながら施術を合わせます。',
+      more: '急な腰痛の痛みは、最初の6週間で大きく下がり、その後はゆるやかになることが分かっています（Wallwork 2024）。',
+      todo: ['痛い動きは、無理をしない', '痛くない範囲で、ふだんの生活は続ける（寝てばかりより治りが早いことが分かっています）', '腫れているときは、高く上げて軽くおさえる'],
+      menus: ['basic', 'zenshin'], pick: ['basic', 'zenshin'] },
+    { id: 'sub', t: '通い始めて、痛みが少し楽になってきた', s: '痛みは前の半分くらい。でも、まだ動かしにくい・力が入りにくい', now: 1,
+      pace: '週に1〜2回', paceKey: '週1〜2回',
+      steps: [['はじめ', '週2〜3回', '痛みをおさえる'], ['いま', '週1〜2回', '動けるようにする'], ['痛みがほぼなくなったら', '終える・予防', 'ぶり返さないように']],
+      why: '痛みが減ってきたら、動きと筋力を取り戻すことが大切です。家での運動を組み合わせると、ぶり返しを減らせることが分かっています。',
+      more: '運動と体の使い方を知ることで、腰痛のぶり返しが4割以上減ったという研究があります（Steffens 2016）。',
+      todo: ['ふだんの動きを、少しずつ増やす', '会員証の「自宅の運動」を続ける', '前回からの変化を、スタッフに教えてください'],
+      menus: ['zenshin', 'recovery'], pick: ['zenshin', 'recovery'] },
+    { id: 'late', t: '痛みはほとんどなくなった', s: 'ケガの痛みはほぼ治った。この先どうするか迷っている', now: 2,
+      pace: 'あなたが選べます', paceKey: '',
+      steps: [['はじめ', '週2〜3回', '痛みをおさえる'], ['そのあと', '週1〜2回', '動けるようにする'], ['いま', '下の3つから', 'ぶり返さないように']],
+      why: '痛みが取れても、筋力や動きが元に戻っているとは限りません。腰痛は1年以内に約7割がぶり返すといわれ、足首のねんざもくり返しやすいケガです。痛みと動きを確かめて、下の3つから選べます。',
+      more: '足首のねんざのあと、8週間の自宅でのバランス練習で、くり返しのねんざが約3分の1減りました（Hupperets 2009）。腰痛は1年以内に約7割がぶり返します（da Silva 2017・2019）。',
+      todo: ['ここで終える：痛みがなく、つらかった動きもふつうにできる方', 'ぶり返しを防ぐ体づくり：動きが戻りきっていない方・くり返している方', '月額で体づくり：運動を続けたい・体型も変えたい方'],
+      menus: ['grad', 'prevent', 'simple'], pick: null },
+    { id: 'chronic', t: 'ずっと続く痛みやこりがある（3か月以上）', s: '例：慢性的な肩こり・腰痛。ケガをした覚えはない', now: 0,
+      pace: 'はじめの1か月は週1回', paceKey: 'はじめの1か月は週1回',
+      steps: [['いま（はじめの1か月）', '週1回', '痛みをやわらげる'], ['痛みが落ち着いたら', '2週に1回', '良い状態を保つ'], ['さらに落ち着いたら', '月1回・終える', '自分で続ける']],
+      why: 'ケガではない長引く痛みは、施術だけより、施術と家での運動を組み合わせたほうが良くなりやすいことが分かっています。※ケガではない痛みは、健康保険が使えません。',
+      more: '長引く腰痛には運動の効果がいちばんはっきりしていて（Hayden 2021）、手で動かす施術は運動とセットで行うことがすすめられています（NICE 2016）。落ち着いたあとも予定を決めて通うと、痛む日が1年で約13日少なかったという研究もあります（Eklund 2018）。',
+      todo: ['良くなっている間は、週1回＋家での運動', '痛みが小さい状態（0〜10で2以下）が4週間続いたら、2週に1回 → 月1回へ（ここで終えることもできます）', '2か月たっても変わらないときは、やり方を変えるか、病院をご案内します'],
+      menus: ['total', 'premium', 'pinpoint'], pick: ['total'] },
+    { id: 'goal', t: '痛みはない。体を良くしたい', s: '例：体力をつけたい・やせたい・ケガを防ぎたい', now: 0,
+      pace: '週1回（月4回）から', paceKey: '週1回（月4回）',
+      steps: [['はじめの3か月', '週1回', '習慣にする'], ['毎月', '数字で確認', '体重・筋力など'], ['そのあと', '続ける・減らす', '目的に合わせて']],
+      why: '新しい習慣が身につくまで、平均で約2か月かかるといわれています。まず3か月をめやすに、毎月の数字で変化を一緒に確かめます。月額プランは入会金なし・3か月からのご契約です。続けやすく1回あたりがいちばん安い12か月契約をおすすめしています（途中でやめるときは月末までにお申し出ください。翌月から止まります）。',
+      more: '新しい習慣が自然にできるまで、平均で約2か月かかりました（Lally 2010）。',
+      todo: [], menus: [], pick: null }
+  ];
+  const GOALS = [
+    { id: 'repeat', t: '痛みをくり返したくない', menus: ['simple', 'rakutore'], why: '施術に運動を組み合わせると、ぶり返しを減らせることが分かっています。' },
+    { id: 'muscle', t: '筋力をつけたい', menus: ['simple', 'rakutore', 'full'], why: '電気で筋肉を動かすトレーニング（楽トレ）で、筋力や筋肉の量が増えたという研究があります（Kemmler 2021）。家での運動とセットで続けます。' },
+    { id: 'weight', t: '体重・体型を変えたい', menus: ['food', 'rakutore', 'hypoxic'], why: '食事と運動を組み合わせると、食事だけより体重が減りやすいことが分かっています（Wu 2009）。' },
+    { id: 'stamina', t: '体力・スタミナをつけたい', menus: ['simple', 'hypoxic'], why: '空気の薄い状態でのトレーニング（低酸素）の効果は、研究によって結果が分かれています（Chen 2022）。息の上がり方などを記録して、確かめながら続けるかを決めます。' }
+  ];
+  // =====================================================
+
+  const $ = (id) => document.getElementById(id);
+  let price = 0, stage = null, goal = null;
+  const radio = (name, list) => list.map((x) => `<label class="choice"><input type="radio" name="${name}" id="${name}-${x.id}" value="${x.id}"><span><b>${x.t}</b>${x.s ? `<small>${x.s}</small>` : ''}</span></label>`).join('');
+  $('stages').innerHTML = radio('stage', STAGES);
+  $('goals').innerHTML = radio('goal', GOALS);
+
+  // 予約ページへのリンク：メニュー（画面の名前・予約台帳の名前）とペースを渡す
+  function bookUrl(k, pace) {
+    const q = [];
+    const m = k ? M[k] : null;
+    if (m) {
+      q.push('menu=' + encodeURIComponent(m.n.replace(/（[^）]*）$/, '')));
+      if (m.ins) { q.push('bm=' + encodeURIComponent(m.b[0])); q.push('bm2=' + encodeURIComponent(m.b[1])); q.push('ins=1'); }
+      else if (m.b) q.push('bm=' + encodeURIComponent(m.b[price] || m.b[0]));
+      if (m.memo) q.push('bmemo=' + encodeURIComponent(m.memo));
+      if (price === 1) q.push('stu=1');
+    }
+    if (pace) q.push('pace=' + encodeURIComponent(pace));
+    return LINKS.booking + (q.length ? (LINKS.booking.indexOf('?') < 0 ? '?' : '&') + q.join('&') : '');
+  }
+  function menuHtml(keys, pick, pace) {
+    return keys.map((k) => {
+      const m = M[k], p = m.p[price] || '学生の方の料金はスタッフにおたずねください', on = (pick || []).indexOf(k) >= 0;
+      const inner = `<span class="n">${m.n}${on ? '<span class="badge">おすすめ</span>' : ''}</span><span class="p">${p}</span><span class="d">${m.d}${m.c ? `<br><b>どう確かめるか</b>：${m.c}` : ''}</span>`;
+      if (m.noBook) return `<div class="menu${on ? ' pick' : ''}">${inner}</div>`;
+      return `<a class="menu go${on ? ' pick' : ''}" href="${bookUrl(k, pace)}" target="_blank" rel="noopener">${inner}<span class="goto">このメニューで予約する ›</span></a>`;
+    }).join('');
+  }
+  function render() {
+    const st = STAGES.find((s) => s.id === stage);
+    $('goalBox').hidden = !(st && st.id === 'goal');
+    if (!st) { $('result').innerHTML = '<p class="hint" style="text-align:center">上から、いまの体の状態を選んでください。</p>'; return; }
+    let g = null, menus = st.menus, pick = st.pick, why = st.why;
+    if (st.id === 'goal') {
+      g = GOALS.find((x) => x.id === goal);
+      if (!g) { $('result').innerHTML = '<p class="hint" style="text-align:center">いちばんの目的を選んでください。</p>'; return; }
+      menus = g.menus; pick = null; why = st.why + '<br>' + g.why;
+    }
+    const steps = st.steps.map((s, i) => `<div class="${i === st.now ? 'now' : ''}"><span class="w">${s[0]}</span><span class="p">${s[1]}</span><span class="g">${s[2]}</span></div>`).join('');
+    const first = (pick && pick[0]) || null;
+    $('result').innerHTML = `
+      <section class="card main">
+        <p class="eyebrow">あなたの通い方のめやす</p>
+        <p class="bigpace">${st.pace}</p>
+        <div class="steps3" aria-label="通い方の流れ">${steps}</div>
+        <div><p class="mh" style="margin:0 0 4px">どうしてこのペース？</p><p class="lead">${why}</p></div>
+        <details class="more"><summary>くわしく知りたい方へ（根拠）</summary><p>${st.more}</p></details>
+        ${st.todo.length ? `<div><p class="mh" style="margin:0 0 6px">${st.id === 'late' ? '選び方' : 'この時期にしてほしいこと'}</p><ul class="checks">${st.todo.map((c) => `<li>${c}</li>`).join('')}</ul></div>` : ''}
+        <p class="mh">メニュー（押すと、そのメニューで予約できます）</p>
+        <div class="menus">${menuHtml(menus, pick, st.paceKey)}</div>
+      </section>
+      <div class="cta" style="margin-top:12px">
+        <a class="btn" href="${bookUrl(first, st.paceKey)}" target="_blank" rel="noopener">${first ? 'おすすめのメニューで予約する' : 'このペースで予約する'}</a>
+        <a class="btn sub" href="${LINKS.price}" target="_blank" rel="noopener">料金表をすべて見る</a>
+      </div>
+      <p class="word">※ 予約のときに選んだメニューは仮のものです。当日、体の状態を確かめてから、最終的なメニューを一緒に決めます。</p>`;
+  }
+  document.addEventListener('change', (e) => {
+    if (e.target.name === 'stage') { stage = e.target.value; goal = null; document.querySelectorAll('input[name=goal]').forEach((b) => { b.checked = false; }); }
+    if (e.target.name === 'goal') goal = e.target.value;
+    render();
+  });
+  const setPrice = (v) => { price = v; $('pGen').setAttribute('aria-pressed', String(v === 0)); $('pStu').setAttribute('aria-pressed', String(v === 1)); render(); };
+  $('pGen').addEventListener('click', () => setPrice(0));
+  $('pStu').addEventListener('click', () => setPrice(1));
+  render();
+
+  // =====================================================================
+  // v4.0（2026-12-14）：あなたの通い方プラン
+  // 会員証から開いたとき、その方の問診・評価（担当と決めたメニュー）・経過の記録・来院の記録から、
+  // 「今どの段階か」「これからどう通うか」「なぜそうするか」を1画面で出す（Cancel.gs v1.2 の action=plan）。
+  // 病名は出さない（担当が検査して決めた区分と、痛み・動きの数字で説明する）
+  // =====================================================================
+  const CARD_PLAN = (window.CLINIC_CONFIG && window.CLINIC_CONFIG.liff && window.CLINIC_CONFIG.liff.card
+    ? 'https://liff.line.me/' + window.CLINIC_CONFIG.liff.card : 'https://liff.line.me/2012705384-GfhJVuom') + '?mode=plan';
+  const GAS = (window.CLINIC_CONFIG && window.CLINIC_CONFIG.gasUrl) || 'https://script.google.com/macros/s/AKfycbxzSuZtADnU2dx7UCerXzRdf3JAaXN06e51kO7iij-Ovj-8BKG8KPdpGnC5CqepxBTo/exec';
+  const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MENU_KEY = { '基本施術': 'basic', '全身ケアコース': 'zenshin', 'リカバリーコース': 'recovery', '全身トータルケア': 'total', '全身プレミアムケア': 'premium',
+    'ピンポイント痛みケア': 'pinpoint', '月額：施術＋楽トレor低酸素': 'simple', '月額：施術＋食事指導': 'food', '月額：施術＋食事指導＋楽トレor低酸素': 'rakutore', '月額：プレミアムプラン': 'full' };
+  const keyOfMenu = (name) => { name = String(name || ''); const k = Object.keys(MENU_KEY).find((n) => name.indexOf(n) === 0); return k ? MENU_KEY[k] : ''; };
+  const md = (k) => { if (!k) return ''; const p = String(k).split('-').map(Number); return p[1] + '/' + p[2]; };
+  const days = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
+  const avg = (a) => { const v = a.filter((x) => x !== null && x !== undefined); return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length * 10) / 10 : null; };
+
+  // 段階（院の通院指導の方針。回数・期間は院のめやすで、研究で決まった値ではない）
+  const PH = {
+    injury: [
+      { t: '痛みをおさえる', pace: '週2〜3回', paceKey: '週2〜3回', len: 'はじめの2週間ほど', n: '4〜6回', menus: ['basic', 'zenshin'],
+        short: '痛みが大きく下がりやすい時期です。少し多めに通って、早く楽にします。', goal: '痛みを早く下げて、ふだんの生活に戻る', exit: '痛みが最初の半分くらいになったら、次へ',
+        why: 'ケガの痛みは、はじめの数週間でぐっと下がることが多い時期です。少し多めに通って、痛みの変化をこまめに確かめながら施術を合わせます。' },
+      { t: '動きを取り戻す', pace: '週1〜2回', paceKey: '週1〜2回', len: 'そのあと4週間ほど', n: '4〜8回', menus: ['zenshin', 'recovery'],
+        short: '痛みが減っても、動きと筋力はすぐには戻りません。家での運動と一緒に戻していきます。', goal: 'つらかった動き・筋力を元に戻す', exit: '痛みが0〜10で2以下（ほぼ気にならない）になったら、次へ',
+        why: '痛みが減っても、動きや筋力はすぐには戻りません。この時期に家での運動を組み合わせると、ぶり返しが少なくなることが分かっています。' },
+      { t: 'ぶり返しを防ぐ', pace: '週1回〜', paceKey: '週1回', len: '8週間〜3か月', n: '', menus: ['prevent', 'grad'],
+        short: '痛みが取れたあとも、ぶり返しやすい時期です。動きと筋力を確かめながら続けます。', goal: '同じところを、また痛めない体にする', exit: 'つらかった動きがふつうにできたら、続けるか終えるかを一緒に決めます',
+        why: '痛みが取れたあとも、ぶり返しやすい時期です。動きと筋力を確かめながら、家での運動を少しずつ増やしていきます。ここで終えることもできます。' },
+      { t: '体づくり', pace: '月4回から', paceKey: '週1回（月4回）', len: '目的に合わせて', n: '', menus: ['simple', 'food', 'rakutore'],
+        short: '毎月の数字で変化を確かめながら、目的に合わせて続けます。', goal: 'ケガをしにくい体・目的に合った体に', exit: '3か月ごとに数字で見直します',
+        why: '新しい習慣が身につくまで、平均で約2か月かかるといわれています。毎月の数字で変化を確かめながら続けます。' }
+    ],
+    chronic: [
+      { t: '痛みをやわらげる', pace: '週1回', paceKey: 'はじめの1か月は週1回', len: 'はじめの1か月', n: '4回ほど', menus: ['total', 'premium'],
+        short: '施術と家での運動を組み合わせると、良くなりやすいことが分かっています。', goal: '長引く痛みをやわらげ、動きやすくする', exit: '痛みが0〜10で2以下の状態が4週間続いたら、次へ',
+        why: '長引く痛みは、施術だけより、施術と家での運動を組み合わせたほうが良くなりやすいことが分かっています。はじめの1か月は週1回で、変化を一緒に確かめます。' },
+      { t: '良い状態を保つ', pace: '2週に1回', paceKey: '2週に1回', len: '1〜2か月', n: '2〜4回', menus: ['total', 'pinpoint'],
+        short: '落ち着いたあとも予定を決めて通うと、痛む日が少なくなります。', goal: '良くなった状態を保つ', exit: '安定していたら、月1回に広げるか、終えるかを一緒に決めます',
+        why: '落ち着いたあとも予定を決めて通うと、痛む日が少なかったという研究があります。間隔を少しずつ広げていきます。' },
+      { t: '自分で続ける', pace: '月1回・終える', paceKey: '月1回', len: 'あなたが選べます', n: '', menus: ['grad', 'simple'],
+        short: 'ここからは家での運動が中心です。月1回の確認か、ここで終えるかを選べます。', goal: '自分の運動で良い状態を続ける', exit: 'ぶり返したら、早めにご相談ください',
+        why: 'ここからは家での運動が中心です。月1回の確認か、ここで終えるかを選べます。体づくりを続けたい方には月額プランもあります。' }
+    ]
+  };
+
+  // この時期にすること（施術・ご自宅・次に確かめること）。メニュー名ではなく中身で伝える
+  const DO = {
+    injury: [
+      ['痛めた所の回復を助ける施術（手技・電療など）', '痛くない範囲で、ふだんの生活を続ける（寝てばかりより回復が早いことが分かっています）'],
+      ['痛めた所と、つながる関節・筋肉の動きを整える', '教わった運動を、少しずつ'],
+      ['動きと筋力を確かめて、ぶり返しを防ぐ施術', '運動を続けて、少しずつ増やす'],
+      ['目的に合わせた施術とトレーニング', '運動の習慣を続ける']
+    ],
+    chronic: [
+      ['長引く痛みをやわらげ、動きやすくする施術', '家での運動（施術とセットで続けると良くなりやすい）'],
+      ['良い状態を保つ施術', '運動を続ける'],
+      ['月1回の状態の確認', '自分の運動で続ける']
+    ]
+  };
+  // 自賠責の方：3つめの時期は「治療の終わりと、その後」
+  const JIBAI3 = { t: '治療の終わりと、その後', pace: '症状に合わせて', paceKey: '', len: '症状を確かめながら', n: '',
+    short: '治療を終える時期は、残っている症状を確かめて、主治医の先生・保険会社とも相談して決めます。', goal: '残っている症状を確かめる',
+    exit: '治療を終えたあとも、ぶり返しを防ぎたい方には続け方をご案内します', menus: [],
+    why: '交通事故によるむち打ちなどは、多くの方が最初の3か月ほどで大きく良くなる一方、長引く方もいることが分かっています（Kamper 2008）。症状を確かめながら、終える時期を一緒に決めます。' };
+
+  function phaseIndex(d, kind) {
+    const g = d.guide || {};
+    if (d.plan) return kind === 'injury' ? 3 : 2;
+    if (kind === 'injury') return { '痛みをおさえる時期': 0, '動きを取り戻す時期': 1, '再発を防ぐ時期': 2 }[g.stage] ?? 0;
+    return /2週に1回|月1回/.test(g.pace || '') ? 1 : 0;
+  }
+
+  // 痛みのグラフ（施術前の痛み・0〜10）。ケガの方は、研究での平均的な下がり方を点線で重ねる
+  function chart(logs, kind, first) {
+    const pts = logs.filter((l) => l.pain !== null && l.pain !== undefined);
+    if (!pts.length) return '';
+    const d0 = pts[0].d, span = Math.max(days(d0, pts[pts.length - 1].d), kind === 'injury' ? 56 : 28);
+    const W = 340, H = 180, L = 28, R = 10, T = 12, B = 26, w = W - L - R, h = H - T - B;
+    const x = (d) => L + w * Math.min(days(d0, d), span) / span, y = (v) => T + h * (1 - v / 10);
+    const xd = (t) => L + w * t / span;
+    let ref = '';
+    if (kind === 'injury' && first !== null) {
+      const f = (t) => first * (0.42 + 0.58 * Math.exp(-t / 18));   // 6週で約半分、そのあとゆるやか（Wallwork 2024 の平均の形）
+      const path = []; for (let t = 0; t <= span; t += Math.max(1, Math.round(span / 40))) path.push((path.length ? 'L' : 'M') + xd(t).toFixed(1) + ' ' + y(f(t)).toFixed(1));
+      ref = `<path d="${path.join(' ')}" fill="none" stroke="var(--fg3)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+    }
+    const half = kind === 'injury' && first !== null && first > 2 ? `<line x1="${L}" x2="${W - R}" y1="${y(first / 2)}" y2="${y(first / 2)}" stroke="var(--accent)" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/><text x="${W - R}" y="${y(first / 2) - 4}" text-anchor="end" font-size="10" fill="var(--accent)">最初の半分</text>` : '';
+    const two = `<rect x="${L}" y="${y(2)}" width="${w}" height="${y(0) - y(2)}" fill="var(--green-bg)"/><text x="${L + 4}" y="${y(0) - 4}" font-size="10" fill="var(--green)">ほぼ気にならない（2以下）</text>`;
+    const grid = [0, 5, 10].map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="var(--fg3)">${v}</text>`).join('');
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + x(p.d).toFixed(1) + ' ' + y(p.pain).toFixed(1)).join(' ');
+    const dots = pts.map((p) => `<circle cx="${x(p.d).toFixed(1)}" cy="${y(p.pain).toFixed(1)}" r="4" fill="var(--accent)"><title>${md(p.d)}：${p.pain}</title></circle>`).join('');
+    const xl = [pts[0], pts[pts.length - 1]].map((p, i) => `<text x="${x(p.d)}" y="${H - 8}" text-anchor="${i ? 'end' : 'start'}" font-size="10" fill="var(--fg3)">${md(p.d)}</text>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="痛みの変化のグラフ">${two}${grid}${half}${ref}<path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>${dots}${xl}</svg>
+      <p class="legend"><span class="lg a"></span>あなたの痛み（施術の前・0〜10）${ref ? '<span class="lg r"></span>研究での平均的な下がり方（目安）' : ''}</p>`;
+  }
+
+  function renderMine(d) {
+    const kind = d.kind === 'injury' ? 'injury' : 'chronic';
+    const c = d.case || {}, q = c.mq || {}, rec = d.rec || null, logs = d.logs || [];
+    const pains = logs.map((l) => l.pain).filter((v) => v !== null && v !== undefined);
+    // 問診・検査・記録のどれもまだない方：プランは出さず、選んで見る「通い方のめやす」だけ
+    if (!d.case && !rec && !pains.length && !d.plan) {
+      $('mine').innerHTML = `<section class="card"><p class="eyebrow">${esc(d.name)} 様</p>
+        <p class="lead">はじめての問診と検査のあとに、ここに<b>あなた専用の通い方</b>が出ます。それまでは、下で今の体の状態に近いものを選ぶと、通い方のめやすが見られます。</p></section>`;
+      $('mine').hidden = false; $('genericWrap').hidden = false; return;
+    }
+    const pay = d.pay || (kind === 'injury' ? 'ins' : 'self');
+    const phases = pay === 'jibai' ? PH.injury.slice(0, 2).concat([JIBAI3]) : PH[kind];
+    const idx = Math.min(phaseIndex(d, kind), phases.length - 1), ph = phases[idx];
+    const dos = (pay === 'jibai' && idx === 2) ? ['残っている症状の確認と施術', '運動を続ける'] : (DO[kind][idx] || DO[kind][0]);
+    const motion1 = ((c.acts && c.acts[0] && c.acts[0].name) || (d.motions || []).find(Boolean) || (q.motions || []).find(Boolean) || '');
+    const first = pains.length ? pains[0] : (c.pain ?? q.nprs ?? null);
+    const recent = pains.length >= 2 ? avg(pains.slice(1).slice(-3)) : null;
+    const start = d.start || c.start || d.visits.first || '';
+    const since = start ? days(start, d.today) : null;
+    const check = d.guide && d.guide.check;
+
+    let toNext = esc(ph.exit);
+    if (!check && recent !== null && first !== null) {
+      if (kind === 'injury' && idx === 0) toNext = recent <= first / 2 ? '痛みが最初の半分くらいまで下がりました。次の時期に進める目安です' : `痛み ${first} → ${recent}。<b>${Math.round(first / 2 * 10) / 10} 以下</b>で次の時期へ`;
+      else if (kind === 'injury' && idx === 1) toNext = recent <= 2 ? '痛みはほぼ気にならないところまで来ました' : `痛み ${recent}。<b>2 以下</b>で次の時期へ`;
+      else if (kind === 'chronic' && idx === 0) toNext = `痛み ${first} → ${recent}。<b>2 以下が4週間</b>続いたら2週に1回へ`;
+    }
+    const j = d.judge;
+    const judgeText = j ? ({ '改善': '良くなっています', '変化なし': 'まだ大きな変化はありません', '悪化': '前より強くなっています' })[j.label] || '' : '';
+    const road = phases.map((p, i) => `<div class="${i < idx ? 'done' : i === idx ? 'now' : ''}">${esc(p.t)}</div>`).join('');
+
+    const recKey = pay === 'jibai' ? '' : (rec ? keyOfMenu(rec.menu) : '');
+    // タブの中のメニュー：担当と決めたもの → この時期のメニュー（自賠責の方は出さない）
+    const tabKeys = pay === 'jibai' || pay === 'rousai' ? [] : [recKey].concat(ph.menus || []).filter((k, i, a) => k && M[k] && a.indexOf(k) === i);
+    const tabPick = [recKey || (ph.menus || []).find((k) => M[k] && !M[k].noBook)].filter(Boolean);
+    const paceKey = check ? '' : (rec && rec.pace) || ph.paceKey;
+    const pace = (rec && rec.pace) || ph.pace;
+
+    const row = (k, v) => v ? `<div class="kv"><span class="k">${k}</span><span class="v">${v}</span></div>` : '';
+    const motions = (c.acts && c.acts.length ? c.acts.map((a) => esc(a.name) + (a.score !== null ? `（できる度 ${a.score}/10）` : '')) : (q.motions || []).filter(Boolean).map(esc)).join('<br>');
+    const goals = (q.goal || []).concat(q.expect || []).map(esc).join('・');
+    const place = esc([c.part || (q.parts || []).join('・'), c.main || q.main].filter(Boolean).join('／'));
+    const track = { ins: 'ケガ（検査のうえ、健康保険で施術）', jibai: '交通事故のケガ（自賠責保険で施術。窓口のお支払いはありません）', rousai: '仕事中・通勤中のケガ（労災保険で施術）', self: '長引く痛み・体の不調（自費の施術）' }[pay];
+    const nowMenu = pay === 'jibai' ? '交通事故の施術（自賠責）' : (rec ? rec.menu : '');
+    const payNote = pay === 'jibai' ? '自賠責保険を使うので、窓口でのお支払いはありません。' : pay === 'rousai' ? '労災保険を使うので、窓口でのお支払いはありません。' : `料金は<a href="${LINKS.price}" target="_blank" rel="noopener">料金表</a>で見られます。`;
+    const flow = phases.map((p, i) => `<li class="${i < idx ? 'done' : i === idx ? 'now' : ''}"><b>${esc(p.t)}</b>　${esc(p.pace)}・${esc(p.len)}${p.n ? `（${esc(p.n)}）` : ''}<br><small>${esc(p.goal)}。${esc(p.exit)}</small></li>`).join('');
+
+    $('mine').innerHTML = `
+      <section class="card main hero">
+        <p class="eyebrow">${esc(d.name)} 様の通い方</p>
+        <div class="road" style="grid-template-columns:repeat(${phases.length},1fr)">${road}</div>
+        ${check ? `<p class="stage-title">次の来院で、担当が状態を確かめます</p>
+          <p class="lead">最近、痛みが強くなった・気になる症状が出た、という記録がありました。通い方はそのときに見直します。しびれ・力が入らない・じっとしていても痛い・熱があるときは、まず病院へ。</p>`
+        : `<p class="stage-title">いまは「${esc(ph.t)}」時期</p>
+          <p class="bigpace">${esc(pace)}</p>
+          <p class="lead">${esc(ph.short)}</p>
+          <div class="next"><span class="arrow">→</span><p>${toNext}</p></div>`}
+        <p class="meta">来院 ${d.visits.count}回${since !== null ? `・通い始めて ${since}日` : ''}${d.visits.next ? `・次回 ${esc(d.visits.next)}` : ''}</p>
+      </section>
+
+      ${pains.length >= 2 ? `<section class="card"><p class="eyebrow">痛みの変化</p>
+        <p class="stage-title" style="font-size:17px">${judgeText ? '痛みは' + judgeText : '痛みの記録'}</p>
+        ${chart(logs, kind, first)}
+        <details class="more"><summary>グラフの見方</summary><p>毎回、施術の前に「今の痛みを0〜10で言うと？」とお聞きした数字です。日によって2点くらいは上下するので、最近3回の平均で見ています。${kind === 'injury' ? '点線は、急な腰痛の研究（Wallwork 2024）での平均的な下がり方です。部位や人によって違うので、目安としてご覧ください。' : ''}</p></details>
+      </section>` : ''}
+
+      ${check ? '' : `<section class="card"><p class="eyebrow">この時期にすること</p>
+        <ul class="todo">
+          <li><span class="k">施術</span><span>${esc(dos[0])}</span></li>
+          <li><span class="k">ご自宅</span><span>${esc(dos[1])}</span></li>
+          <li><span class="k">次に確かめること</span><span>痛みの数字${motion1 ? `と、「${esc(motion1)}」の動き` : 'と、つらかった動き'}</span></li>
+        </ul>
+        ${nowMenu ? `<p class="nowmenu">いまの施術：${esc(nowMenu)}（担当と決めた内容）<br><small>${payNote}</small></p>` : ''}
+        ${tabKeys.length ? `<details class="menutab"><summary>この時期に合うメニューを見る</summary>
+          <p class="hint" style="margin:8px 0">今の時期・体の状態に合うメニューです。押すと、そのメニューで予約できます。</p>
+          <div class="menus">${menuHtml(tabKeys, tabPick, paceKey)}</div></details>` : ''}
+      </section>`}
+
+      <div class="cta">
+        <a class="btn" href="${bookUrl(recKey || null, paceKey)}">次の予約をする</a>
+      </div>
+
+      <section class="card"><details class="more"><summary>くわしく見る（問診・検査・これからの流れ）</summary>
+        <div class="detail">
+          <p class="mh">これからの流れ</p><ol class="flow">${flow}</ol>
+          ${(place || q.since || c.since) ? `<p class="mh">はじめにお聞きしたこと</p><div class="kvs">${row('つらい場所', place)}${row('いつから', esc(c.since || q.since))}${row('きっかけ', esc(c.cause || q.how))}${row('最初の痛み', first !== null ? first + ' / 10' : '')}${row('つらい動作', motions)}${row('ご希望', goals)}</div>` : ''}
+          <p class="mh">検査のあと、担当と決めたこと</p>
+          <div class="kvs">${row('区分', esc(track))}${nowMenu ? row('いまの施術', esc(nowMenu)) : ''}</div>
+          ${rec && rec.why && rec.why.length ? `<ul class="checks">${rec.why.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
+          <p class="mh">なぜこの通い方？</p><p class="lead">${esc(ph.why)}</p>
+          <p class="hint">期間・回数は当院のめやすです。痛みと動きの数字を見ながら、担当と一緒に決めます。最終的な通い方は、来院のときに体の状態を確かめて決めます。</p>
+        </div></details></section>
+
+      <button type="button" class="btn sub" id="showGeneric">ほかの状態・目的の通い方を見る</button>`;
+    $('mine').hidden = false;
+    $('genericWrap').hidden = true;
+    $('pageTitle').textContent = '通い方のご案内';
+    $('pageLead').textContent = 'あなたの問診・検査・毎回の記録から作りました';
+    $('showGeneric').addEventListener('click', (e) => { e.target.remove(); $('genericWrap').hidden = false; $('genericWrap').scrollIntoView({ behavior: 'smooth' }); });
+  }
+
+  // LINEの中で開いたときは、会員証（LINEのログイン）を通って自動で本人を確かめる。1回だけ試す
+  function goLogin() {
+    let tried = false;
+    try { tried = sessionStorage.getItem('navi_tried') === '1'; sessionStorage.setItem('navi_tried', '1'); } catch (e) { tried = true; }
+    if (tried || !/\bLine\//i.test(navigator.userAgent)) return false;
+    location.replace(CARD_PLAN);
+    return true;
+  }
+  function loadMine() {
+    let idt = '';
+    try { idt = sessionStorage.getItem('navi_idt') || ''; } catch (e) { idt = ''; }
+    if (new URLSearchParams(location.search).get('demo') === 'plan' && window.NAVI_SAMPLE) { renderMine(window.NAVI_SAMPLE); return; }
+    if (!idt) { if (goLogin()) { $('genericWrap').hidden = true; } return; }
+    $('genericWrap').hidden = true;
+    $('mine').hidden = false;
+    $('mine').innerHTML = '<p class="hint" style="text-align:center;padding:24px 0">あなたの記録を読み込んでいます…</p>';
+    const cb = 'navi_cb_' + Date.now(), sc = document.createElement('script');
+    const plain = () => { $('mine').hidden = true; $('genericWrap').hidden = false; };
+    const t = setTimeout(() => { delete window[cb]; sc.remove(); plain(); }, 30000);
+    window[cb] = (d) => {
+      clearTimeout(t); delete window[cb]; sc.remove();
+      if (d && d.ok && d.found) { try { sessionStorage.removeItem('navi_tried'); } catch (e) {} renderMine(d); return; }
+      if (d && !d.ok && d.reason === 'login') { try { sessionStorage.removeItem('navi_idt'); } catch (e) {} if (goLogin()) return; }
+      plain();
+    };
+    sc.onerror = () => { clearTimeout(t); plain(); };
+    sc.src = GAS + '?' + new URLSearchParams({ action: 'plan', idt: idt, callback: cb }).toString();
+    document.body.appendChild(sc);
+  }
+  loadMine();
+
+})();
+</script>
+</body>
+</html>
