@@ -1,5 +1,5 @@
 /*
- * 経過の記録（kiroku.html）の「送信待ち」を、アプリを閉じたあとも送るための仕組み（サービスワーカー）  kiroku-sw.js v1.1（2026-12-15）  v1.1：長い記録を前より短く分けて送る
+ * 経過の記録（kiroku.html）の「送信待ち」を、アプリを閉じたあとも送るための仕組み（サービスワーカー）  kiroku-sw.js v1.2（2026-12-16）  v1.2：POSTで送る（KirokuPost.gs があるとき）。v1.1  v1.1：長い記録を前より短く分けて送る
  *
  * - kiroku.html が、送信待ちの記録をこの端末の中（IndexedDB）にも置いておく
  * - アプリを閉じたり、画面を消したりしても、ブラウザが電波のあるときにこのファイルを起こして、残りを順番に送る
@@ -22,6 +22,12 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
 async function call(cfg, params) {
+  if (cfg.post) {   // v1.2：POST（本文）で送る（KirokuPost.gs があるとき）。だめなら GET
+    try {
+      const r = await fetch(cfg.gas, { method: 'POST', body: JSON.stringify(Object.assign({ kind: 'slStaff', key: cfg.key }, params)), redirect: 'follow', cache: 'no-store' });
+      if (r.ok) return await r.json();
+    } catch (e) { /* GET でもう一度 */ }
+  }
   const q = new URLSearchParams(Object.assign({ action: 'slStaff', key: cfg.key }, params));
   const res = await fetch(cfg.gas + '?' + q.toString(), { method: 'GET', redirect: 'follow', cache: 'no-store' });
   if (!res.ok) throw new Error('net');
@@ -30,7 +36,7 @@ async function call(cfg, params) {
 const encLen = (s) => encodeURIComponent(s).length;
 async function callBig(cfg, params, sid) {   // v1.1：全体1200文字まで。分けた部分は同時に送る
   const q = new URLSearchParams(Object.assign({ action: 'slStaff', key: cfg.key }, params)).toString();
-  if (cfg.gas.length + 1 + q.length <= 1200) return call(cfg, params);
+  if (cfg.post || cfg.gas.length + 1 + q.length <= 1200) return call(cfg, params);
   const json = JSON.stringify(params), parts = [];
   let cur = '', len = 0;
   for (const ch of json) { const l = encLen(ch); if (len + l > 700) { parts.push(cur); cur = ''; len = 0; } cur += ch; len += l; }
