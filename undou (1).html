@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>自宅でできること</title>
+<style>
+/* undou.html v2.0（2026-12-21）：undou.js v2.0 の一覧（動くお手本・部位／種類／場面で探す・生活のコツ）。URLに ?part=腰 で部位を選んだ状態で開く
+   undou.html v1.0（2026-12-15）：自宅の運動の一覧（だれでも見られる。部位ごとに図・回数・やり方・注意・根拠）。運動の中身は undou.js と同じ */
+:root {
+  --bg: #f7f7f6; --surface: #ffffff; --surface2: #f2f2f0; --border: #e4e3e0;
+  --fg: #1a1a1a; --fg2: #555550; --fg3: #7d7d77; --ink: #1a1a1a; --on-ink: #ffffff;
+  --accent: #c9560a; --accent-strong: #e8650a; --accent-light: #fef0e6;
+  --green: #1e7a46; --green-bg: #e8f6ee;
+  --font: -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #141412; --surface: #1f1f1c; --surface2: #2a2a26; --border: #38382f; --fg: #f0efe8; --fg2: #b8b8aa; --fg3: #8a8a7e; --ink: #0d0d0b; --on-ink: #f0efe8;
+    --accent: #f07530; --accent-strong: #f07530; --accent-light: #2a1c08; --green: #5fd18f; --green-bg: #0f2418; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.7; padding: 0 16px 48px; }
+header { background: var(--ink); color: var(--on-ink); margin: 0 -16px; padding: 18px 20px 14px; text-align: center; }
+header .sub { font-size: 11px; letter-spacing: .15em; color: #a9a8a0; margin: 0; }
+header h1 { font-size: 21px; margin: 2px 0 0; letter-spacing: .06em; }
+header p { margin: 4px 0 0; font-size: 12px; color: var(--accent-strong); }
+.wrap { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding-top: 16px; }
+.note { background: var(--green-bg); border-radius: 10px; padding: 12px 14px; font-size: 13px; }
+.note b { color: var(--green); }
+.note ul { margin: 4px 0 0; padding-left: 1.2em; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 2; }
+.tabs button { font: inherit; font-size: 14px; border: 1.5px solid var(--border); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 6px 14px; min-height: 40px; cursor: pointer; }
+.tabs button[aria-pressed="true"] { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; font-weight: 700; }
+.filter { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg2); }
+.filter input { width: 18px; height: 18px; accent-color: var(--accent-strong); }
+.foot { font-size: 12px; color: var(--fg3); text-align: center; margin: 0; }
+.empty { text-align: center; color: var(--fg3); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <p class="sub">千早駅整骨院</p>
+  <h1>自宅でできること</h1>
+  <p>ストレッチ・筋トレ・バランス・呼吸・生活のコツ</p>
+</header>
+<div class="wrap">
+  <div class="note">
+    <b>はじめる前に</b>
+    <ul>
+      <li>運動中の痛みが、ふだんより強くならない範囲で行います。</li>
+      <li>次の日の朝に痛みが強く残ったら、回数を減らしてください。</li>
+      <li>しびれが強くなる・力が入らない・じっとしていても痛むときは中止して、ご相談ください。</li>
+      <li>どれをすればよいか迷ったら、来院のときに担当にお声がけください。</li>
+    </ul>
+  </div>
+  <div id="list"></div>
+  <details><summary>回数の考え方（根拠）</summary>
+    <p>筋トレは週2〜3日、1つの運動を8〜12回×1〜3セット。ストレッチは1回10〜30秒（60歳以上は30〜60秒）×2〜4回（Garber 2011 ACSM の運動の指針）。痛みを見ながら量を調整する方法は Silbernagel 2007 をやさしく言い換えたものです。</p>
+  </details>
+  <p class="foot">ここにある運動は一般的なものです。あなたに合うかどうかは、施術のときに担当と確かめてください。</p>
+</div>
+<script src="undou.js"></script>
+<script>
+(function () {
+  const U = window.UNDOU, el = document.getElementById('list');
+  if (!U || !U.mountList) { el.innerHTML = '<p class="empty">読み込めませんでした。開き直してください。</p>'; return; }
+  let part = '';
+  try { part = new URLSearchParams(location.search).get('part') || ''; } catch (e) { }
+  U.mountList(el, { part: part });
+})();
+</script>
+</body>
+</html>
