@@ -1,0 +1,2196 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script src="config.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="kiroku.webmanifest">
+<link rel="icon" href="kiroku-192.png">
+<link rel="apple-touch-icon" href="kiroku-192.png">
+<meta name="theme-color" content="#24548c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="経過の記録">
+<meta name="robots" content="noindex, nofollow">
+<title>経過の記録（スタッフ用）</title>
+<!-- 経過の記録（スタッフ用） kiroku.html v2.37（2026-12-25）  v2.37：月額の候補は「施術＋楽トレor低酸素」だけにして、楽トレ・低酸素のどちらを選ぶかを出す（施術＋楽トレ＋低酸素は候補に出さない）
+     v2.36（2026-12-25）  v2.36：次のメニューの候補を今の料金表のメニュー名で出す（基本施術・全身ケアコース・リカバリーコース・症状別・ピンポイント／トータル／プレミアム・月額2つ・回数券・プリペイドカード）。保険の方は「今から」と「治ったあと」に分ける。困りごとに頭痛・冷え・自律神経・お腹を追加
+     v2.35（2026-12-25）  v2.35：追い問診を「次のメニューにつなげる問診」に。①今の症状をくわしく（困りごと・つらい時間・つらい動き・効果の続き・くり返し）②どうなりたいか（なりたい姿・やりたいこと・期限・家でできる時間）を足し、答えから「次のメニューの候補」と伝え方を出す（押すと次回の提案に残る）
+     v2.34（2026-12-25）  v2.34：施術後の記録に「その他」の欄（負傷ごとの施術・指導・自費の施術内容）。ボタンにないものを書くと「その他：〇〇」で記録に入り、次回もそのまま出る
+     kiroku.html v2.33（2026-12-24）  v2.33：「今月の資格確認」「今月の医療機関の受診」は、その方の今月最初の来院の日だけ出す（Selflog.gs v2.20）
+     kiroku.html v2.32（2026-12-23）  v2.32：①部位のとおりに聞く（「手首」を首にしていた。指の部位を足した：視診・触診・テスト・骨折の確認）。主な部位は評価ナビの部位・負傷名から
+           ②今日評価ナビで評価した方（前から来ていて今日はじめて評価した方も）は、施術前の記録はいらない（「施術後」から開く。一覧も「初診・再診・今日評価した方」に）
+           ③初めての記録の方には「前回のあと」ではなく「今日、ほかに気になることは」と聞く。評価のときの値がない動きは「評価のとき」を出さない
+     kiroku.html v2.31（2026-12-23）  v2.31：評価がまだの方に「評価ナビで評価する」ボタン（「会員証・評価がまだの方」の一覧と、その方の記録の画面の上）。押すと評価ナビの再評価がその方で始まる（hyoka.html の 2026-12-23版）。
+           もどると「評価まだ」を読み直す
+     kiroku.html v2.30（2026-12-22）  v2.30：前から通っている方（この60日に来院済み）で、会員証の登録・評価ナビの評価がまだの方を、一覧の「会員証・評価がまだの方」に出す
+           （今日来る方・会員証まだ・評価まだでしぼれる）。今日の一覧の方にも「会員証まだ」「評価まだ」の印。Selflog.gs v2.18 が必要
+     kiroku.html v2.29（2026-12-21）  v2.29：初診・再診（初めて・久しぶり）の方も、施術が終わったら「施術後（施術録）」を記録する（施術者・部位ごとの施術と所見・初検時の説明・資格確認）。
+           痛みやつらい動作は評価ナビで記録済みなので、施術前はいらない。初検日の施術が施術録に残るようにするため
+     kiroku.html v2.28（2026-12-21）  v2.28：「施術録を見る・印刷」は、予約台帳の施術録（Sejutsuroku.gs）と同じもの（受給資格・負傷・施術日ごとの経過・窓口で受け取った額・署名・請求・足りない項目）を出す。
+           保険・自賠責・労災の記録を直す（記録を直す）ときは、直す理由を聞き、施術録の「訂正・追記」に残す（Sejutsuroku.gs がないときは今までどおり）
+     kiroku.html v2.27（2026-12-20）  v2.27：負傷（部位）を足すときは「評価ナビで評価と同意をする」で評価ナビ（hyoka.html）を開く。評価と同意だけ（メニュー提案なし）。
+           送るとこの画面にもどり、部位を施術録の負傷に足す（入れていた施術前の内容はそのまま）。評価は上のまとめ・確認テストに入る。v2.26 の画面の中の評価の枠はやめた
+     kiroku.html v2.26（2026-12-20）  v2.26：負傷（部位）を足したあと、その部位を続けて評価する枠（骨折・受診の確認 → 視診・触診 → 痛い動き → テスト法）を出す。結果は「確認テスト」に「足した部位（ひざ）：…」で残る
+     kiroku.html v2.25.1（2026-12-20）  v2.25.1：動診の可動域（前に曲げる・後ろにそらすなど）は出さない（つらい動きだけ）
+     kiroku.html v2.25（2026-12-20）  v2.25：つらい動きは入っている分だけ出す（空の欄は「＋ ほかの動きも記録する」で1つずつ）。一覧にない動きは書いて入れられる。
+           評価ナビ・問診で入った動きを選び直さなくても、そのまま点数が記録される（前は名前が消えることがあった）
+     kiroku.html v2.24（2026-12-20）  v2.24：評価ナビの動診で選んだ「痛い動き」を、まだつらい動きが登録されていない方の「つらい動き」に入れる。各つらい動きの下に「評価のとき（痛み・制限）」を出す
+     kiroku.html v2.23（2026-12-20）  v2.23：電波が悪い・予約台帳がほかの処理中のときも「送れなかった記録」にせず、届くまで自動で送り直す（最大2分おき）。電波が戻ったとき・画面に戻ったときはすぐ送る
+     kiroku.html v2.22（2026-12-19）  v2.22：受付のQR（受付はこちら）を読み取った方（予約台帳で「来院済み」）だけを一覧の上に出す。まだ受付していない予約の方は「まだ受付していない方」にまとめる。一覧は30秒ごとに読み直す
+     kiroku.html v2.21（2026-12-19）  v2.21：初診・再診（初めて・久しぶり）の方は「問診票 → 評価ナビ」で記録するので、一覧の下の「初診・再診の方」にまとめる（経過の記録は2回目から。必要なら押して記録もできる）
+     kiroku.html v2.20（2026-12-19）  v2.20：①まちがえて入れた予約を消す（次の予約の画面の「入っている予約」・今日の方の「この予約を消す」。予約台帳では「キャンセル」になり、記録は残る）
+           ②下に引っぱって読み直しても、さっきの方の画面にもどる（引っぱっての読み直しも止める）　③「← もどる」とタブレットの戻る操作で1つ前の画面へ
+     kiroku.html v2.19（2026-12-18）  v2.19：予約台帳がほかの処理中（スプレッドシートの編集中など）のときは「送れなかった」にせず、10秒〜1分おきに自動で送り直す（Selflog.gs v2.14）
+     kiroku.html v2.18.1（2026-12-18）  v2.18.1：★のテストに★の印を出す
+     kiroku.html v2.18（2026-12-18）  v2.18：施術前を「聞く（問診）→ 見る・触る（視診・触診）→ 動かす（動診＝つらい動き）→ テスト法（★だけ）」の1本の流れに。
+           同じ動きを2回させない（つらい動きの点数を動診にする。可動域はつらい動きが未登録の方だけ）。視診・触診は1行ずつ・「全部なし」ボタン
+     kiroku.html v2.17（2026-12-18）  v2.17：①予約のメニューで区分がわからないときは、評価ナビで確定した区分（保険・自賠責・労災・自費）を「今日の区分」に使う
+           ②問診で書いた目標（できるようになりたいこと・最初の0〜10）を上のまとめに出し、追い問診で同じ0〜10で聞き直す（Intake.gs v1.8 の staffGoals）
+     kiroku.html v2.16（2026-12-18）  v2.16：今日の確認テストを「視診 → 触診 → 動診 → テスト法」の順に。保険の方は「保険の施術を終える目安（治癒の目安）」を出し、
+           そろったら部位をまとめて「治癒」にして自費・月額プランの案内を記録（Selflog.gs v2.13）
+     kiroku.html v2.15（2026-12-16）  v2.15：①保険の部位ごとに「今日の転帰」（継続・治癒・中止・転医）を施術前の画面で選べる（施術録の負傷の転帰に入る。継続に戻せる）
+           ②この画面から次の予約を入れられる（予約表アプリと同じ仕組み。空いている時間を押して選ぶ）
+     kiroku.html v2.14（2026-12-16）  v2.14：記録した日と時刻をつけて送る（前の日の送れなかった記録も、その日の記録として入る。Selflog.gs v2.12）
+     kiroku.html v2.13（2026-12-16）  v2.13：記録を POST（本文）で送る（KirokuPost.gs が必要。ないときは今までどおり GET）。送れないときの「つながりを確かめる」ボタン
+     kiroku.html v2.12（2026-12-16）  v2.12：施術前に「今日の確認テスト」（毎回の最低限＝主な部位の可動域・前回陽性だったテスト・しびれ／力が入らないときの神経のチェック、
+           問診と評価に沿ったテスト（見立てに合うものに★）、新しく痛いところ（骨折・受診の確認→可動域→テスト→保険の部位を足す））  ※ Selflog.gs v2.10
+     kiroku.html v2.11（2026-12-15）  v2.11：長い記録を前より短く分けて送る（Googleに断られて「通信エラー」で止まっていた）。分けた部分は同時に送る
+     kiroku.html v2.10（2026-12-15）  v2.10：送るのを速くした（ちがう患者さんの記録は3件まで同時に送る。Selflog.gs v2.9 で1件の保存も軽くした）
+     kiroku.html v2.9（2026-12-15）  v2.9：アプリを閉じても「送信待ち」を送る（kiroku-sw.js を一緒に置く。Android の Chrome は閉じたあとも電波があれば送る。
+           iPhone・iPad は閉じたあとには送れないので、次に開いたときに送る）。ホーム画面のアイコンの設定を戻した
+     kiroku.html v2.8（2026-12-15）  v2.8：「送信待ち」を押すと、何の記録がたまっているかを1件ずつ出す（だれの・何の記録か・いつ記録したか・いま送っているか）
+     kiroku.html v2.7（2026-12-15）  v2.7：施術後まで記録した方は、最初の一覧から下の「記録が終わった方（n人）」にまとめる（押すと開く。検索したときは開く）
+     kiroku.html v2.6（2026-12-15）  ※ Selflog.gs v2.8 ／ Cancel.gs v1.5
+     v2.6：長い記録（日本語の多い施術録・サインの確認内容など）は小さく分けて送る（アドレスが長すぎてGoogleに断られ、送信待ちのまま止まっていた）。
+           6回送っても届かない記録は「送れなかった記録」にして、ほかの記録を先に送る
+     v2.5：①今日の区分（保険・自賠責・労災・自費）を選ぶと、その人に合った記録になる（はじめは予約のメニューから自動で選ばれている）
+             保険：施術録（部位ごとの施術と所見・資格確認・初検時の説明・継続理由・転帰）／自賠責・労災：施術録＋月1回の医療機関の受診
+             自費：施術内容（手技・矯正・楽トレ・低酸素・運動指導など）と次回の提案。保険＋自費の併用も記録できる
+           ②追い問診（少し詳しく聞く日）：区分ごとに決めた回数で出る（「追い問診の設定」シート）。全体の変化・生活への影響と、区分ごとの質問
+     v2.4：問診票・評価ナビで登録した保険の部位がそのまま出る（「評価ナビから」）。記録を保存すると施術録の負傷に入る。
+           負傷名・負傷日がわからない部位は赤で出るので「直す」で確かめる。どの部位も「直す」で直せる（サインはいらない）
+     v2.3.2
+     v2.3.2：会員番号がまだない方（何回か来ていても「会員」シートにいない方）は、同じお名前の会員がいなければ選ばずに記録できる
+             （保存すると会員番号が自動でつく）。来院回数（予約台帳の来院済み）を「来院 n回目」で出す
+     v2.3.1：負傷（部位）を足すのは「施術前」の画面に移した（新しく痛めたところは、施術の前に聞いて足す）  ※ Selflog.gs v2.6 と一緒に使う
+     v2.3：①保険で施術中の部位を、状態まとめ（緑の枠）と一覧の「保険 2部位」でいつも見られる
+           ②部位が増えたとき：左右・部位・負傷名をボタンで選ぶ → 保険の方は患者さんに確認（5項目）とサインをもらってから足す
+     v2.2：①施術録（カルテ）として使えるように、保険（ケガ）の方は施術後の画面に「施術録」の項目が出る
+             施術者／負傷（部位）ごとの施術内容と所見／指導／月の最初の資格確認／初検時の説明／3か月を超えたら施術を続ける理由／転帰
+           ②負傷（負傷名・負傷日・原因・初検日・医師の同意）をこの画面で足す・直す・終える
+           ③「施術録を見る・印刷」：その方の負傷と施術日ごとの記録を時系列で出す（PDFにもできる）
+           ④さくさく動くように：前回読んだ一覧をすぐ出して裏で新しくする／保存は待たずに次へ進み、裏で送る（送信待ち・送れなかった記録は一覧の上に出る）
+     v2.1：一覧のいちばん上に「患者さんを探す」窓。今日の一覧にいない方（予約が台帳に反映されていない・飛び込み）も、
+           会員から探して記録できる（そのときは予約台帳はさわらない。来院済みは台帳で直す）
+     v2.0：①患者さんを選ぶと、いちばん上に「今の状態まとめ」（何回目・初回から何日・良くなった度の判定・痛みの推移のグラフ・
+             前回の施術とメモ・注意サイン・生活への影響・次のご予約）
+           ②施術前は「痛み → 前回のあと → 注意サイン（ボタン） → つらい動き → ひとことメモ」の順に、押すだけで入る（30秒ほど）
+           ③施術後は「痛み → 施術内容（手技・矯正・電療・その他。前回と同じなら押すだけ） → メモ」
+           ④生活への影響（睡眠・普段の活動・気分）は「詳しく聞く日」だけ出る（3回目と、そのあと4回ごと／4週間ごと）
+           ⑤施術前を記録したら、そのまま「施術後を記録する」に進める
+           ⑥?demo=1 をつけて開くと、見本のデータで試せる（予約台帳には何も入らない）
+     v1.3：新しく気になる症状「あり」で内容を書ける／つらい動作は「部位」と「動き」を選ぶ
+     v1.2：施術の前と後の両方を記録する
+     v1.1：会員につながらない方は、会員の一覧から選ぶか「新しい会員として登録」を選んでから記録する
+     患者さんの情報を扱うので、評価ナビと同じ「スタッフ用の合言葉」が必要（この端末に保存。評価ナビと共通）。 -->
+<style>
+:root{--bg:#f6f4f1;--surface:#fff;--surface2:#f1eee9;--fg:#222;--sub:#6b6560;--line:#e3ded7;--accent:#e8650f;--accent2:#fff1e6;--red:#c62828;--red2:#fdecea;--ok:#2e7d32;--ok2:#e8f5e9;--blue:#1f6fb2;--blue2:#e6f0fa}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1a19;--surface:#262422;--surface2:#302d2a;--fg:#f1eeea;--sub:#aaa39b;--line:#3d3935;--accent:#ff8a3d;--accent2:#3a2a1e;--red:#ff6b6b;--red2:#3a2222;--ok:#7bc97f;--ok2:#1f3322;--blue:#6fb0ea;--blue2:#1d2a38}}
+*{box-sizing:border-box}
+html,body{overscroll-behavior-y:contain}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;font-size:16px;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 60px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+h1{font-size:20px;margin:0}
+.date{color:var(--sub);font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.h{font-weight:700;margin:0 0 8px}
+.sub{color:var(--sub);font-size:13px;margin:4px 0 0}
+.list{display:flex;flex-direction:column;gap:8px}
+.pt{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;color:inherit;cursor:pointer}
+.pt:active{transform:scale(.99)}
+[hidden]{display:none !important}
+.pt .t{font-weight:700;min-width:52px;color:var(--sub)}
+.pt .n{font-weight:700;flex:1;min-width:120px}
+.tag{font-size:12px;border-radius:999px;padding:2px 10px;background:var(--surface2);color:var(--sub);white-space:nowrap}
+.tag.ok{background:var(--ok2);color:var(--ok)}
+.tag.red{background:var(--red2);color:var(--red)}
+.tag.new{background:var(--accent2);color:var(--accent)}
+.tag.blue{background:var(--blue2);color:var(--blue)}
+.q{margin:16px 0 6px;font-weight:700}
+.q small{font-weight:400;color:var(--sub);margin-left:6px}
+.q .no{display:inline-block;min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.nums button,.opts button{font:inherit;border:1px solid var(--line);background:var(--surface2);color:var(--fg);border-radius:10px;padding:10px 0;cursor:pointer}
+.nums button.was{box-shadow:inset 0 0 0 2px var(--sub)}
+.nums button.on,.opts button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;box-shadow:none}
+.opts button.on.red{background:var(--red);border-color:var(--red)}
+.ends{display:flex;justify-content:space-between;color:var(--sub);font-size:12px;margin-top:2px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{padding:10px 14px}
+.opts.two button{flex:1}
+input[type=text],input[type=password]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg)}
+.motion{border-top:1px dashed var(--line);padding-top:8px;margin-top:10px}
+.motion select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);margin-bottom:6px}
+.mname{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.mname b{font-size:15px}
+.link{background:none;border:0;color:var(--accent);font:inherit;font-size:13px;padding:0;cursor:pointer}
+textarea.note{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);min-height:56px;margin-top:8px}
+.btn{display:block;width:100%;font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px;background:var(--accent);color:#fff;cursor:pointer;margin-top:16px}
+.btn.sub{background:var(--surface2);color:var(--fg);border:1px solid var(--line);font-weight:400}
+.btn.blue{background:var(--blue)}
+.btn:disabled{opacity:.5}
+.err{color:var(--red);font-size:14px;margin-top:8px}
+.result{font-size:18px;font-weight:700}
+.result.red{color:var(--red)}
+.back{background:none;border:0;color:var(--accent);font:inherit;padding:0;cursor:pointer}
+.hint{font-size:12px;color:var(--sub);margin:4px 0 0}
+.warn{background:var(--red2);border-radius:10px;padding:10px 12px;margin-top:10px}
+.mlist{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.mlist label{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}
+.mlist small{color:var(--sub)}
+/* 今の状態まとめ */
+.sum .top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sum .nm{font-size:20px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.judge{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--surface2)}
+.judge .bd{font-weight:700;font-size:16px;border-radius:10px;padding:6px 12px;white-space:nowrap}
+.bd.good{background:var(--ok);color:#fff}.bd.same{background:var(--sub);color:#fff}.bd.bad{background:var(--red);color:#fff}.bd.none{background:var(--line);color:var(--sub)}
+.judge .tx{font-size:14px;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cell{background:var(--surface2);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.5}
+.cell .lb{font-size:12px;color:var(--sub)}
+.cell.red{background:var(--red2);color:var(--red)}
+.cell.wide{grid-column:1/-1}
+.graph{margin-top:10px}
+.graph svg{max-width:100%;display:block}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--sub);margin-top:2px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.detail{border:2px solid var(--blue);border-radius:12px;padding:10px 12px;margin-top:16px;background:var(--blue2)}
+.detail .h{color:var(--blue)}
+.detail .nums button{background:var(--surface)}
+.detail .nums button.on{background:var(--blue);border-color:var(--blue)}
+.rec{border:2px solid var(--ok);border-radius:12px;padding:10px 12px;margin-top:16px}
+.rec .h{color:var(--ok)}
+input.dt{font:inherit;font-size:17px;min-height:46px;width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;background:#fff}
+.rec .inj{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+.rec .inj b{font-size:15px}
+.opts.sm button{padding:7px 10px;font-size:14px}
+.opts button.on.green{background:var(--ok);border-color:var(--ok)}
+.req{color:var(--red);font-size:12px;margin-left:4px}
+.qbar{border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qbar.wait{background:var(--blue2);color:var(--blue)}.qbar.ng{background:var(--red2);color:var(--red)}
+.injform{background:var(--surface2);border-radius:10px;padding:10px;margin-top:8px;display:grid;gap:6px}
+.injform label{font-size:13px;color:var(--sub)}
+.injform input{background:var(--surface)}
+.chart{background:#fff;color:#111}
+.chart table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:12px}
+.chart th,.chart td{border:1px solid #999;padding:4px 6px;vertical-align:top;text-align:left}
+.chart th{background:#f0f0f0;white-space:nowrap}
+.chart tr.void td{color:#999;text-decoration:line-through}
+.chart h2{font-size:16px;margin:14px 0 6px}
+@media print{body{background:#fff}.noprint{display:none !important}.wrap{max-width:none;padding:0}.chart{font-size:11px}}
+.demo{background:var(--blue2);color:var(--blue);border-radius:10px;padding:6px 12px;font-size:13px;margin-bottom:10px}
+@media (max-width:480px){.nums{grid-template-columns:repeat(6,1fr)}.grid2{grid-template-columns:1fr}}
+.donebox { margin-top: 6px; }
+.flowh { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin:18px 0 2px; padding:4px 10px; border-left:4px solid var(--blue); background:var(--blue2); border-radius:6px; font-weight:700; color:var(--blue); }
+.flowh span { font-size:12px; background:var(--blue); color:#fff; border-radius:999px; padding:0 8px; }
+.flowh small { font-weight:400; color:var(--sub); font-size:12px; }
+.tline { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px dashed var(--line); }
+.tline .tn { font-size:14px; flex:1; min-width:0; }
+.tline .tn small { display:block; font-size:11.5px; color:var(--sub); }
+.opts.xs { flex-wrap:nowrap; gap:4px; }
+.opts.xs button { padding:5px 9px; font-size:13px; white-space:nowrap; }
+@media (max-width:480px){ .tline { flex-wrap:wrap; } }
+.donebox summary { cursor: pointer; font-size: 14px; color: var(--sub); padding: 10px 2px; }
+.qbar.qlist { display: block; }
+.qlist summary { cursor: pointer; list-style: none; }
+.qlist summary::-webkit-details-marker { display: none; }
+.qlist summary small { opacity: .75; }
+.qlist ol { margin: 8px 0 2px; padding-left: 1.4em; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.qlist ol small { opacity: .8; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="sub">読み込んでいます…</p></div>
+<script>
+(() => {
+  const CFG = window.CLINIC_CONFIG || {};
+  const GAS = CFG.gasUrl || 'https://script.google.com/macros/s/AKfycbxzSuZtADnU2dx7UCerXzRdf3JAaXN06e51kO7iij-Ovj-8BKG8KPdpGnC5CqepxBTo/exec';
+  const DEMO = window.KR_DEMO === true || /[?&]demo=1/.test(location.search);
+  const GROC = ['とても良い', '良い', '少し良い', '変わらない', '少し悪い', '悪い', 'とても悪い'];
+  // 施術内容・注意サインのボタン（院ごとに config.js の treatments / signs で変えられる）
+  const TX = CFG.treatments || ['手技', '矯正', '電療', 'その他'];
+  const SIGNS = CFG.signs || ['しびれ', '力が入らない', '夜・安静でも痛む', '熱っぽい・だるい', '別の場所が痛い', '転んだ・ぶつけた', 'その他'];
+  // 施術録（保険の方）：負傷ごとの施術・所見のボタン、指導、資格確認、初検時の説明（院ごとに config.js で変えられる）
+  const PTX = CFG.partTx || ['整復', '固定', '施療', '後療', '冷罨法', '温罨法', '電療', '運動後療', '包帯交換'];
+  const FIND = CFG.findings || ['腫脹あり', '腫脹軽減', '熱感あり', '熱感なし', '圧痛あり', '圧痛軽減', '可動域制限', '可動域改善', '運動時痛', '荷重時痛'];
+  const GUIDE = CFG.guides || ['安静・患部の保護', 'アイシング', '入浴・温めの注意', 'ストレッチ・運動', '日常動作の注意', '通院ペースの説明'];
+  const QUAL = ['マイナ保険証', '資格確認書', '保険証', '確認できず'];
+  const CATS = ['保険', '自賠責', '労災', '自費'];
+  // 自費の施術内容と次回の提案（院ごとに config.js の selfTx / nextOpts で変えられる）
+  const SELF_TX = CFG.selfTx || ['手技', '矯正', '電療', '楽トレ', '低酸素', 'ストレッチ指導', '運動指導'];
+  const NEXT = CFG.nextOpts || ['次回予約済み', '同じペースで続ける', '間隔をあける', '回数券の案内', '月額プランの案内', '卒業・様子見'];
+  const HOSP = ['今月受診した', '受診の予定あり', '受診していない（すすめた）'];
+  const EXPLAIN_BY = { '保険': ['日常生活の励行・禁止事項', '患部の状態と施術計画', '受領委任の説明'],
+    '自賠責': ['日常生活の注意', '患部の状態と施術計画', '通院の記録を保険会社に伝えること', '医療機関の受診のおすすめ'],
+    '労災': ['日常生活・仕事の注意', '患部の状態と施術計画', '労災の書類（様式）の説明', '医療機関の受診のおすすめ'] };
+  // 追い問診（少し詳しく聞く日）：どの区分でも聞くこと＋区分ごとの質問。［名前, 聞き方, 'num'（0〜10）か選ぶもの］
+  const PGIC = ['とても良くなった', '良くなった', '少し良くなった', '変わらない', '少し悪くなった', '悪くなった', 'とても悪くなった'];
+  const FU_Q = {
+    '保険': [['生活への戻り', 'けがの前の生活（仕事・家事・部活など）に、どのくらい戻れましたか？（0＝まったく／10＝元どおり）', 'num'],
+      ['これから', '痛みがなくなったら、どうしたいですか？', ['卒業したい', '再発予防で続けたい', '体づくりもしたい', 'まだわからない']]],
+    '自賠責': [['事故前との比較', '事故の前と比べて、今の体の状態は？（0＝まったく／10＝事故の前と同じ）', 'num'],
+      ['仕事・家事', '仕事や家事はどうしていますか？', ['休んでいる', '制限して続けている', 'ふだんどおり']],
+      ['医療機関', '整形外科など医療機関の受診は？', ['定期的に受診', '最近は受診していない', '受診していない']]],
+    '労災': [['仕事への戻り', '仕事にどのくらい戻れましたか？（0＝まったく／10＝元どおり）', 'num'],
+      ['仕事', '仕事はどうしていますか？', ['休業中', '軽い仕事で復帰', '元の仕事に復帰']]],
+    '自費': [['目標の達成', '最初に話した目標に、どのくらい近づきましたか？（0＝まったく／10＝達成）', 'num'],
+      ['満足度', 'ここまでの施術の満足度は？（0〜10）', 'num'],
+      ['自宅の運動', '自宅の運動・セルフケアはできていますか？', ['毎日', '週3〜5回', '週1〜2回', 'できていない', '出していない']],
+      ['これからの通い方', 'これからの通い方の希望は？', ['今のペースで続けたい', '間隔をあけたい', '回数券・月額を知りたい', '卒業・様子見']]]
+  };
+  // v2.17：問診の目標と評価ナビの区分（Intake.gs v1.8 の staffGoals。今日・昨日のご予約の方）
+  let GOALS = null;
+  const nmKey = (s) => String(s || '').replace(/[\s　]/g, '');
+  const goalOf = (p) => (GOALS && p && ((p.row && GOALS.byRow[String(p.row)]) || GOALS.byName[nmKey(p.name)])) || null;
+  // メニューの文字から区分（わからないときは ''）
+  function menuCat(t) {
+    t = String(t || '');
+    if (/交通事故|自賠責|事故/.test(t)) return '自賠責';
+    if (/労災/.test(t)) return '労災';
+    if (/基本施術|全身ケアコース|リカバリーコース|学生・医療助成|保険/.test(t)) return '保険';
+    if (/トータルケア|プレミアムケア|ピンポイント|月額|プラン|回数券|症状別|完全自費|自費/.test(t)) return '自費';
+    return '';
+  }
+  // 評価ナビの区分を使うとき：予約のメニューで区分がわからず、保険の続いている部位もないとき
+  function evCatOf(p) {
+    const g = goalOf(p);
+    if (!g || !g.evCat) return '';
+    if (p.ins && (p.ins.injuries || []).some((x) => !x.result)) return '';
+    if (menuCat((p.sum && p.sum.menu) || g.menu)) return '';
+    return g.evCat;
+  }
+  async function loadGoals() {
+    try {
+      let d;
+      if (DEMO) d = { ok: true, list: (DEMO_DB.list || []).slice(0, 1).map((x) => ({ row: x.row, name: x.name, menu: '', goal: { act: '痛みなく30分歩きたい', now: 3, when: '来月', date: '' }, evCat: '自費' })) };
+      else d = await ask({ action: 'staffGoals' });
+      if (!d || !d.ok) return;
+      const g = { byRow: {}, byName: {} };
+      (d.list || []).forEach((x) => { if (x.row) g.byRow[String(x.row)] = x; const k = nmKey(x.name); if (k && !g.byName[k]) g.byName[k] = x; });
+      GOALS = g;
+    } catch (e) { /* 目標が読めなくても記録はできる */ }
+  }
+  // 今日の区分（選び直したもの → 今日の記録 → 評価ナビの区分（メニューでわからないとき） → 予約のメニューから）
+  const effCat = (p) => p.catSel || (p.done && p.done.cat) || evCatOf(p) || p.cat || (p.ins ? p.ins.label : '自費');
+  function effIns(p) {
+    const c = effCat(p);
+    if (c === '自費') return null;
+    if (!p.ins) p.ins = { label: c, injuries: [], first: ymdNow(), months: 1, monthCount: 1, needExplain: true, needReason: false, longFreq: false, lastParts: '', lastReason: '', lastStaff: '', qualDone: false, hospDone: false };
+    p.ins.label = c;
+    // v2.33：月の最初に確かめること（資格確認・医療機関の受診）は、今月最初の来院の日だけ（Selflog.gs v2.20 の monthFirst。古い版のときは今月の記録が1回目の日だけ）
+    const mf = p.ins.monthFirst !== undefined ? !!p.ins.monthFirst : (p.ins.monthCount || 1) <= 1;
+    p.ins.needQual = c === '保険' && mf && !p.ins.qualDone;
+    p.ins.needHosp = (c === '自賠責' || c === '労災') && mf && !p.ins.hospDone;
+    return p.ins;
+  }
+  const EXPLAIN = ['日常生活の励行・禁止事項', '患部の状態と施術計画', '受領委任の説明'];
+  const INJN = ['捻挫', '打撲', '挫傷', '骨折', '不全骨折', '脱臼'];
+  // 部位（左右がない部位は［部位, false］）。院ごとに config.js の injParts で変えられる
+  const BODY = CFG.injParts || [['頚部', false], ['背部', false], ['腰部', false], ['胸部', false], ['肩関節', true], ['上腕部', true], ['肘関節', true], ['前腕部', true],
+    ['手関節', true], ['手指', true], ['股関節', true], ['大腿部', true], ['膝関節', true], ['下腿部', true], ['足関節', true], ['足部', true], ['足趾', true]];
+  // 患者さんに確かめてもらうこと（評価ナビの「保険で施術するけがの確認」と同じ5つ）
+  const CONFIRM = ['けがをした日と原因に、間違いありません', '同じけがで、ほかの整骨院・接骨院や病院に通っていません', '仕事中・通勤中のけが、交通事故のけがではありません',
+    '療養費の請求と受け取りを、当院に任せます（受領委任）', '保険者（健康保険の窓口）から問い合わせが来たら、自分で答えます'];
+  // 日付の入力（2026-12-15）：カレンダーで選ぶ。記録は今まで通り 2026/12/08 の形
+  const toIso = (v) => { const m = String(v || '').trim().match(/^(\d{4})[\/\-.年]?(\d{1,2})[\/\-.月]?(\d{1,2})日?$/); return m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : ''; };
+  const fromIso = (v) => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[1] + '/' + m[2] + '/' + m[3] : String(v || '').trim(); };
+  const isoAgo = (n) => { const t = new Date(); t.setDate(t.getDate() - n); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+  const ymdNow = () => { const t = new Date(); return t.getFullYear() + '/' + String(t.getMonth() + 1).padStart(2, '0') + '/' + String(t.getDate()).padStart(2, '0'); };
+  const dayNo = (ymd) => { const a = String(ymd || '').split('/').map(Number); if (a.length < 3 || !a[0]) return null; const d0 = new Date(a[0], a[1] - 1, a[2]), t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((t - d0) / 86400000) + 1; };
+  const STAFF = CFG.staff || [];
+  const getStaff = () => { try { return localStorage.getItem('kr_staff') || ''; } catch (e) { return ''; } };
+  const setStaff = (x) => { try { localStorage.setItem('kr_staff', x); } catch (e) {} };
+  // 生活への影響（Brief Pain Inventory の「痛みが生活を妨げた度」から3問）
+  const LIFE = [['睡眠', 'この1週間、痛みで眠りがどのくらい妨げられましたか？'], ['普段の活動', '仕事・家事・部活など、普段の活動はどのくらい妨げられましたか？'], ['気分', '気分（気持ちの落ち込み・イライラ）はどのくらい妨げられましたか？']];
+  const $app = document.getElementById('app');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // 検索用：空白をとり、カタカナはひらがなに、全角数字は半角に
+  const norm = (t) => String(t || '').replace(/[\s　]/g, '').replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).toLowerCase();
+  const hitMember = (m, q) => { if (!q) return false; const d = q.replace(/\D/g, ''); return norm(m.name).includes(q) || String(m.no) === q || (d.length >= 4 && String(m.tel || m.tel4 || '').endsWith(d)); };
+  const has = (x) => x !== null && x !== undefined && x !== '';
+  // 合言葉は評価ナビ（hyoka.html）と同じ場所に保存する（同じ端末なら入れ直さなくてよい）
+  const getKey = () => { if (DEMO) return 'demo'; try { return localStorage.getItem('hyoka_key') || ''; } catch (e) { return ''; } };
+  const setKey = (k) => { try { if (k) localStorage.setItem('hyoka_key', k); else localStorage.removeItem('hyoka_key'); } catch (e) {} };
+  let LIST = null, CUR = null, F = {}, PICK = '', PHASE = 'pre', Q = '';
+  // つらい動作＝部位と動き（屈曲・伸展・側屈・回旋）。院ごとに足したり消したりできる
+  const TRUNK = ['屈曲（前に曲げる）', '伸展（後ろにそらす）', '側屈（右）', '側屈（左）', '回旋（右）', '回旋（左）'];
+  const BALL = ['屈曲（前に上げる）', '伸展（後ろに引く）', '回旋（内）', '回旋（外）'];
+  const HINGE = ['屈曲（曲げる）', '伸展（伸ばす）'];
+  const PARTS = [['首', TRUNK], ['腰', TRUNK], ['右肩', BALL], ['左肩', BALL], ['右ひじ', HINGE], ['左ひじ', HINGE], ['右手首', HINGE], ['左手首', HINGE],
+    ['右股関節', BALL], ['左股関節', BALL], ['右ひざ', HINGE], ['左ひざ', HINGE], ['右足首', HINGE], ['左足首', HINGE]];
+  const splitLabel = (lab) => { const i = String(lab || '').indexOf('・'); return i < 0 ? ['', ''] : [lab.slice(0, i), lab.slice(i + 1)]; };
+  const moveOpts = (part, cur) => { const pr = PARTS.find((x) => x[0] === part); return '<option value="">（動きを選ぶ）</option>' + (pr ? pr[1].map((m) => `<option ${m === cur ? 'selected' : ''}>${esc(m)}</option>`).join('') : ''); };
+  const motionSelect = (k, cur) => {
+    const [pt, mv] = splitLabel(cur);
+    const known = PARTS.some((x) => x[0] === pt);
+    return `<div style="display:flex;gap:6px"><select id="p${k}" data-k="${k}" class="part" style="flex:1"><option value="">（部位を選ぶ）</option>${PARTS.map((x) => `<option ${known && x[0] === pt ? 'selected' : ''}>${esc(x[0])}</option>`).join('')}</select>` +
+      `<select id="m${k}" style="flex:1.4">${moveOpts(known ? pt : '', mv)}</select></div>` +
+      `<input type="text" id="t${k}" maxlength="40" placeholder="一覧にない動きは書く（例：靴下をはく・振り向く）" value="${cur && !known ? esc(cur) : ''}" style="margin-top:6px">`;
+  };
+  // v2.23：評価ナビの動診（「動診 右肩・屈曲（前に上げる）：軽い制限・痛み6/10・120°」）を読む
+  const evMoves = (p) => { const t = String((p && p.ev && p.ev.tests) || ''); const out = []; const re = /動診 ([^：／]+・[^：／]+)：([^／\n]*)/g; let m; while ((m = re.exec(t))) out.push({ lab: m[1].trim(), val: m[2].trim() }); return out; };
+  // v2.25：選んだ部位・動き → 書いた動き → もとの名前（評価ナビ・問診の動きで、選び直していないとき）の順
+  const labelOf = (k) => {
+    const pt = document.getElementById('p' + k), mv = document.getElementById('m' + k), tx = document.getElementById('t' + k);
+    if (pt && mv && pt.value && mv.value) return pt.value + '・' + mv.value;
+    if (tx && tx.value.trim()) return tx.value.trim().replace(/[\r\n]/g, ' ').slice(0, 40);
+    const i = 'abc'.indexOf(k);
+    return CUR && CUR.motions && i >= 0 ? (CUR.motions[i] || '') : '';
+  };
+
+  // ===== サーバーとのやりとり（見本のときは DEMO_ASK） =====
+  function ask(params) {
+    if (DEMO) return DEMO_ASK(params);
+    return new Promise((ok, ng) => {
+      const cb = 'kr_cb_' + Date.now() + Math.floor(Math.random() * 1000);
+      const q = new URLSearchParams(Object.assign({ action: 'slStaff', key: getKey(), callback: cb }, params));
+      const sc = document.createElement('script');
+      const done = () => { try { delete window[cb]; } catch (e) { window[cb] = undefined; } sc.remove(); };
+      const t = setTimeout(() => { done(); ng(new Error('timeout')); }, 30000);
+      window[cb] = (d) => { clearTimeout(t); done(); ok(d); };
+      sc.onerror = () => { clearTimeout(t); done(); ng(new Error('net')); };
+      sc.src = GAS + '?' + q.toString();
+      document.body.appendChild(sc);
+    });
+  }
+
+  // v2.6：アドレスが長くなる記録（日本語の多い施術録など）は、小さく分けて送る（Cancel.gs v1.5 の op=part → op=commit）
+  function encLen(s) { return encodeURIComponent(s).length; }
+  // v2.11：Googleはアドレスが長いと受け付けないので、もっと短く分ける（全体1200文字まで。分けた部分は同時に送る）
+  const URL_MAX = 1200, PART_MAX = 700;
+  async function askBig(params, sid) {
+    const q = new URLSearchParams(Object.assign({ action: 'slStaff', key: getKey(), callback: 'kr_cb_0000000000000000' }, params)).toString();
+    if (GAS.length + 1 + q.length <= URL_MAX) return ask(params);
+    const json = JSON.stringify(params), parts = [];
+    let cur = '', len = 0;
+    for (const ch of json) { const l = encLen(ch); if (len + l > PART_MAX) { parts.push(cur); cur = ''; len = 0; } cur += ch; len += l; }
+    if (cur) parts.push(cur);
+    const id = String(sid || Date.now()).replace(/[^\w-]/g, '').slice(-50);
+    for (let t = 0; t < 2; t++) {
+      const rs = await Promise.all(parts.map((d, i) => ask({ op: 'part', sid: id, i: i, n: parts.length, d: d })));
+      const bad = rs.find((d) => !d || !d.ok); if (bad) return bad;
+      const d = await ask({ op: 'commit', sid: id, n: parts.length });
+      if (!(d && !d.ok && d.retry)) return d;
+    }
+    return { ok: false, msg: '記録の一部が届きませんでした。「もう一度」を押してください。' };
+  }
+
+  // ===== v2.13：記録は POST（本文）で送る。アドレスの長さで Google に断られない。だめなときは今までの送り方（GET）でもう一度 =====
+  let POST_OK = (() => { try { return localStorage.getItem('kr_post') === '1'; } catch (e) { return false; } })();
+  function setPost(v) { POST_OK = v; try { localStorage.setItem('kr_post', v ? '1' : '0'); } catch (e) {} idbPut('cfg', { gas: GAS, key: getKey(), post: v }); }
+  async function post(params) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
+    try {
+      const r = await fetch(GAS, { method: 'POST', body: JSON.stringify(Object.assign({ kind: 'slStaff', key: getKey() }, params)), signal: ctl.signal, redirect: 'follow', cache: 'no-store' });
+      if (!r.ok) throw new Error('POST http' + r.status);
+      const tx = await r.text();
+      try { return JSON.parse(tx); } catch (e) { throw new Error('POST notjson:' + tx.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 60)); }
+    } catch (e) { throw new Error(e && e.name === 'AbortError' ? 'POST timeout' : (/^POST/.test(e && e.message) ? e.message : 'POST ' + (e && e.name || 'error'))); }
+    finally { clearTimeout(t); }
+  }
+  async function send(params, sid) {
+    if (DEMO) return ask(params);
+    // v2.14：記録した日と時刻をつけて送る（送れないまま日がかわっても、記録した日の予約で受け取ってもらう）
+    if (!params.day) {
+      const t = Number(String(sid || '').split('-')[0]);
+      if (t > 1600000000000) { const d = new Date(t), z = (x) => String(x).padStart(2, '0'); params = Object.assign({}, params, { day: d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()), tm: z(d.getHours()) + ':' + z(d.getMinutes()) }); }
+    }
+    let why1 = '';
+    if (POST_OK) { try { return await post(params); } catch (e) { why1 = e.message; } }
+    try { return await askBig(params, sid); }
+    catch (e) { throw new Error((why1 ? why1 + '／' : '') + 'GET ' + (e && e.message)); }
+  }
+  // つながりを確かめる（送れないときに押す。結果を写真で送ってもらう）
+  async function diag() {
+    const out = [], t0 = () => performance.now();
+    const step = async (name, fn) => { const a = t0(); try { const d = await fn(); out.push(`${name}：${d && d.ok ? 'OK' : 'NG ' + esc(JSON.stringify(d).slice(0, 80))}（${Math.round(t0() - a)}ms）`); return d; } catch (e) { out.push(`${name}：失敗 ${esc(e && e.message)}（${Math.round(t0() - a)}ms）`); return null; } };
+    const show = (fin) => { const b = document.getElementById('diag'); if (b) b.innerHTML = `<b>つながりの確認${fin ? '' : '（確かめています…）'}</b><br>${out.join('<br>')}<br><small>端末：${esc(navigator.userAgent.slice(0, 90))}／アプリ v2.37／POST ${POST_OK ? '使う' : '使わない'}</small>`; };
+    show(false);
+    const pg = await step('① 短い（GET）', () => ask({ op: 'ping' })); show(false);
+    if (pg && pg.post !== undefined) setPost(!!pg.post);
+    await step('② 長さ900（GET）', () => ask({ op: 'ping', pad: 'あ'.repeat(90) })); show(false);
+    await step('③ 長さ1800（GET）', () => ask({ op: 'ping', pad: 'あ'.repeat(190) })); show(false);
+    if (pg && pg.post) { await step('④ POST', () => post({ op: 'ping', pad: 'あ'.repeat(300) })); }
+    else out.push('④ POST：予約台帳にまだ入口がありません（KirokuPost.gs）');
+    show(true);
+  }
+
+  function keyView(msg) {
+    $app.innerHTML = `<header><h1>経過の記録</h1></header>
+      <section class="card"><p class="h">スタッフ用の合言葉</p>
+        <p class="sub">評価ナビと同じ8けたの合言葉です。この端末に保存され、次からは入れなくてよくなります。</p>
+        <input type="password" id="k" inputmode="numeric" autocomplete="off" placeholder="8けたの数字">
+        ${msg ? `<p class="err">${esc(msg)}</p>` : ''}
+        <button class="btn" id="go">はじめる</button></section>`;
+    document.getElementById('go').onclick = () => { const k = document.getElementById('k').value.trim(); if (!k) return; setKey(k); load(); };
+  }
+
+  // ===== さくさく動かす：一覧はこの端末に今日の分だけ置いておき、すぐ出してから裏で新しくする =====
+  let VIEW = 'list';
+  // ===== v2.20：もどる（画面の「← もどる」・タブレットの戻る操作）と、下に引っぱって読み直しても今の方の画面にもどる =====
+  let NAV_SNAP = null, NAV_BACK = null, SIGN_BACK = null;
+  function navPush(v) { try { history.pushState({ kr: v }, ''); } catch (e) { /* なくてよい */ } }
+  function navBack() {
+    if (VIEW === 'sign' && SIGN_BACK) { SIGN_BACK(); navPush('form'); return; }
+    if ((VIEW === 'book' || VIEW === 'chart') && CUR) { const b = NAV_BACK; NAV_BACK = null; if (b) b(); else formView(CUR, PHASE, NAV_SNAP || undefined, true); return; }
+    if (VIEW === 'form' || VIEW === 'book' || VIEW === 'chart') { listView(); load(); }
+  }
+  window.addEventListener('popstate', navBack);
+  function goBack() { if (history.state && history.state.kr) history.back(); else navBack(); }
+  function toList() { const k = history.state && history.state.kr; if (k === 'form') history.back(); else if (k) history.go(-2); else { listView(); load(); } }
+  const openSave = (p, ph) => { try { if (p) sessionStorage.setItem('kr_open', JSON.stringify({ day: todayTag(), row: p.row || '', mno: p.mno || '', ph: ph || '' })); else sessionStorage.removeItem('kr_open'); } catch (e) { /* なくてよい */ } };
+  let RESTORE;   // 読み直したときに開き直す方（load の最初に読む）
+  const readRestore = () => { try { const o = JSON.parse(sessionStorage.getItem('kr_open') || 'null'); return o && o.day === todayTag() ? o : null; } catch (e) { return null; } };
+  const todayTag = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  const cacheGet = () => { try { const c = JSON.parse(localStorage.getItem('kr_list') || 'null'); return c && c.day === todayTag() ? c.data : null; } catch (e) { return null; } };
+  const cachePut = () => { try { if (LIST && !DEMO) localStorage.setItem('kr_list', JSON.stringify({ day: todayTag(), data: LIST })); } catch (e) {} };
+  const cacheClear = () => { try { localStorage.removeItem('kr_list'); } catch (e) {} };
+
+  // v2.22：一覧を開いているあいだは30秒ごとに読み直す（受付のQRを読み取った方が、すぐ上に出るように）。探している途中・入力中は読み直さない
+  setInterval(() => {
+    if (VIEW !== 'list' || document.hidden || Q || DEMO) return;
+    const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+    const wb = document.getElementById('waitbox'), nb = document.getElementById('newbox'), db = document.getElementById('donebox'), tb = document.getElementById('todobox');
+    if ((wb && wb.open) || (nb && nb.open) || (db && db.open) || (tb && tb.open)) return;   // 開いて選んでいる途中は書き換えない
+    load();
+  }, 30000);
+  async function load(then) {
+    if (RESTORE === undefined) RESTORE = readRestore();
+    if (!getKey()) return keyView('');
+    const cached = !then && !LIST ? cacheGet() : null;
+    if (cached) { LIST = cached; listView(); }                 // 前回の一覧をすぐ出す
+    else if (!then && !LIST) $app.innerHTML = '<p class="sub">今日の予約を読み込んでいます…</p>';
+    else if (!then && VIEW === 'list') setStatus('新しくしています…');
+    let d;
+    try { d = await ask({ op: 'list' }); } catch (e) { if (LIST) { setStatus('つながりませんでした（前に読んだ一覧です）'); return; } $app.innerHTML = '<p class="err">つながりませんでした。電波を確かめて、もう一度開いてください。</p>'; return; }
+    if (!d || !d.ok) { if (d && d.reason === 'key') { setKey(''); cacheClear(); return keyView('合言葉がちがいます。'); } if (LIST) { setStatus((d && d.msg) || '読み込めませんでした'); return; } $app.innerHTML = `<p class="err">${esc((d && d.msg) || '読み込めませんでした。')}</p>`; return; }
+    LIST = d;
+    loadGoals();   // v2.17：問診の目標・評価ナビの区分（裏で読む）
+    loadTodo();    // v2.30：会員証・評価がまだの方（裏で読む）
+    if (d.post !== undefined) setPost(!!d.post);   // v2.13：予約台帳がPOSTで受け取れるか（KirokuPost.gs）
+    QUEUE.filter((x) => !x.failed && x.params.op === 'save').forEach((x) => applyLocal(x.params));   // まだ送っていない記録を一覧に重ねる
+    cachePut();
+    { const pd = addPend(); if (pd && VIEW === 'list' && !then) { const rp = findIn(d.list, pd); if (rp) { RESTORE = null; return resumeAdd(rp, pd); } } }   // v2.27：評価ナビからもどったとき
+    if (RESTORE && VIEW === 'list' && !then) {   // v2.20：下に引っぱって読み直したときなど、さっきの方の画面にもどる
+      const o = RESTORE; RESTORE = null;
+      const rp = o.row ? d.list.find((x) => String(x.row) === String(o.row)) : d.list.find((x) => x.mno && x.mno === o.mno);
+      if (rp) return formView(rp, o.ph || undefined);
+    }
+    if (!then && VIEW !== 'list') return;                       // 入力中は画面を変えない（裏で新しくなる）
+    const typing = document.activeElement && document.activeElement.id === 'q';
+    if (then) {
+      const p = then.row ? d.list.find((x) => String(x.row) === String(then.row)) : d.list.find((x) => x.mno && x.mno === then.mno);
+      if (p) return formView(p, then.phase);
+      if (then.mno) return openMember(then.mno, then.phase);
+    }
+    listView();
+    if (typing) { const q = document.getElementById('q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+  }
+
+  // ===== v2.30：前から通っている方（この60日に来院済み）で、会員証の登録・評価ナビの評価がまだの方（Selflog.gs v2.18 の op=todo） =====
+  let TODO = null, TODO_AT = 0, TODO_F = '';
+  async function loadTodo(force) {
+    try { if (sessionStorage.getItem('kr_todo_stale')) { sessionStorage.removeItem('kr_todo_stale'); force = true; } } catch (e) { /* なくてよい */ }
+    if (!force && TODO && Date.now() - TODO_AT < 300000) return;   // 5分に1回
+    let d;
+    try { d = DEMO ? DEMO_TODO() : await ask({ op: 'todo' }); } catch (e) { return; }
+    if (!d || !d.ok || !Array.isArray(d.list)) return;   // Selflog.gs が古いときは出さない
+    TODO = d; TODO_AT = Date.now();
+    if (VIEW === 'list') {
+      const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) { drawTodo(); return; }
+      listView();
+    }
+  }
+  const todoOf = (p) => { if (!TODO || !p) return null; const nn = nmKey(p.name); return TODO.list.find((o) => (p.mno && o.mno === p.mno) || (p.pid && o.pid && o.pid === p.pid) || (!o.mno && nmKey(o.name) === nn)) || null; };
+  const todoTags = (o) => o ? (o.noCard ? '<span class="tag red">会員証まだ</span>' : '') + (o.noEval ? '<span class="tag red">⚠ 評価まだ</span>' : '') : '';
+  function todoBox() {
+    if (!TODO || !TODO.list.length) return '';
+    const tEv = TODO.list.filter((o) => o.today && o.noEval).length;
+    return `<details class="donebox" id="todobox"><summary>会員証・評価がまだの方（${TODO.total}人：会員証 ${TODO.cardN}・<b style="color:var(--red)">評価まだ ${TODO.evalN}</b>）${tEv ? `<br><b style="color:var(--red)">⚠ 今日来る方で評価がまだ：${tEv}人</b>` : ''}</summary><div id="todoIn"></div></details>`;
+  }
+  function drawTodo() {
+    const box = document.getElementById('todoIn'); if (!box || !TODO) return;
+    const L = TODO.list.map((o, i) => [o, i]).filter(([o]) => !TODO_F || (TODO_F === 'card' ? o.noCard : TODO_F === 'eval' ? o.noEval : o.today));
+    box.innerHTML = `<p class="sub" style="margin:4px 0 8px">この${esc(TODO.days)}日に来院済みがある方のうち、まだの方です（次の予約が近い順）。来院されたときに声をかけてください。</p>
+      <div class="opts sm" style="margin-bottom:8px">${[['', 'すべて'], ['today', '今日来る方'], ['card', '会員証まだ'], ['eval', '評価まだ']].map(([k, t]) => `<button type="button" data-tf="${k}" class="${TODO_F === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <details style="margin-bottom:8px"><summary class="hint" style="cursor:pointer">登録・評価のしかた</summary><p class="hint" style="color:var(--fg)">
+        <b>会員証</b>：患者さんにLINEで会員証を開いてもらう（LINEの予約ページから予約したことがある方は、開くだけで結びつきます）。電話・受付で予約している方は、予約台帳のメニュー「会員・LINE配信 → 選んだ方に会員証のリンクを作る」でリンクを作り、その方のLINEに送ります。<br>
+        <b>評価</b>：<a href="hyoka.html" target="_blank" rel="noopener">評価ナビ</a>の最初の画面で、お名前を探して「再評価」で評価し、「患者管理に送る」を押します。</p></details>
+      <div class="list">${L.map(([o, i]) => `<div class="pt" role="button" tabindex="0" data-todo="${i}"><span class="n">${esc(o.name)}${o.mno ? ` <small style="font-weight:400;color:var(--sub)">会員番号 ${esc(o.mno)}</small>` : ''}</span>
+        ${todoTags(o)}<span class="tag">最終来院 ${esc(o.last.slice(5))}（${esc(o.lastAgo)}日前）・${esc(o.visits)}回</span>
+        ${o.next ? `<span class="tag ${o.today ? 'new' : 'blue'}">${o.today ? '今日 ' + esc(o.next.split(' ').slice(-1)[0]) : '次 ' + esc(o.next)}</span>` : '<span class="tag">次の予約なし</span>'}
+        ${o.noEval ? `<button type="button" class="btn" data-evgo="${i}" style="width:auto;margin:0 0 0 auto;padding:7px 14px;font-size:14px">評価ナビで評価する</button>` : ''}</div>`).join('') || '<p class="hint">当てはまる方はいません。</p>'}</div>`;
+    box.querySelectorAll('[data-tf]').forEach((b) => { b.onclick = () => { TODO_F = b.dataset.tf; drawTodo(); }; });
+    box.querySelectorAll('[data-todo]').forEach((b) => { b.onclick = () => openTodo(TODO.list[Number(b.dataset.todo)]); });
+    box.querySelectorAll('[data-evgo]').forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); evGo(TODO.list[Number(b.dataset.evgo)]); }; });
+    if (Q) drawFound();
+  }
+  // v2.31：評価がまだの方を、評価ナビの「再評価」でそのまま開く（hyoka.html?re=1）。もどると「評価まだ」を読み直す
+  function evGo(o) {
+    if (!o) return;
+    try { sessionStorage.setItem('kr_todo_stale', '1'); } catch (e) { /* なくてよい */ }
+    const q = new URLSearchParams({ re: '1', pid: o.pid || '', name: o.name || '', no: o.mno || o.no || '' });
+    if (DEMO) { alertMsg('（見本）評価ナビで ' + o.name + ' 様の評価を始めます。'); return; }
+    location.href = 'hyoka.html?' + q.toString();
+  }
+  function openTodo(o) {
+    const p = LIST && LIST.list.find((x) => (o.mno && x.mno === o.mno) || (o.pid && x.pid === o.pid) || nmKey(x.name) === nmKey(o.name));
+    if (p) return formView(p);
+    if (o.mno) return openMember(o.mno);
+    alertMsg('この方はまだ会員番号がありません。来院された日に、今日の一覧から記録すると会員番号がつきます。', true);
+  }
+  function DEMO_TODO() {
+    return { ok: true, days: 60, total: 3, cardN: 2, evalN: 2, list: [
+      { name: '佐藤 健', mno: '1003', pid: '', visits: 5, last: '2026/12/05', lastAgo: 4, next: '今日 10:00', nextDay: 'x', today: true, noCard: true, noEval: false },
+      { name: '山田 花子', mno: '1002', pid: '', visits: 8, last: '2026/12/01', lastAgo: 8, next: '12月12日(土) 11:00', nextDay: 'y', today: false, noCard: false, noEval: true },
+      { name: '田中 一郎', mno: '', pid: 'P0021', visits: 2, last: '2026/11/20', lastAgo: 19, next: '', nextDay: '', today: false, noCard: true, noEval: true }] };
+  }
+
+  function setStatus(t) { const x = document.getElementById('status'); if (x) x.textContent = t || ''; }
+
+  // ===== 保存は待たずに次へ：記録は「送る列」に入れて、裏で順番に送る（電波が悪くても消えない） =====
+  let QUEUE = [];
+  try { QUEUE = JSON.parse(localStorage.getItem('kr_queue') || '[]'); } catch (e) { QUEUE = []; }
+  const qSave = () => { try { localStorage.setItem('kr_queue', JSON.stringify(QUEUE)); } catch (e) {} idbPut('queue', QUEUE); qBar(); };
+
+  // ===== v2.9：アプリを閉じても送る（サービスワーカー kiroku-sw.js とバックグラウンド同期） =====
+  // 送信待ちはこの端末の IndexedDB にも置く。アプリを閉じる・画面を消すと、ブラウザが kiroku-sw.js を起こして残りを送る
+  function idbOpen() { return new Promise((ok, ng) => { const r = indexedDB.open('kiroku', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => ng(r.error); }); }
+  function idbPut(k, v) { if (DEMO || !window.indexedDB) return Promise.resolve(); return idbOpen().then((db) => new Promise((ok) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(JSON.parse(JSON.stringify(v)), k); t.oncomplete = ok; t.onerror = ok; })).catch(() => {}); }
+  function idbGet(k) { if (DEMO || !window.indexedDB) return Promise.resolve(null); return idbOpen().then((db) => new Promise((ok) => { const t = db.transaction('kv').objectStore('kv').get(k); t.onsuccess = () => ok(t.result); t.onerror = () => ok(null); })).catch(() => null); }
+  let SWREG = null;
+  if (!DEMO && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('kiroku-sw.js', { scope: './kiroku' }).then((r) => { SWREG = r; }).catch(() => {});
+  }
+  const canBg = () => !!(SWREG && SWREG.sync);   // Android の Chrome など（iPhone の Safari はできない）
+  function bgSend() {   // 閉じたあとに送ってもらうように頼む
+    if (DEMO || !QUEUE.some((x) => !x.failed)) return;
+    idbPut('cfg', { gas: GAS, key: getKey(), post: POST_OK });
+    if (SWREG && SWREG.sync) SWREG.sync.register('kiroku-send').catch(() => {});
+    // 閉じる・画面を消すときは、すぐに送り始めてもらう（バックグラウンド同期の再試行は数分あとになるため）
+    if (document.visibilityState === 'hidden' && SWREG && SWREG.active) { try { SWREG.active.postMessage('kiroku-send'); } catch (e) {} }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { idbPut('queue', QUEUE); bgSend(); return; }
+    // 前に戻ったとき：閉じているあいだに送れた記録を、送信待ちから外す
+    idbGet('queue').then((q) => { if (Array.isArray(q)) { QUEUE = q; try { localStorage.setItem('kr_queue', JSON.stringify(QUEUE)); } catch (e) {} qBar(); } pump(); });
+  });
+  window.addEventListener('pagehide', () => { idbPut('queue', QUEUE); bgSend(); });
+  idbGet('queue').then((q) => { if (Array.isArray(q)) { QUEUE = q; try { localStorage.setItem('kr_queue', JSON.stringify(QUEUE)); } catch (e) {} qBar(); } else idbPut('queue', QUEUE); pump(); });
+  idbPut('cfg', { gas: GAS, key: getKey(), post: POST_OK });
+  let SENDING = false;
+  let QOPEN = false;   // v2.8：送信待ちの中身を開いているか
+  function enqueue(params, label) { QUEUE.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), params: params, label: label, tries: 0 }); qSave(); bgSend(); pump(); }
+  // v2.10：何人分たまっても早く送れるように、ちがう患者さんの記録は3件まで同時に送る（同じ患者さんの記録は順番どおり）
+  const MAXQ = 3;
+  const INFLIGHT = new Set();
+  const pkey = (x) => String(x.params.row || x.params.mno || x.params.sid || 'x');
+  function pump() {
+    if (document.visibilityState === 'hidden' && canBg()) return;   // 閉じているあいだは kiroku-sw.js が送る（同じ記録を2回送らない）
+    const busy = new Set();
+    for (const x of QUEUE) {
+      if (INFLIGHT.size >= MAXQ) break;
+      if (x.failed) continue;
+      const k = pkey(x);
+      if (INFLIGHT.has(x.id) || busy.has(k)) { busy.add(k); continue; }
+      if (x.waitUntil && x.waitUntil > Date.now()) { busy.add(k); continue; }   // 送り直しの待ち時間
+      busy.add(k);
+      INFLIGHT.add(x.id); SENDING = true; qBar();
+      sendOne(x).finally(() => { INFLIGHT.delete(x.id); SENDING = INFLIGHT.size > 0; qBar(); pump(); });
+    }
+  }
+  async function sendOne(it) {
+    let d = null, net = false;
+    if (it.params.op === 'sig') {   // サインの画像は大きいので、小さく分けて送る
+      const data = it.params.data, size = 600, n = Math.ceil(data.length / size);
+      try {
+        for (let i = it.sent || 0; i < n; i++) {
+          d = await send({ op: 'sigpart', sid: it.id, i: i, n: n, d: data.slice(i * size, (i + 1) * size), mno: it.params.mno, row: it.params.row, staff: it.params.staff, guardian: it.params.guardian, content: i === n - 1 ? it.params.content : '' }, it.id + '-s' + i);
+          if (!d || !d.ok) { if (d && d.retry) { it.sent = 0; } break; }
+          it.sent = i + 1; qSave();
+        }
+      } catch (e) { net = true; it.why = e && e.message; }
+      if (d && !d.ok && d.retry && it.tries < 3) { it.tries++; it.waitUntil = Date.now() + 2000; qSave(); setTimeout(pump, 2100); return; }
+    } else {
+      try { d = await send(it.params, it.id); } catch (e) { net = true; it.why = e && e.message; }
+    }
+    if (!QUEUE.includes(it)) return;   // 閉じているあいだに送れていた（送信待ちを読み直した）
+    if (net) {
+      it.tries++;
+      // v2.23（2026-12-20）：つながらなくても「送れなかった」で止めず、届くまで自動で送り直す（間をあけて最大2分ごと）
+      it.why = (/timeout/.test(it.why || '') ? '時間切れ' : 'つながりにくい') + '・自動で送り直し中';
+      const wait = Math.min(120000, 3000 * it.tries);
+      it.waitUntil = Date.now() + wait; qSave(); setTimeout(pump, wait + 100); return;
+    }
+    if (d && d.reason === 'key') { setKey(''); cacheClear(); return keyView('合言葉がちがいます。送れていない記録は、合言葉を入れると送ります。'); }
+    if (d && !d.ok && d.busy) {   // v2.19：予約台帳がほかの処理中（スプレッドシートの編集中など）。エラーにせず、少しあとで自動でもう一度
+      it.tries++; it.why = 'ほかの処理の順番待ち';
+      // v2.23：ほかの処理中が続いても止めずに待つ
+      const wait = Math.min(60000, 10000 * Math.min(it.tries, 6));
+      it.waitUntil = Date.now() + wait; qSave(); setTimeout(pump, wait + 100); return;
+    }
+    if (!d || !d.ok) { it.failed = true; it.err = (d && d.msg) || '記録できませんでした。'; qSave(); return; }
+    QUEUE = QUEUE.filter((x) => x !== it); qSave();
+    onSent(it, d);
+  }
+  // 送れたあと：施術前の「要確認・通院の目安」をサーバーの答えで出し直す
+  function onSent(it, d) {
+    const r = document.getElementById('res-' + it.id);
+    if (r && it.params.phase === 'pre' && it.params.op === 'save') r.innerHTML = d.check ? `<p class="result red">要確認：${esc(String(d.guide || '').replace(/^要確認：/, ''))}</p><p class="sub">予約台帳の「危険サイン」に印をつけました。</p>`
+      : d.guide ? `<p class="sub">通院の目安</p><p class="result">${esc(d.guide)}</p>` : '';
+    if (it.params.op === 'inj' && d.injuries && LIST) {   // 負傷の記録IDをそろえる
+      LIST.list.filter((x) => x.mno === it.params.mno && x.ins).forEach((x) => { x.ins.injuries = d.injuries; });
+      cachePut();
+    }
+  }
+  function qBar() {
+    const b = document.getElementById('qbar'); if (!b) return;
+    const wait = QUEUE.filter((x) => !x.failed).length, ng = QUEUE.filter((x) => x.failed);
+    const waits = QUEUE.filter((x) => !x.failed);
+    const when = (x) => { const t = Number(String(x.id).split('-')[0]); if (!t) return ''; const d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    b.innerHTML = (wait ? `<details class="qbar wait qlist"${QOPEN ? ' open' : ''}><summary>送信待ち ${wait}件（自動で送ります${canBg() ? '・アプリを閉じても送ります' : ''}）<small>　押すと中身</small></summary>
+        <ol>${waits.map((x, i) => `<li><b>${esc(x.label || '記録')}</b><br><small>${esc(when(x))} に記録${INFLIGHT.has(x.id) ? '・いま送っています' : (waits.slice(0, i).some((y) => pkey(y) === pkey(x)) ? '・同じ方の前の記録のあと' : '・次に送ります')}${x.tries ? `（送り直し ${x.tries}回目）` : ''}</small></li>`).join('')}</ol></details>` : '') +
+      (wait || ng.length ? `<div class="qbar" style="display:block;background:var(--surface2)"><button class="link" id="diagBtn">つながりを確かめる</button><div id="diag" style="font-size:13px;margin-top:4px"></div></div>` : '') +
+      ng.map((x) => `<div class="qbar ng"><span>送れなかった記録：${esc(x.label)}<br><small>${esc(x.err)}</small></span><span style="white-space:nowrap"><button class="link" data-retry="${x.id}">もう一度</button>　<button class="link" data-drop="${x.id}" style="color:var(--sub)">消す</button></span></div>`).join('');
+    const db = b.querySelector('#diagBtn'); if (db) db.onclick = () => diag();
+    const ql = b.querySelector('.qlist'); if (ql) ql.addEventListener('toggle', () => { QOPEN = ql.open; });
+    b.querySelectorAll('[data-retry]').forEach((y) => { y.onclick = () => { const x = QUEUE.find((z) => z.id === y.dataset.retry); if (x) { x.failed = false; x.tries = 0; qSave(); pump(); } }; });
+    b.querySelectorAll('[data-drop]').forEach((y) => { y.onclick = () => { if (!confirm('この記録を送らずに消しますか？')) return; QUEUE = QUEUE.filter((z) => z.id !== y.dataset.drop); qSave(); }; });
+  }
+  window.addEventListener('online', () => pump());
+
+  // 送る前に、画面の一覧に記録を反映しておく（一覧の「前 3」「後 1」などがすぐ変わる）
+  function applyLocal(pr, it0) {
+    if (pr.op !== 'save') return;
+    const it = it0 || (LIST ? (pr.row ? LIST.list.find((x) => String(x.row) === String(pr.row)) : LIST.list.find((x) => x.mno === pr.mno)) : null);
+    if (!it) return;
+    const n = (v) => (v === '' || v === undefined || v === null ? null : Number(v));
+    if (pr.phase === 'post') {
+      it.post = { pain: Number(pr.pain), acts: [n(pr.a), n(pr.b), n(pr.c)], tx: pr.tx, memo: pr.memo, nextp: pr.nextp, hosp: pr.hosp };
+      if (pr.ins) it.rec = { staff: pr.staff, parts: pr.parts, guide2: pr.guide2, qual: pr.qual, explain: pr.explain, reason: pr.reason };
+    } else {
+      it.done = { pain: Number(pr.pain), groc: pr.groc, sign: pr.sign, signNote: pr.signNote, acts: [n(pr.a), n(pr.b), n(pr.c)], memo: pr.memo, life: pr.life === '1' ? [n(pr.l1), n(pr.l2), n(pr.l3)] : null, fu: pr.fu, cat: pr.cat, tests: pr.tests || (it.done && it.done.tests) };
+    }
+    if (pr.la || pr.lb || pr.lc) it.motions = [pr.la, pr.lb, pr.lc];
+    if (it.linked === false && (pr.mno || pr.newm || pr.auto)) it.linked = true;
+  }
+
+  const demoBar = () => DEMO ? '<div class="demo">見本のデータで表示しています（予約台帳には何も入りません）</div>' : '';
+
+  function listView() {
+    const d = LIST;
+    const fin = (p) => !!p.post;   // v2.7：施術後まで記録した方は、下の「記録が終わった方」にまとめる
+    const one = (p, i) => {
+      const j = p.sum && p.sum.judge;
+      return `<button class="pt" data-i="${i}">
+        <span class="t">${esc(p.time)}</span>
+        <span class="n">${esc(p.name)}${p.sum ? ` <small style="font-weight:400;color:var(--sub)">${esc(p.sum.visitNo)}回目</small>` : ''}</span>
+        ${p.linked === false ? (p.autoNew ? '<span class="tag">会員番号は自動でつきます</span>' : '<span class="tag red">会員を選んでください</span>') : ''}
+        ${p.danger || (p.sum && p.sum.check) ? '<span class="tag red">要確認</span>' : ''}
+        ${p.first ? '<span class="tag new">初めての記録</span>' : ''}
+        ${j ? `<span class="tag ${j.label === '改善' ? 'ok' : j.label === '悪化' ? 'red' : ''}">${esc(j.label)}</span>` : ''}
+        ${p.done ? `<span class="tag ok">前 ${esc(p.done.pain)}</span>` : ''}
+        ${p.post ? `<span class="tag ok">後 ${esc(p.post.pain)}</span>` : (p.done ? '<span class="tag new">施術後まだ</span>' : '')}
+        ${effCat(p) !== '自費' && p.ins ? `<span class="tag ok">${esc(effCat(p))} ${(p.ins.injuries || []).filter((x) => !x.result).length}部位</span>` : '<span class="tag">自費</span>'}
+        ${p.due && !(p.done && (p.done.life || p.done.fu)) ? '<span class="tag blue">追い問診</span>' : ''}
+        ${p.ins ? (p.rec && p.rec.staff ? '<span class="tag ok">施術録</span>' : (p.done || p.post ? '<span class="tag red">施術録まだ</span>' : '')) : ''}
+        ${todoTags(todoOf(p))}
+      </button>`;
+    };
+    // v2.21：初診・再診（初めて・久しぶり）の方は「問診票 → 評価ナビ」で記録するので、下の「初診・再診の方」にまとめる（経過の記録は2回目から）
+    const intake = (p) => (p.isNew || (evToday(p) && !p.done)) && !p.post && !fin(p);   // v2.32：今日評価ナビで評価した方も
+    const newN = d.list.filter(intake).length;
+    const newItems = d.list.map((p, i) => intake(p) ? one(p, i) : '').join('');
+    // v2.22：受付のQR（受付はこちら）を読み取った方（予約台帳で「来院済み」）だけを上に出す。まだ受付していない予約の方は下にまとめる
+    const waiting = (p) => !fin(p) && !intake(p) && p.status !== '来院済み' && !p.done && !p.post;
+    const waitN = d.list.filter(waiting).length;
+    const waitItems = d.list.map((p, i) => waiting(p) ? one(p, i) : '').join('');
+    const items = d.list.map((p, i) => fin(p) || intake(p) || waiting(p) ? '' : one(p, i)).join('');
+    const doneN = d.list.filter(fin).length;
+    const doneItems = d.list.map((p, i) => fin(p) ? one(p, i) : '').join('');
+    VIEW = 'list';
+    openSave(null);
+    $app.innerHTML = `${demoBar()}<header><h1>経過の記録</h1><span class="date">${esc(d.date)} <small id="status"></small></span></header>
+      <div id="qbar"></div>
+      <p class="sub" style="margin:0 0 10px">受付のQRを読み取った方が上に出ます。施術の前と後に患者さんに聞いて、答えた数を入れます。</p>
+      <div style="position:relative;margin-bottom:10px"><input type="text" id="q" value="${esc(Q)}" placeholder="🔍 患者さんを探す（名前の一部・会員番号・電話の下4けた）" autocomplete="off"></div>
+      <div id="found"></div>
+      <div class="list" id="today">${items || (waitN ? '<section class="card"><p class="sub">受付した方はまだいません。受付のQRを読み取ると、ここに出ます（30秒ごとに自動で読み直します）。</p></section>' : doneN || newN ? '<section class="card"><p class="sub">今日の記録はすべて終わりました。</p></section>' : '<section class="card"><p class="sub">今日の予約はまだありません。</p></section>')}
+        ${waitN ? `<details class="donebox" id="waitbox"><summary>まだ受付していない方（${waitN}人）</summary><p class="sub" style="margin:4px 0 8px">ご予約があって、まだ受付のQRを読み取っていない方です。LINEとつながっていない方など、QRを使わない方はここから選んで記録してください（記録すると「来院済み」になります）。</p><div class="list">${waitItems}</div></details>` : ''}
+        ${newN ? `<details class="donebox" id="newbox" open><summary>初診・再診・今日評価した方（${newN}人）：施術が終わったら「施術後（施術録）」だけ記録</summary><p class="sub" style="margin:4px 0 8px">はじめての方・久しぶりの方は、痛みの数字やつらい動作を問診票と評価ナビで聞くので、施術前の記録はいりません。施術が終わったら、ここで施術者・部位ごとの施術・初検時の説明を入れてください（初検日の施術録になります）。</p><div class="list">${newItems}</div></details>` : ''}
+        ${todoBox()}
+        ${doneN ? `<details class="donebox" id="donebox"><summary>記録が終わった方（${doneN}人）</summary><div class="list" style="margin-top:8px">${doneItems}</div></details>` : ''}</div>
+      <button class="btn sub" id="reload">読み込み直す</button>`;
+    $app.querySelectorAll('#today .pt[data-i]').forEach((b) => { b.onclick = () => { const p0 = d.list[Number(b.dataset.i)]; formView(p0, intake(p0) ? 'post' : undefined); }; });
+    document.getElementById('reload').onclick = () => load();
+    const qi = document.getElementById('q');
+    qi.oninput = () => { Q = qi.value; drawFound(); };
+    drawFound(); qBar(); drawTodo();
+  }
+
+  // 検索窓：今日の一覧をしぼり、一覧にいない方は会員から出す（予約が台帳に反映されていない・飛び込みの方）
+  function drawFound() {
+    const q = norm(Q);
+    const box = document.getElementById('found');
+    document.querySelectorAll('#today .pt[data-i]').forEach((b) => { const p = LIST.list[Number(b.dataset.i)]; const m = (LIST.members || []).find((x) => p.mno && x.no === p.mno) || { name: p.name, no: p.mno || '', tel4: '' }; b.hidden = !!q && !norm(p.name).includes(q) && !hitMember(m, q); });
+    const db = document.getElementById('donebox'); if (db && q) db.open = true;
+    const tdb = document.getElementById('todobox'); if (tdb) { let hit = 0; tdb.querySelectorAll('[data-todo]').forEach((b) => { const o = TODO.list[Number(b.dataset.todo)]; const h = !q || norm(o.name).includes(q) || String(o.mno) === q; b.hidden = !h; if (h) hit++; }); if (q && hit) tdb.open = true; }
+    const nb = document.getElementById('newbox'); if (nb && q) nb.open = true;
+    const wb = document.getElementById('waitbox'); if (wb && q) wb.open = true;
+    if (!q) { box.innerHTML = ''; return; }
+    const inToday = LIST.list.map((p) => p.mno).filter(Boolean);
+    const hit = (LIST.members || []).filter((m) => inToday.indexOf(m.no) < 0 && hitMember(m, q)).slice(0, 20);
+    const shown = document.querySelectorAll('#today .pt[data-i]:not([hidden])').length;
+    box.innerHTML = `<p class="sub" style="margin:0 0 6px">今日の一覧にいない方（会員から）</p>
+      <div class="list" style="margin-bottom:12px">${hit.map((m) => `<button class="pt" data-no="${esc(m.no)}"><span class="n">${esc(m.name)}</span><span class="tag">会員番号 ${esc(m.no)}</span>${m.tel4 ? `<span class="tag">電話 …${esc(m.tel4)}</span>` : ''}<span class="tag new">予約なしで記録</span></button>`).join('')
+        || `<section class="card"><p class="sub">${shown ? 'ほかに見つかる会員はいません。' : '見つかりません。名前を短くするか、会員番号・電話の下4けたで探してください。会員になっていない方は、先に「会員」シートに登録してください。'}</p></section>`}</div>
+      ${shown ? '<p class="sub" style="margin:0 0 6px">今日の予約</p>' : ''}`;
+    box.querySelectorAll('[data-no]').forEach((b) => { b.onclick = () => openMember(b.dataset.no); });
+  }
+
+  async function openMember(no, phase) {
+    $app.innerHTML = '<p class="sub">読み込んでいます…</p>';
+    let d;
+    try { d = await ask({ op: 'member', mno: no }); } catch (e) { d = { ok: false, msg: 'つながりませんでした。もう一度開いてください。' }; }
+    if (!d || !d.ok) { if (d && d.reason === 'key') { setKey(''); return keyView('合言葉がちがいます。'); } $app.innerHTML = `<p class="err">${esc((d && d.msg) || '読み込めませんでした。')}</p><button class="btn sub" id="bk">一覧へ</button>`; document.getElementById('bk').onclick = listView; return; }
+    formView(d.item, phase);
+  }
+
+  // ===== 今の状態まとめ =====
+  function graph(series) {
+    const pts = series || [];
+    if (pts.length < 2) return '';
+    const W = Math.max(280, Math.min(700, ($app.clientWidth || 700) - 36)), H = 140, L = 24, R = 20, T = 16, B = 20;   // 画面の幅に合わせて描く（文字が大きくなりすぎない）
+    const x = (i) => L + (W - L - R) * (pts.length === 1 ? 0.5 : i / (pts.length - 1));
+    const y = (v) => T + (H - T - B) * (1 - v / 10);
+    const grid = [0, 5, 10].map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="var(--sub)">${v}</text>`).join('');
+    const pre = pts.map((p, i) => has(p.pre) ? [x(i), y(p.pre), p.pre] : null).filter(Boolean);
+    const line = pre.length > 1 ? `<polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" points="${pre.map((q) => q[0] + ',' + q[1]).join(' ')}"/>` : '';
+    const dots = pre.map((q, i) => `<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="var(--accent)"/>` + (i === pre.length - 1 || i === 0 ? `<text x="${q[0]}" y="${q[1] - 7}" font-size="11" text-anchor="middle" fill="var(--fg)" font-weight="700">${q[2]}</text>` : '')).join('');
+    const post = pts.map((p, i) => has(p.post) ? `<circle cx="${x(i)}" cy="${y(p.post)}" r="3.5" fill="var(--surface)" stroke="var(--blue)" stroke-width="2"/>` : '').join('');
+    const step = Math.ceil(pts.length / 6);
+    const xl = pts.map((p, i) => (i % step === 0 || i === pts.length - 1) ? `<text x="${x(i)}" y="${H - 5}" font-size="11" text-anchor="${i === pts.length - 1 ? 'end' : i === 0 ? 'start' : 'middle'}" fill="var(--sub)">${esc(p.d)}</text>` : '').join('');
+    return `<div class="graph"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="痛みの推移">${grid}${line}${dots}${post}${xl}</svg>
+      <div class="legend"><span><i style="background:var(--accent)"></i>施術前の痛み</span><span><i style="border:2px solid var(--blue);width:8px;height:8px"></i>施術後</span></div></div>`;
+  }
+
+  // 保険で施術中の部位（いつも見えるように）
+  function insBox(p) {
+      const act = (p.ins.injuries || []).filter((x) => !x.result);
+      const li = act.map((x, k) => `<div style="margin-top:4px"><b>${k + 1}. ${esc(x.name)}</b>${x.fromEval ? ' <span class="tag blue">評価ナビから</span>' : ''}${x.needFix ? ' <span class="tag red">確かめて直す</span>' : ''}　<span style="font-size:13px">負傷 ${esc(x.inj)}・初検 ${esc(x.first)}${dayNo(x.first) ? `（${dayNo(x.first)}日目）` : ''}</span>
+          <br><span style="font-size:12px;color:var(--sub)">${x.sign ? '確認・サイン ' + esc(x.sign) : ''}${/骨折|脱臼/.test(x.name) ? '　医師の同意：' + esc(x.doc || 'なし') : ''}</span></div>`).join('');
+      return `<div class="cell wide" style="background:var(--ok2)"><div class="lb" style="color:var(--ok)">${esc(p.ins.label)}で施術中の部位（${act.length}部位）</div>${li || (p.ins.evalSig ? `評価ナビで確認したけが（${esc(p.ins.evalSig.date)}）：${esc(p.ins.evalSig.content)}<br><span style="font-size:12px;color:var(--red)">施術録の負傷にまだ入っていません。施術前の画面の「＋ 負傷（部位）を足す」で入れてください（サインは評価ナビでもらい済み）。</span>` : '<span style="color:var(--red)">登録された部位がありません。施術前の画面の「＋ 負傷（部位）を足す」で入れてください。</span>')}
+        ${act.length >= 3 ? '<p class="hint" style="color:var(--fg)">3部位目は所定料金の60%。申請書にすべての部位の具体的な負傷の原因を書きます。</p>' : ''}</div>`;
+      }
+
+  // v2.17：問診の目標（最初の0〜10 → 前回の追い問診）
+  function goalCell(p) {
+    const g = goalOf(p), go = g && g.goal;
+    if (!go || !go.act) return '';
+    const m = p.lastFu && String(p.lastFu.text || '').match(/目標：(\d+)/);
+    const now = go.now !== null && go.now !== undefined ? go.now : null;
+    return `<div class="cell wide"><div class="lb">目標（問診${go.date ? '・' + esc(go.date) : ''}）</div>「${esc(go.act)}」${go.when ? `（${esc(go.when)}までに）` : ''}<br>できる程度（0〜10）最初 <b>${now !== null ? esc(now) : '—'}</b>${m ? ` → 前回の追い問診（${esc(p.lastFu.d)}）<b>${esc(m[1])}</b>` : ''}</div>`;
+  }
+  function summary(p) {
+    const s = p.sum;
+    const head = `<div class="top"><span class="nm">${esc(p.name)} 様</span><span class="date">${p.noBook ? '予約なし' : esc(p.time) + (p.done || p.post ? '' : ' <button type="button" class="link cxToday" style="color:var(--red);font-size:12px">この予約を消す</button>')}</span></div>`;
+    const vtx = p.visits ? `来院 ${p.visits + 1}回目（予約台帳）・この画面での記録は初めてです` : '初めての来院・初めての記録です';
+    if (!s) { const gc = goalCell(p), ib = p.ins && effCat(p) !== '自費' ? insBox(p) : '';
+      return `<section class="card sum">${head}<p class="sub">${vtx}　<button type="button" class="link bookBtn">＋ 次の予約を入れる</button></p>${evLine(p)}${ib || gc ? `<div class="grid2">${ib}${gc}</div>` : ''}</section>`; }
+    const chips = [
+      `<span class="tag new">来院 ${esc((p.visits || 0) + 1)}回目</span>`,
+      `<span class="tag">記録 ${esc(s.visitNo)}回目</span>`,
+      s.days !== null && s.days !== undefined ? `<span class="tag">初回 ${esc(s.firstDate)} から ${esc(s.days)}日</span>` : '',
+      `<span class="tag">${esc(s.kind)}</span>`,
+      s.plan ? `<span class="tag blue">${esc(s.plan)}</span>` : '',
+      s.menu ? `<span class="tag">今日：${esc(s.menu)}</span>` : ''
+    ].join('');
+    const j = s.judge;
+    const jcls = !j ? 'none' : j.label === '改善' ? 'good' : j.label === '悪化' ? 'bad' : 'same';
+    const jtx = !j ? '2回目の記録から、良くなった度を判定します'
+      : `痛み 初回 <b>${esc(j.first)}</b> → 最近 <b>${esc(j.recent)}</b>（${j.diff >= 0 ? esc(j.diff) + '点下がった' : esc(-j.diff) + '点上がった'}${j.first > 0 && j.diff > 0 ? '・' + esc(j.pct) + '%' : ''}）` +
+        (j.act ? `<br>つらい動き 初回 ${esc(j.act.first)} → 最近 ${esc(j.act.recent)}（${j.act.diff >= 0 ? '+' : ''}${esc(j.act.diff)}${j.act.label !== '変化なし' ? '・' + esc(j.act.label) : ''}）` : '');
+    const cells = [];
+    if (s.guide) cells.push(`<div class="cell ${s.check ? 'red' : ''}"><div class="lb">通院の目安</div>${esc(s.guide)}</div>`);
+    cells.push(`<div class="cell"><div class="lb">次のご予約</div>${s.next ? esc(s.next) : '<b style="color:var(--accent)">まだ入っていません</b>'}<br><button type="button" class="link bookBtn" style="margin-top:2px">＋ 次の予約を入れる</button></div>`);
+    if (s.last) {
+      cells.push(`<div class="cell wide"><div class="lb">前回（${esc(s.last.d)}）</div>痛み ${has(s.last.pain) ? esc(s.last.pain) : '—'}${has(s.last.post) ? ' → 施術後 ' + esc(s.last.post) : ''}${s.last.tx ? '　施術：' + esc(s.last.tx) : ''}${s.last.memo ? `<br>メモ：${esc(s.last.memo)}` : ''}</div>`);
+    }
+    { const gc = goalCell(p); if (gc) cells.push(gc); }
+    if (s.sign) cells.push(`<div class="cell wide red"><div class="lb" style="color:inherit">注意サイン（${esc(s.sign.d)}）</div>${esc(s.sign.note)}</div>`);
+    if (p.danger && p.dangerText) cells.push(`<div class="cell wide red"><div class="lb" style="color:inherit">予約台帳の危険サイン</div>${esc(p.dangerText)}</div>`);
+    if (p.ins && effCat(p) !== '自費') cells.unshift(insBox(p));
+    if (s.life) {
+      const f = s.life.first, l = s.life.last;
+      const one = (i) => has(l[i]) ? `${LIFE[i][0]} ${s.life.n > 1 && has(f[i]) ? esc(f[i]) + '→' : ''}<b>${esc(l[i])}</b>` : '';
+      cells.push(`<div class="cell wide"><div class="lb">生活への影響（0＝妨げなし〜10）${s.life.n > 1 ? esc(s.life.firstD) + ' → ' : ''}${esc(s.life.lastD)}</div>${[0, 1, 2].map(one).filter(Boolean).join('　')}</div>`);
+    }
+    return `<section class="card sum">${head}<div class="chips">${chips}</div>${evLine(p)}
+      <div class="judge"><span class="bd ${jcls}">${j ? esc(j.label) : '判定前'}</span><span class="tx">${jtx}</span></div>
+      ${graph(s.series)}
+      <div class="grid2">${cells.join('')}</div>
+      ${p.mno || p.pid ? '<button class="btn sub" id="chartBtn" style="margin-top:10px;padding:10px">施術録を見る・印刷</button>' : ''}
+      ${p.hidden ? '<p class="sub">この方は会員証に記録を出さない設定です（記録はスタッフ用に残ります）。</p>' : ''}
+    </section>`;
+  }
+
+  // ===== 入力 =====
+  const nums = (name, val, was) => `<div class="nums" data-name="${name}">${Array.from({ length: 11 }, (_, i) => `<button type="button" data-v="${i}" class="${val === i ? 'on' : ''} ${was === i ? 'was' : ''}">${i}</button>`).join('')}</div>`;
+  const qn = (i, t, small) => `<p class="q"><span class="no">${i}</span>${t}${small ? `<small>${small}</small>` : ''}</p>`;
+
+  // ===== v2.12：今日の確認テスト（毎回の最低限・問診と評価に沿ったテスト・新しく痛いところ） =====
+  // 部位ごとのテスト。r：結果の選び方（pn＝陰性/陽性、rom＝可動域、num＝数値）。key：そのテストを★にする見立てのことば
+  const RANGE = { rom: ['制限なし', '軽い制限', '強い制限'], pn: ['陰性', '陽性'], grade: ['なし', '軽い', '強い'] };
+  // v2.16：視診・触診の項目（部位ごと）。結果は「なし／軽い／強い」
+  const VP = {
+    neck: { vis: ['頭が前に出た姿勢・首の傾き', '首を動かすときのかばう動き'], palp: ['首の後ろの筋肉（傍脊柱筋・僧帽筋上部）の圧痛・張り', '背骨（棘突起）の圧痛'] },
+    shoulder: { vis: ['腫れ・皮下出血', '肩の高さの左右差・筋肉のやせ'], palp: ['肩の前（結節間溝）・外（大結節）の圧痛', '肩鎖関節の圧痛', '熱感'] },
+    elbow: { vis: ['腫れ・皮下出血'], palp: ['外側上顆（内側上顆）の圧痛', '熱感'] },
+    wrist: { vis: ['腫れ・皮下出血・変形'], palp: ['手首の親指側（第1区画）の圧痛', '嗅ぎたばこ窩の圧痛', '熱感'] },
+    finger: { vis: ['腫れ・皮下出血', '変形（指が曲がったまま・ねじれ・指先が垂れる）'], palp: ['痛む関節（第1・第2・付け根の関節）の圧痛', '関節の横（側副靭帯）の圧痛', '熱感'] },
+    lumbar: { vis: ['姿勢（体が横に傾く・前かがみのまま）', '歩き方・かばう動き'], palp: ['腰の筋肉（傍脊柱筋）の圧痛・張り', '背骨（棘突起）の圧痛・たたくと痛い', 'お尻（殿筋）の圧痛'] },
+    hip: { vis: ['歩き方（かばう・足を引きずる）'], palp: ['大転子の圧痛', '足の付け根（鼠径部）の圧痛'] },
+    knee: { vis: ['腫れ（ひざのまわり・お皿の上）', '皮下出血・赤み'], palp: ['関節のすき間（内側・外側）の圧痛', '鵞足・膝蓋腱の圧痛', '熱感'] },
+    ankle: { vis: ['腫れ', '皮下出血'], palp: ['くるぶしの前・下（前距腓・踵腓靭帯）の圧痛', 'かかと・アキレス腱の圧痛', '熱感'] }
+  };
+  const REG = {
+    neck: { name: '首', words: /首|頚|頸|むち打ち|寝違|頭痛/, rom: ['回旋（左右）', 'あごを引く・見上げる'],
+      tests: [
+        { id: 'spur', name: 'スパーリング', how: '痛い側へ首を傾けて、上から軽く押す', pos: '腕・手に痛みやしびれが走る', key: /神経|しびれ|根/, ref: 'Shah 2004・Rubinstein 2007（陽性なら神経根症の可能性が高い）' },
+        { id: 'ultt', name: '上肢の神経のテスト（ULTT A）', how: '仰向けで腕を横に開き、手首・指を反らせ肘を伸ばす', pos: 'いつもの腕の症状が出る・左右差', key: /神経|しびれ|根/, ref: 'Wainner 2003（陰性なら神経根症は考えにくい）' },
+        { id: 'dist', name: '牽引テスト', how: '仰向けで頭を持ち、軽く上へ引く', pos: '腕の症状が軽くなる', key: /神経|しびれ|根/, ref: 'Wainner 2003' },
+        { id: 'frt', name: '屈曲回旋テスト', how: '首をいちばん前に曲げたまま左右に回す', pos: '片側が10°以上少ない・いつもの頭痛', key: /頭痛/, ref: 'Hall 2008（首からの頭痛）' }],
+      neuro: 'C5 肩を横に上げる力・C6 手首を反らす力・C7 肘を伸ばす力・C8 指を曲げる力／感覚（親指〜小指）／腱反射（上腕二頭筋・腕橈骨筋・上腕三頭筋）の左右差',
+      trauma: '事故・転倒のあとで、首の後ろの真ん中を押して痛い・左右に45°回せない・手足のしびれ → 施術せず受診（カナダC-spineルール：Stiell 2001）' },
+    shoulder: { name: '肩', words: /肩|腱板|五十肩|四十肩|凍結/, rom: ['前から上げる（屈曲）', '外に回す（他動の外旋）'],
+      tests: [
+        { id: 'arc', name: '有痛弧（ペインフルアーク）', how: '腕を横からゆっくり上げ下げする', pos: '60〜120°のあいだで痛い', key: /腱板|インピンジ|肩峰/, ref: 'Park 2005・Hermans 2013 JAMA' },
+        { id: 'er', name: '外旋の力（抵抗）', how: '肘を体につけて90°に曲げ、外へ押してもらう', pos: '弱い・痛い（左右差）', key: /腱板|断裂/, ref: 'Hermans 2013 JAMA（腱板断裂）' },
+        { id: 'drop', name: 'ドロップアーム', how: '横に90°上げた腕をゆっくり下ろしてもらう', pos: '途中で落ちる・保てない', key: /断裂/, ref: 'Park 2005（陽性なら腱板断裂の可能性が高い）' },
+        { id: 'hk', name: 'ホーキンス', how: '肩と肘を90°にして、腕を内側へ回す', pos: '肩の前〜外の痛み', key: /腱板|インピンジ/, ref: 'Hegedus 2012' },
+        { id: 'pas', name: '他動の外旋の左右差', how: '肘を体につけ、こちらで外へ回す', pos: '痛い側が大きく少ない（半分以下）', key: /凍結|五十肩|拘縮/, ref: 'Kelley 2013 JOSPT（凍結肩）' }],
+      neuro: '首から来ていないか：首を動かすと肩・腕の痛みが変わるか（変わるなら首のテストもする）',
+      trauma: '転倒のあと：変形・強い腫れ・腕が上がらない → 骨折・脱臼・腱板断裂を考え受診（骨折・脱臼は医師の同意が必要）' },
+    elbow: { name: 'ひじ', words: /肘|ひじ|テニス|ゴルフ/, rom: ['曲げ伸ばし'],
+      tests: [
+        { id: 'cozen', name: 'コーゼン（手首の背屈の抵抗）', how: '肘を伸ばして手首を反らせ、押し返してもらう', pos: '肘の外側の痛み', key: /テニス|外側/, ref: 'Coombes 2013 BMJ（外側上顆痛）' },
+        { id: 'grip', name: '痛みの出ない握力', how: '肘を伸ばして握力計を握り、痛みが出るところで止める', pos: '数字（kg）を左右で記録', r: 'num', unit: 'kg', key: /テニス|外側/, ref: 'Stratford 1993（変化を見るのに向く）' },
+        { id: 'cub', name: '肘の曲げのテスト（肘部管）', how: '肘を深く曲げて手首を反らせ、60秒保つ', pos: '小指・薬指のしびれ', key: /肘部管|尺骨|小指/, ref: 'Novak 1994' }],
+      neuro: '小指・薬指のしびれ・指を開く力（尺骨神経）／親指〜中指のしびれ（正中神経・首）',
+      trauma: '転倒のあと：肘を伸ばしきれない・変形・強い腫れ → 骨折を考え受診' },
+    wrist: { name: '手首・手', words: /手関節|手根|腱鞘炎|ドケルバン|手の甲|手のひら/, rom: ['手首の曲げ伸ばし'],
+      tests: [
+        { id: 'phalen', name: 'ファレン', how: '手の甲どうしを合わせて手首を曲げ、60秒保つ', pos: '親指〜薬指のしびれ', key: /手根管|しびれ|正中/, ref: 'MacDermid 2004（手根管症候群）' },
+        { id: 'tinel', name: 'ティネル（手首）', how: '手首の手のひら側を軽くたたく', pos: '指先へひびく', key: /手根管|しびれ/, ref: 'MacDermid 2004' },
+        { id: 'what', name: '手首の小指側への曲げ（ドケルバン）', how: '親指を伸ばしたまま、手首を小指側へ曲げる', pos: '手首の親指側の痛み', key: /ドケルバン|腱鞘|親指/, ref: 'Goubau 2014（WHATテスト）' }],
+      neuro: 'しびれの場所（親指側＝正中神経、小指側＝尺骨神経）・つまむ力の左右差',
+      trauma: '手をついて転んだあと：手首の親指の付け根のくぼみ（嗅ぎたばこ窩）を押して痛い → 舟状骨骨折を考え受診（レントゲンで写らないこともある）' },
+    finger: { name: '指', words: /手指|(^|[^足])指|突き指|ばね指|マレット/, rom: ['痛む指の曲げ伸ばし（握る・開く）'],
+      tests: [
+        { id: 'flex', name: '指を曲げる・伸ばす（腱の働き）', how: '痛む関節を1つずつ、自分で曲げる・伸ばす', pos: '自分で曲げられない・指先が伸ばせない（垂れる）', key: /腱|マレット|突き指|骨折/, ref: 'Leggit 2006 Am Fam Physician（指のけが：腱の断裂は固定・受診が必要）' },
+        { id: 'col', name: '関節の横のぐらつき（側副靭帯）', how: '痛む関節を伸ばしたまま、横に軽く押す', pos: '痛み・左右差のぐらつき', key: /靭帯|捻挫|突き指/, ref: 'Leggit 2006 Am Fam Physician' },
+        { id: 'grip', name: '握る力・つまむ力', how: '握ってもらう・親指と指でつまむ（左右差）', pos: '弱い・痛い', key: /指|捻挫|打撲/, ref: '変化を見るための記録（院内の基準）' },
+        { id: 'trig', name: '引っかかり（ばね指）', how: '指を曲げ伸ばしして、付け根の引っかかり・はじける感じ', pos: 'はい', key: /ばね指|腱鞘/, ref: 'Makkouk 2008（ばね指）' }],
+      neuro: 'しびれの場所（親指側＝正中神経、小指側＝尺骨神経）・指先の感覚の左右差',
+      trauma: 'ケガのあと：指の変形・ねじれ（曲げると指が重なる）・強い腫れ・指先が伸ばせない・関節が曲げ伸ばしできない → 骨折・脱臼・腱の断裂を考え受診（Leggit 2006）' },
+    lumbar: { name: '腰', words: /腰|殿|お尻|坐骨|腰椎|狭窄|下肢|脚の|椎間板ヘルニア/, rom: ['前に曲げる（指と床の距離）', '後ろにそらす'],
+      tests: [
+        { id: 'slr', name: 'SLR（脚を伸ばして上げる）', how: '仰向けで膝を伸ばしたまま脚を上げる', pos: '30〜70°で膝より下に走る痛み・しびれ', key: /ヘルニア|神経|坐骨|しびれ/, ref: 'Devillé 2000 Spine（陰性ならヘルニアは考えにくい）' },
+        { id: 'cslr', name: '反対側のSLR', how: '痛くない側の脚を上げる', pos: '痛い側の脚に症状が出る', key: /ヘルニア/, ref: 'Devillé 2000（陽性ならヘルニアの可能性が高い）' },
+        { id: 'slump', name: 'スランプ', how: '座って背中を丸め、膝を伸ばして足首を反らす', pos: '脚の症状が出て、首を上げると軽くなる', key: /ヘルニア|神経|坐骨/, ref: 'Majlesi 2008' },
+        { id: 'dir', name: 'くり返し動かしたときの変化', how: '前屈・後屈を10回ずつくり返す', pos: '脚の症状が腰に寄る・軽くなる方向を記録', r: 'pick', opts: ['前屈で楽', '後屈で楽', '変わらない', '悪くなる'], key: /筋|関節|非特異|ヘルニア/, ref: 'Long 2004 Spine（楽になる方向に合わせた運動）' },
+        { id: 'walk', name: '歩くと脚がつらい・前かがみで楽', how: '問診で確かめる（歩ける時間・休むと楽か）', pos: 'はい', key: /狭窄/, ref: 'Katz 1995・Cook 2011（脊柱管狭窄症）' }],
+      neuro: 'L4 膝を伸ばす力・膝の腱反射／L5 足の親指を反らす力・かかと歩き／S1 つま先立ち・アキレス腱反射／感覚の左右差',
+      trauma: '転倒・しりもちのあと、高齢・骨粗しょう症・ステロイドを使っている方 → 圧迫骨折を考え受診（Downie 2013 BMJ）' },
+    hip: { name: '股関節', words: /股|鼠径|大転子|そけい/, rom: ['曲げる', '内に回す'],
+      tests: [
+        { id: 'ir', name: '内旋の制限', how: '仰向けで股・膝を90°にして、足を外へ（股は内へ）回す', pos: '痛い側が少ない・いつもの痛み', key: /変形|関節症/, ref: 'Altman 1991・Sutlive 2008（変形性股関節症）' },
+        { id: 'fadir', name: 'FADIR', how: '股・膝を90°にして、内へ寄せて内に回す', pos: '足の付け根の痛み', key: /関節唇|インピンジ|鼠径/, ref: 'Reiman 2015（陰性なら関節内の問題は考えにくい）' },
+        { id: 'faber', name: 'FABER（あぐらの形）', how: '足を反対の膝にのせ、膝を下へ軽く押す', pos: '付け根・お尻の痛み・左右差', key: /股|仙腸/, ref: 'Reiman 2015' },
+        { id: 'sls', name: '片脚立ち30秒', how: '痛い側の脚で30秒立つ', pos: '30秒以内に大転子の痛み', key: /大転子|殿筋/, ref: 'Lequesne 2008（大転子痛）' }],
+      neuro: '腰から来ていないか：腰を動かすと股の痛みが変わるか（変わるなら腰のテストもする）',
+      trauma: '転倒のあと：脚が外を向いている・体重をかけられない（特に高齢の方）→ 大腿骨の骨折を考え受診' },
+    knee: { name: 'ひざ', words: /膝|ひざ|半月|鵞足|十字靭帯|側副靭帯/, rom: ['曲げる（かかととお尻の距離）', '伸ばしきる'],
+      tests: [
+        { id: 'jlt', name: '関節のすき間の圧痛', how: 'ひざを曲げて内側・外側のすき間を押す', pos: 'すき間に圧痛', key: /半月/, ref: 'Hegedus 2007' },
+        { id: 'thes', name: 'テサリー（20°）', how: 'ひざを20°曲げて片脚で立ち、体を3回ひねる', pos: 'すき間の痛み・引っかかり', key: /半月/, ref: 'Karachalios 2005' },
+        { id: 'lach', name: 'ラックマン', how: 'ひざを20〜30°曲げ、すねを前へ引く', pos: '左右差のゆるさ・止まる感じがない', key: /前十字|ACL/, ref: 'Benjaminse 2006（前十字靭帯）' },
+        { id: 'valg', name: '外反ストレス（30°）', how: 'ひざを30°曲げ、内側を開くように押す', pos: '内側の痛み・ゆるさ', key: /内側側副|MCL|靭帯/, ref: 'Kastelein 2009' },
+        { id: 'squat', name: 'しゃがむ・階段', how: 'しゃがむ・一段上り下り', pos: 'お皿のまわりの痛み', key: /膝蓋|お皿|前/, ref: 'Willy 2019 JOSPT（膝蓋大腿部痛）' }],
+      neuro: '腰から来ていないか：腰を動かすと症状が変わるか',
+      trauma: 'ケガのあと：55歳以上・お皿だけの圧痛・腓骨頭の圧痛・90°曲げられない・4歩歩けない のどれか → 骨折を考え受診（オタワ膝ルール：Stiell 1995）' },
+    ankle: { name: '足首・足', words: /足首|足関節|足部|足底|足趾|かかと|アキレス|くるぶし/, rom: ['背屈（ひざを前に出す・壁からの距離）'],
+      tests: [
+        { id: 'lunge', name: '背屈の左右差（ランジ）', how: '壁に向かってひざを前に出し、かかとが浮かない最大の距離', pos: '距離（cm）を左右で記録', r: 'num', unit: 'cm', key: /足関節|足首|アキレス/, ref: 'Konor 2012（測り直しやすい）' },
+        { id: 'ad', name: '前方引き出し', how: 'かかとを持ってすねを押さえ、前へ引く', pos: '左右差のゆるさ', key: /足関節捻挫|足首|前距腓/, ref: 'van Dijk 1996（ケガから4〜5日後が正確）' },
+        { id: 'sq', name: 'スクイーズ（すねの骨を挟む）', how: 'ふくらはぎの真ん中ですねの2本の骨を挟む', pos: '足首の上の痛み', key: /高位|脛腓/, ref: 'Sman 2015（高位足関節捻挫）' },
+        { id: 'heel', name: '片脚かかと上げ', how: '片脚でかかとを上げ下げする回数', pos: '回数を左右で記録', r: 'num', unit: '回', key: /アキレス|ふくらはぎ/, ref: 'Silbernagel 2001（アキレス腱障害の経過）' },
+        { id: 'first', name: '起きて最初の一歩の痛み', how: '問診で確かめる・かかとの内側の圧痛', pos: 'はい', key: /足底|かかと/, ref: 'Martin 2014 JOSPT（足底腱膜炎）' }],
+      neuro: '腰から来ていないか：しびれ・力が入らないときは腰のテストもする',
+      trauma: 'ケガのあと：くるぶしの後ろ・下の端の圧痛、第5中足骨の付け根・舟状骨の圧痛、4歩歩けない のどれか → 骨折を考え受診（オタワ足関節ルール：Bachmann 2003 BMJ）' }
+  };
+  const REG_ORDER = ['neck', 'shoulder', 'elbow', 'wrist', 'finger', 'lumbar', 'hip', 'knee', 'ankle'];
+  // その方の部位（評価ナビの症状記録 → 保険の部位 → つらい動き の順）
+  // v2.32：①「手首」「足首」を首にしない（手関節・足関節として見る）　②部位を見る順は 評価ナビの部位 → いちばんつらい → 負傷名 → 保険の部位 → 見立て → つらい動き（最初に合った部位を「主な部位」にする）
+  function regionsOf(p) {
+    const fix = (t) => String(t || '').replace(/手首/g, '手関節').replace(/足首/g, '足関節');
+    const srcs = [p.ev && p.ev.part, p.ev && p.ev.main, p.ev && p.ev.inj].concat(((p.ins && p.ins.injuries) || []).filter((x) => !x.result).map((x) => x.name))
+      .concat([p.ev && p.ev.mitate]).concat(p.motions || []).filter(Boolean).map(fix);
+    const out = [];
+    srcs.forEach((t) => { REG_ORDER.forEach((k) => { if (out.indexOf(k) < 0 && REG[k].words.test(t)) out.push(k); }); });
+    return out;
+  }
+  const NEURO_SIGN = /しびれ|力が入らない/;
+  // v2.32：今日、評価ナビで評価した方（初めて・久しぶり・前から来ていて今日はじめて評価した方）。痛み・つらい動き・検査は評価ナビで記録済みなので、施術前の記録はいらない
+  const evToday = (p) => { const t = new Date(); return !!(p && p.ev && p.ev.date === (t.getMonth() + 1) + '/' + t.getDate()); };
+  // ===== v2.18：施術前は「聞く（問診）→ 見る（視診）→ 触る（触診）→ 動かす（動診）→ テスト法」の1本の流れ =====
+  // 動診は「つらい動き」の点数がそのまま動診（同じ動きを2回させない）。つらい動きが未登録のときだけ可動域を出す
+  const secH = (no, t, sub) => `<div class="flowh"><span>${no}</span>${t}${sub ? `<small>${sub}</small>` : ''}</div>`;
+  function tcx(p) {
+    const ev = p.ev, regs = regionsOf(p), lt = p.lastTests;
+    const mitate = ev ? [ev.mitate, ev.inj, ev.main].filter(Boolean).join(' ') : '';
+    const prevPos = lt ? String(lt.text).split('／').filter((x) => /陽性|強い|軽い制限/.test(x)) : [];
+    return { ev, regs, lt, mitate, prevPos, main: regs[0] };
+  }
+  // 1行に「名前＋ボタン」（ボタンは小さく）
+  function chips(id, opts) {
+    const v = F.tests[id];
+    return `<div class="opts xs">${opts.map((o) => `<button type="button" data-tid="${id}" data-v="${esc(o)}" class="${v === o ? 'on' + (/陽性|強い|悪く|あてはまる（|左右差あり/.test(o) ? ' red' : '') : ''}">${esc(o)}</button>`).join('')}</div>`;
+  }
+  const line = (id, name, opts, sub) => `<div class="tline"><span class="tn">${name}${sub ? `<small>${sub}</small>` : ''}</span>${chips(id, opts)}</div>`;
+  // 視診・触診（部位ごと）。「全部なし」で1回で入る
+  function vpBox(p) {
+    const X = tcx(p); if (!X.main) return '';
+    const V = VP[X.main] || { vis: [], palp: [] }, R = REG[X.main];
+    const ids = V.vis.map((v, i) => X.main + '.vis' + i).concat(V.palp.map((v, i) => X.main + '.palp' + i));
+    return `<div id="vpBox">${secH('見る・触る', '視診・触診（' + esc(R.name) + '）', '<button type="button" class="link" data-allnone="' + ids.join(',') + '">全部なし</button>')}
+      ${V.vis.map((v, i) => line(X.main + '.vis' + i, esc(v), RANGE.grade, '視診')).join('')}
+      ${V.palp.map((v, i) => line(X.main + '.palp' + i, esc(v), RANGE.grade, '触診')).join('')}</div>`;
+  }
+  // つらい動きが未登録の方だけ：可動域
+  function romBox(p) {
+    const X = tcx(p); if (!X.main || (p.motions || []).some(Boolean)) return '';
+    const R = REG[X.main];
+    return `<div id="romBox">${R.rom.map((r, i) => line(X.main + '.rom' + i, esc(R.name) + '：' + esc(r), RANGE.rom)).join('')}</div>`;
+  }
+  // テスト法（★＝問診・評価・前回陽性に合うものだけ。ほかはたたむ）＋神経のチェック＋新しく痛いところ＋治癒の目安
+  function testBox(p) {
+    const X = tcx(p), ev = X.ev, lt = X.lt;
+    const tl = (k, t, st) => {
+      const kind = t.r || 'pn', id = k + '.' + t.id, nm = (st ? '<b style="color:var(--accent)">★</b> ' : '') + esc(t.name);
+      if (kind === 'num') return `<div class="tline"><span class="tn">${nm}<small>${esc(t.how)}</small></span><input type="text" inputmode="decimal" data-tnum="${id}" value="${esc(F.tests[id] || '')}" placeholder="右 ／左（${esc(t.unit)}）" style="max-width:150px;padding:6px 8px"></div>`;
+      return `<div class="tline"><span class="tn">${nm}<small>${esc(t.how)} → ${esc(t.pos)}</small></span>${chips(id, kind === 'pick' ? t.opts : RANGE[kind])}</div>`;
+    };
+    let star = '', rest = '';
+    X.regs.forEach((k) => {
+      const R = REG[k];
+      const isStar = (t) => (t.key && t.key.test(X.mitate)) || X.prevPos.some((x) => x.indexOf(t.name) >= 0);
+      R.tests.forEach((t) => { if (isStar(t)) star += tl(k, t, true); else rest += tl(k, t); });
+    });
+    const neuroOn = F.signs.some((x) => NEURO_SIGN.test(x)) || /神経|ヘルニア|狭窄|手根管|肘部管|しびれ/.test(X.mitate);
+    const neuro = X.main && neuroOn ? `<div class="tline"><span class="tn">神経のチェック<small>${esc(REG[X.main].neuro)}</small></span>${chips(X.main + '.neuro', ['左右差なし', '左右差あり・前より悪い'])}</div>` : '';
+    const newOn = F.signs.some((x) => /別の場所|転んだ/.test(x));
+    const nr = F.newReg ? REG[F.newReg] : null;
+    const newBox = newOn ? `<div class="warn" style="margin-top:10px;background:var(--accent2)"><b>新しく痛いところ</b>
+        <div class="opts xs" style="margin-top:4px">${REG_ORDER.map((k) => `<button type="button" data-newreg="${k}" class="${F.newReg === k ? 'on' : ''}">${esc(REG[k].name)}</button>`).join('')}</div>
+        ${nr ? `<p class="hint" style="margin:6px 0 0;color:var(--fg)"><b>骨折・受診の確認：</b>${esc(nr.trauma)}</p>${chips('new.' + F.newReg + '.trauma', ['あてはまらない', 'あてはまる（受診をすすめる）'])}
+          ${((VP[F.newReg] || {}).vis || []).concat((VP[F.newReg] || {}).palp || []).slice(0, 3).map((v, i) => { const isV = i < ((VP[F.newReg] || {}).vis || []).length; const j = isV ? i : i - ((VP[F.newReg] || {}).vis || []).length; return line('new.' + F.newReg + (isV ? '.vis' : '.palp') + j, esc(v), RANGE.grade, isV ? '視診' : '触診'); }).join('')}
+          ${nr.rom.map((r, i) => line('new.' + F.newReg + '.rom' + i, esc(r), RANGE.rom)).join('')}
+          <details><summary class="hint" style="cursor:pointer">${esc(nr.name)}のテスト（必要なとき）</summary>${nr.tests.map((t) => tl('new.' + F.newReg, t)).join('')}</details>
+          <p class="hint">${p.ins && effCat(p) !== '自費' ? 'ケガなら下の「＋ 負傷（部位）を足す」へ（確認とサイン）。疲れ・こり・前からの痛みは保険の対象外。' : 'ケガ（いつ・どこで・どうして）なら保険が使えるか確かめる。疲れ・こりは自費。'}</p>` : ''}</div>` : '';
+    const has1 = star || neuro || rest;
+    return `<div id="testBox">${has1 ? secH('テスト法', '★の確認だけ', '★＝問診・評価の見立てや前回の陽性に合うもの') : ''}
+      ${neuro}${star || (has1 ? '<p class="hint" style="margin:4px 0">★のテストはありません（必要なときだけ下から）。</p>' : '')}
+      ${rest ? `<details style="margin-top:4px"><summary class="hint" style="cursor:pointer">ほかのテスト（必要なとき）</summary>${rest}</details>` : ''}
+      ${newBox}
+      <div id="healBox">${healBox(p)}</div></div>`;
+  }
+  // 状態まとめ（上）に、評価ナビの見立て・前回のテストを1行で出す
+  function evLine(p) {
+    const X = tcx(p), ev = X.ev, lt = X.lt;
+    if (!ev && !lt) return '';
+    return `<p class="hint" style="margin:6px 0 0">${ev ? `評価ナビ（${esc(ev.date)}）：${esc([ev.part, ev.main].filter(Boolean).join('・'))}${ev.mitate ? '／' + esc(ev.mitate) : ''}` : ''}${ev && ev.caution ? `<br><span style="color:var(--red)">施術の注意：${esc(ev.caution)}</span>` : ''}${lt ? `<br>前回のテスト（${esc(lt.d)}）：${esc(lt.text)}` : ''}</p>`;
+  }
+  function tidClick(b) { const k = b.dataset.tid; F.tests[k] = F.tests[k] === b.dataset.v ? undefined : b.dataset.v; b.parentNode.querySelectorAll('[data-tid]').forEach((y) => { const on = y.dataset.v === F.tests[k]; y.className = on ? 'on' + (/陽性|強い|悪く|あてはまる（|左右差あり/.test(y.dataset.v) ? ' red' : '') : ''; }); refreshHeal(); }
+  function bindTests(p) {
+    const vb = document.getElementById('vpBox'), rb = document.getElementById('romBox');
+    [vb, rb].forEach((bx) => { if (!bx) return; bx.querySelectorAll('[data-tid]').forEach((b) => { b.onclick = () => tidClick(b); }); });
+    if (vb) vb.querySelectorAll('[data-allnone]').forEach((b) => { b.onclick = () => { b.dataset.allnone.split(',').forEach((k) => { F.tests[k] = 'なし'; }); vb.outerHTML = vpBox(p); bindTests(p); refreshHeal(); }; });
+    const box = document.getElementById('testBox'); if (!box) return;
+    const redraw = () => { const open = [...box.querySelectorAll('details')].map((d) => d.open); box.outerHTML = testBox(p); bindTests(p); [...document.getElementById('testBox').querySelectorAll('details')].forEach((d, i) => { if (open[i] !== undefined) d.open = open[i]; }); };
+    box.querySelectorAll('[data-tid]').forEach((b) => { b.onclick = () => tidClick(b); });
+    bindHeal(p);
+    box.querySelectorAll('[data-tnum]').forEach((x) => { x.oninput = () => { F.tests[x.dataset.tnum] = x.value.trim() || undefined; }; });
+    box.querySelectorAll('[data-newreg]').forEach((b) => { b.onclick = () => { F.newReg = F.newReg === b.dataset.newreg ? '' : b.dataset.newreg; redraw(); }; });
+  }
+  // ===== v2.16：保険の施術を終える目安（治癒の目安）→ 自費・月額プランへの移行 =====
+  // 保険（療養費）はケガ（急性・亜急性の外傷）が対象。治ったあとの施術は対象外なので、治癒の目安に達したら転帰を「治癒」にして、
+  // 再発予防・体づくりは自費（回数券）・月額プランでご案内する。目安は院内の基準（下の根拠）。最終的な判断は施術者。
+  const HEAL_PAIN = 2, HEAL_ACT = 8;
+  function healState(p) {
+    const I = p.ins && effCat(p) !== '自費' ? p.ins : null;
+    if (!I) return null;
+    const main = regionsOf(p)[0], V = main ? (VP[main] || { vis: [], palp: [] }) : { vis: [], palp: [] };
+    const g = (ids) => { const v = ids.map((k) => F.tests[k]).filter(has); return v.length ? (v.indexOf('強い') >= 0 || v.indexOf('強い制限') >= 0 ? 2 : v.some((x) => /軽い/.test(x)) ? 1 : 0) : null; };
+    const swellIds = V.vis.map((v, i) => /腫れ|皮下出血/.test(v) ? main + '.vis' + i : '').filter(Boolean).concat(V.palp.map((v, i) => /熱感/.test(v) ? main + '.palp' + i : '').filter(Boolean));
+    const tendIds = V.palp.map((v, i) => /熱感/.test(v) ? '' : main + '.palp' + i).filter(Boolean);
+    const romIds = main ? REG[main].rom.map((r, i) => main + '.rom' + i) : [];
+    const acts = [F.a, F.b, F.c].filter(has).map(Number);
+    const actAvg = acts.length ? Math.round(acts.reduce((a, b) => a + b, 0) / acts.length * 10) / 10 : null;
+    const c = [
+      { k: '痛み（施術前）が ' + HEAL_PAIN + ' 以下', v: has(F.pain) ? F.pain <= HEAL_PAIN : null, now: has(F.pain) ? '今 ' + F.pain : '未入力' },
+      { k: '腫れ・皮下出血・熱感がない', v: swellIds.length ? (g(swellIds) === null ? null : g(swellIds) === 0) : true, now: swellIds.length ? ['なし', '軽い', '強い'][g(swellIds)] || '未確認' : '項目なし' },
+      { k: '圧痛がない〜軽い', v: tendIds.length ? (g(tendIds) === null ? null : g(tendIds) <= 1) : true, now: tendIds.length ? ['なし', '軽い', '強い'][g(tendIds)] || '未確認' : '項目なし' },
+      ...(g(romIds) !== null ? [{ k: '可動域の制限がない〜軽い', v: g(romIds) <= 1, now: ['制限なし', '軽い制限', '強い制限'][g(romIds)] }] : []),
+      { k: 'つらい動きが平均 ' + HEAL_ACT + ' 以上（ケガの前に近い）', v: actAvg === null ? true : actAvg >= HEAL_ACT, now: actAvg === null ? '登録なし' : '平均 ' + actAvg }
+    ];
+    const ok = c.filter((x) => x.v === true).length, unk = c.filter((x) => x.v === null).length;
+    return { I: I, c: c, all: ok === c.length, near: ok >= c.length - 1 && !unk, unk: unk, live: (I.injuries || []).filter((x) => !x.result) };
+  }
+  function healBox(p) {
+    const h = healState(p); if (!h || !h.live.length) return '';
+    const fu = (F.fu && F.fu['これから']) || (p.lastFu && (String(p.lastFu.text).match(/これから：([^／]+)/) || [])[1]) || '';
+    const head = h.all ? '<b style="color:var(--ok)">治癒の目安に達しています</b>' : h.near ? '<b style="color:var(--accent)">治癒の目安まであと少し</b>' : '<b>保険の施術を続ける段階</b>';
+    return `<div class="rec" style="border-color:${h.all ? 'var(--ok)' : 'var(--line)'};margin-top:14px"><p class="h" style="margin:0;color:var(--fg)">保険の施術を終える目安（治癒の目安）</p>
+      <p style="margin:4px 0">${head}</p>
+      ${h.c.map((x) => `<div style="font-size:14px">${x.v === true ? '✅' : x.v === false ? '⬜' : '❔'} ${esc(x.k)} <span class="hint" style="display:inline">（${esc(x.now)}）</span></div>`).join('')}
+      ${h.unk ? '<p class="hint">❔は上の視診・触診・動診で確かめると判定されます。</p>' : ''}
+      ${fu ? `<p class="hint">追い問診「痛みがなくなったらどうしたいか」：<b>${esc(fu)}</b></p>` : ''}
+      ${h.all ? `<p style="font-size:14px;margin:8px 0 4px">ケガはほぼ治った状態です。保険の施術はここまでにして（転帰「治癒」）、このあとは<b>再発予防・体づくり</b>として自費（回数券）・月額プランでご案内します。</p>
+        <div class="opts sm">${['月額プランの案内', '回数券の案内', '卒業・様子見'].map((o) => `<button type="button" data-healnext="${esc(o)}" class="${String(F.nextp || '').split('・').indexOf(o) >= 0 ? 'on' : ''}">${esc(o)}</button>`).join('')}</div>
+        <button type="button" class="btn" id="healDo" style="margin-top:8px;padding:10px;background:var(--ok)">保険の部位をすべて「治癒」にする（${h.live.length}部位）</button>
+        <p class="hint">押すと施術録の負傷の転帰が「治癒」（今日）になります。まちがえたら上の部位の「継続」で戻せます。案内したことは「次回の提案」に残ります。</p>`
+      : `<p class="hint">まだ保険の施術を続けます（ケガが残っている間は保険の対象）。${h.near ? '残りの1つがそろったら、治癒にして自費・月額プランをご案内します。' : ''}</p>`}
+      <details><summary class="hint" style="cursor:pointer">根拠</summary><p class="hint" style="opacity:.8">療養費はケガ（急性・亜急性の外傷）が対象で、治ったあとの施術は対象外（柔道整復師の施術に係る療養費の算定基準・受領委任の取扱規程）。患者さんが満足できる痛みの目安はおよそ3/10以下（Tubach 2005）。痛み2以下・つらい動き8以上は院内の基準。</p></details></div>`;
+  }
+  function refreshHeal() { const b = document.getElementById('healBox'); if (b && CUR) { b.innerHTML = healBox(CUR); bindHeal(CUR); } }
+  function bindHeal(p) {
+    document.querySelectorAll('#healBox [data-healnext]').forEach((b) => { b.onclick = () => { const a = String(F.nextp || '').split('・').filter(Boolean), v = b.dataset.healnext; F.nextp = (a.indexOf(v) >= 0 ? a.filter((x) => x !== v) : a.concat([v])).join('・'); refreshHeal(); }; });
+    const d = document.getElementById('healDo');
+    if (d) d.onclick = () => {
+      const h = healState(p); if (!h) return;
+      if (!confirm('保険で施術している ' + h.live.map((x) => x.name).join('・') + ' を「治癒」にしますか？')) return;
+      const orig = window.confirm; window.confirm = () => true;
+      try { h.live.forEach((x) => setOutcome(p, x.id, '治癒')); } finally { window.confirm = orig; }
+      refreshHeal();
+    };
+  }
+
+  // 記録の文：「首：回旋（左右） 軽い制限／★スパーリング 陽性／新しく痛いところ（ひざ）：…」
+  function testsText(p) {
+    const name = (key) => {
+      const [a, b, c] = key.split('.');
+      const sub = a === 'new' || a === 'add';
+      const reg = sub ? b : a, id = sub ? c : b, R = REG[reg]; if (!R) return key;
+      const pre = a === 'new' ? '新しく痛いところ（' + R.name + '）' : a === 'add' ? '足した部位（' + R.name + '）' : R.name;
+      if (id === 'mvname') return pre + '：痛い動き';
+      if (id === 'mvs') return pre + '：痛い動きのできる程度（0〜10）';
+      if (/^rom\d$/.test(id)) return pre + '：' + R.rom[Number(id.slice(3))];
+      if (id === 'neuro') return pre + '：神経のチェック';
+      if (/^vis\d$/.test(id)) return pre + '：視診 ' + ((VP[reg] || {}).vis || [])[Number(id.slice(3))];
+      if (/^palp\d$/.test(id)) return pre + '：触診 ' + ((VP[reg] || {}).palp || [])[Number(id.slice(4))];
+      if (id === 'trauma') return pre + '：骨折・受診の確認';
+      const t = R.tests.find((x) => x.id === id); return pre + '：' + (t ? t.name : id);
+    };
+    return Object.keys(F.tests).filter((k) => has(F.tests[k])).map((k) => name(k) + ' ' + F.tests[k]).join('／');
+  }
+
+  function formView(p, phase, keep, noPush) {   // keep：サインの画面からもどるとき、入れていた内容をそのまま使う
+    if (VIEW === 'list' && !noPush) navPush('form');
+    CUR = p; PICK = '';
+    PHASE = phase || ((p.done && !p.post) || (evToday(p) && !p.done) ? 'post' : 'pre');   // v2.32：今日評価した方は「施術後」から   // 施術前の記録があって施術後がまだなら「施術後」から開く
+    const dn = PHASE === 'post' ? (p.post || {}) : (p.done || {});
+    const last = p.last, pre = p.done || null;
+    // 注意サイン：保存されている内容からボタンを戻す
+    const signNote0 = (p.done && p.done.signNote) || '';
+    const chips0 = SIGNS.filter((s) => signNote0.split('・').indexOf(s) >= 0);
+    const signText0 = signNote0.split('・').filter((s) => SIGNS.indexOf(s) < 0).join('・');
+    const tx0 = (p.post && p.post.tx) || (last && last.tx) || '';
+    const I = effIns(p), R0 = p.rec || {};
+    if (!keep) {
+    F = { pain: dn.pain ?? null, groc: (p.done && p.done.groc) || '', signs: chips0, a: dn.acts ? dn.acts[0] : null, b: dn.acts ? dn.acts[1] : null, c: dn.acts ? dn.acts[2] : null,
+      tx: tx0 ? tx0.split('・').filter((t) => TX.indexOf(t) >= 0) : [],
+      life: (p.done && p.done.life) ? p.done.life.slice() : [null, null, null] };
+    if (p.done && p.done.sign === 'あり' && !chips0.length) F.signs = ['その他'];
+    } else F = keep.F;
+    if (!F.tests) F.tests = {};
+    if (F.newReg === undefined) F.newReg = '';
+    // 自費の施術内容・次回の提案・追い問診（今日の記録 → 前回の記録）
+    if (!F.selfTx) {   // 保険などの方は「自費：」のあとだけ（併用した自費の施術）
+      const raw = String((p.post && p.post.tx) || (last && last.tx) || '');
+      const t0 = raw.indexOf('自費：') >= 0 ? raw.replace(/^.*自費：/, '') : (I ? '' : raw);
+      F.selfTx = t0.split('・').filter((t) => SELF_TX.indexOf(t) >= 0 || OTH.test(t));
+    }
+    if (F.nextp === undefined) F.nextp = (p.post && p.post.nextp) || '';
+    if (F.hosp === undefined) F.hosp = (p.post && p.post.hosp) || '';
+    if (!F.fu) { F.fu = {}; String((p.done && p.done.fu) || '').split('／').forEach((x) => { const a = x.split('：'); if (a[1] !== undefined) F.fu[a[0]] = a.slice(1).join('：'); }); }
+    // 施術録（保険・自賠責・労災の方）：今日の記録 → 前回の記録 の順で、最初から入れておく
+    if (I && !F.inj) {
+      const parse = (t) => { const o = {}; String(t || '').split('／').forEach((x) => { const a = x.split('｜'); if (a[0]) o[a[0]] = { tx: (a[1] || '').split('・').filter(Boolean), find: a[2] || '' }; }); return o; };
+      const today = parse(R0.parts), lastp = parse(I.lastParts);
+      F.inj = (I.injuries || []).filter((x) => !x.result || x.resultDate === ymdNow()).map((x) => ({ id: x.id, name: x.name, tx: (today[x.name] || lastp[x.name] || { tx: [] }).tx.slice(), find: today[x.name] ? today[x.name].find : '', lastFind: lastp[x.name] ? lastp[x.name].find : '', end: x.result && x.resultDate === ymdNow() ? x.result : '' }));
+      F.staff = R0.staff || getStaff() || I.lastStaff || '';
+      F.guide2 = R0.guide2 ? R0.guide2.split('・') : [];
+      F.qual = R0.qual || '';
+      F.explain = R0.explain ? R0.explain.split('・') : [];
+      F.reason = R0.reason || I.lastReason || '';
+    }
+    const memo0 = keep ? keep.memo : ((PHASE === 'post' ? (p.post && p.post.memo) : (p.done && p.done.memo)) || '');
+    // v2.23（2026-12-20）：つらい動きが未登録の方は、評価ナビの動診で選んだ動き（症状記録の「検査」）を入れておく
+    if (!p.motions.some(Boolean)) { const ev0 = evMoves(p); if (ev0.length) p.motions = [0, 1, 2].map((i) => (ev0[i] ? ev0[i].lab : '')); }
+    const anyMotion = p.motions.some(Boolean);
+    const motion = (k, i) => {
+      const lab = p.motions[i] || '';
+      const was = PHASE === 'post' ? (pre && pre.acts ? pre.acts[i] : null) : (last && last.acts ? last.acts[i] : null);
+      // v2.25：入っている動きだけ出す。空の欄は1つずつ「＋ ほかの動きも記録する」で開く（何も入っていない方は1つだけ開いておく）
+      const firstEmpty = [0, 1, 2].find((j) => !p.motions[j]);
+      const inner = motionInner(k, i, lab, was);
+      if (lab) return `<div class="motion" id="mv${k}">${inner}</div>`;
+      if (i === firstEmpty && !anyMotion) return `<div class="motion" id="mv${k}">${inner}</div>`;
+      if (i === (anyMotion ? firstEmpty : firstEmpty + 1)) return `<button type="button" class="link" style="margin-top:10px" data-open="mv${k}">＋ ほかの動きも記録する（違う動きで痛いとき）</button><div class="motion" id="mv${k}" hidden>${inner}</div>`;
+      return `<div class="motion" id="mv${k}" hidden data-more="1">${inner}</div>`;
+    };
+    const motionInner = (k, i, lab, was) => `
+        <div class="mname"><b>${lab ? esc(lab) : `つらい動き${'ABC'[i]}（部位と動きを選ぶ・書く）`}</b>${lab ? `<button type="button" class="link" data-edit="${k}">変える</button>` : ''}</div>
+        <div id="sel${k}" ${lab ? 'hidden' : ''}>${motionSelect(k, lab)}</div>
+        ${nums(k, F[k], has(was) ? was : null)}<div class="ends"><span>0＝まったくできない</span><span>10＝ケガの前と同じ</span></div>
+        ${has(was) ? `<p class="hint">枠の数字＝${PHASE === 'post' ? '今日の施術前' : '前回'}（${esc(was)}）</p>` : ''}
+        ${(() => { const e = lab ? evMoves(p).find((x) => x.lab === lab) : null; return e && !/^[\s—\-ー]*$/.test(e.val) ? `<p class="hint">評価のとき（評価ナビ${p.ev && p.ev.date ? '・' + esc(p.ev.date) : ''}）：${esc(e.val)}</p>` : ''; })()}`;
+    const cat = effCat(p);
+    const cats = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px"><span class="hint" style="margin:0">今日の区分</span>
+        <div class="opts sm" id="cats">${CATS.map((c) => `<button type="button" data-cat="${c}" class="${cat === c ? 'on' : ''}">${c}</button>`).join('')}</div>
+        ${I && p.mixed ? '<span class="tag blue">自費の施術も併用</span>' : ''}
+        ${!p.catSel && !(p.done && p.done.cat) && evCatOf(p) ? `<span class="hint" style="margin:0">評価ナビで確定した区分です</span>` : ''}</div>`;
+    const tabs = cats + `<div class="opts two" id="phase" style="margin:0 0 4px">
+        <button type="button" data-ph="pre" class="${PHASE === 'pre' ? 'on' : ''}">施術前${p.done ? '（記録済み）' : ''}</button>
+        <button type="button" data-ph="post" class="${PHASE === 'post' ? 'on' : ''}">施術後${p.post ? '（記録済み）' : ''}</button></div>`;
+    const lastPain = last && has(last.pain) ? last.pain : null;
+    let i = 0;
+    const detail = p.due ? fuBox(p) : '';
+    const noPre = PHASE === 'pre' && evToday(p) && !p.done && !p.forcePre;   // v2.32
+    const body = noPre ? `
+        <div class="warn" style="margin-top:12px;background:var(--blue2)"><p class="h" style="color:var(--blue);margin:0">今日、評価ナビで評価しました（${esc(p.ev.date)}）</p>
+          <p class="sub" style="color:var(--fg)">今日の痛み・つらい動き・検査は、評価ナビの記録に入っています。施術前の記録はいりません（同じことを2回聞かない）。施術が終わったら「施術後」を記録してください。</p>
+          <button type="button" class="btn sub" id="toPost" style="margin-top:8px">施術後を記録する</button>
+          <button type="button" class="link" id="forcePre" style="margin-top:8px">それでも施術前を記録する</button></div>
+        ${I ? preInj(p) : ''}` : PHASE === 'pre' ? `
+        ${secH('聞く', '問診')}
+        ${qn(++i, '今の痛みを0〜10で言うと？', '患者さんに答えてもらう')}
+        ${nums('pain', F.pain, lastPain)}<div class="ends"><span>0＝痛みなし</span><span>10＝考えられる最も強い痛み</span></div>
+        ${has(lastPain) ? `<p class="hint">枠の数字＝前回（${esc(lastPain)}）</p>` : ''}
+
+        ${last ? `${qn(++i, '前回の施術のあと、体の調子はどうですか？')}
+        <div class="opts" data-name="groc">${GROC.map((g) => `<button type="button" data-v="${g}" class="${F.groc === g ? 'on' : ''}">${g}</button>`).join('')}</div>` : ''}
+
+        ${qn(++i, last ? '前回のあと、新しく気になることはありますか？' : '今日、ほかに気になることはありますか？', '当てはまるものを押す')}
+        <div class="opts" id="signs"><button type="button" data-s="" class="${F.signs.length ? '' : 'on'}">なし</button>${SIGNS.map((s) => `<button type="button" data-s="${esc(s)}" class="${F.signs.indexOf(s) >= 0 ? 'on red' : ''}">${esc(s)}</button>`).join('')}</div>
+        <textarea class="note" id="signNote" maxlength="150" placeholder="くわしく（任意）：右足のしびれが3日前から など" ${F.signs.length ? '' : 'hidden'}>${esc(keep ? keep.signText : signText0)}</textarea>
+
+        ${vpBox(p)}
+        ${secH('動かす', '動診', 'つらい動きの点数が動診になります（もう一度動かさなくてよい）')}
+        ${qn(++i, 'つらい動きは、どのくらいできますか？', '空欄は記録しません')}
+        ${motion('a', 0)}${motion('b', 1)}${motion('c', 2)}
+        ${testBox(p)}
+        ${I ? preInj(p) : ''}
+        ${detail}
+        ${qn(++i, 'ひとことメモ', '任意・次回の状態まとめに出ます')}
+        <input type="text" id="memo" maxlength="200" value="${esc(memo0)}" placeholder="例：週末にゴルフ予定／デスクワークが増えた">` : `
+        ${pre ? `<p class="hint" style="margin-top:12px">今日の施術前：痛み <b>${esc(pre.pain)}</b></p>` : (p.isNew || evToday(p) ? '<p class="sub">今日、評価ナビで評価した方です（初めて・久しぶりの方も）。痛み・つらい動作は問診票と評価ナビで記録済みなので、ここでは施術のあとの痛みと施術録（施術者・部位ごとの施術・初検時の説明）を入れます。</p>' : '<p class="sub">施術前の記録がまだありません（施術後だけでも記録できます）。</p>')}
+        ${qn(++i, '施術のあと、今の痛みを0〜10で言うと？', '患者さんに答えてもらう')}
+        ${nums('pain', F.pain, pre ? pre.pain : null)}<div class="ends"><span>0＝痛みなし</span><span>10＝考えられる最も強い痛み</span></div>
+
+        ${I ? recSection(p) + selfSection(p, true) : selfSection(p, false)}
+
+        ${qn(++i, 'ひとことメモ', '任意')}
+        <input type="text" id="memo" maxlength="200" value="${esc(memo0)}" placeholder="例：右の腰方形筋の張りが強い／次回は運動を見直す">
+
+        <details style="margin-top:14px"${(p.post && p.post.acts && p.post.acts.some(has)) ? ' open' : ''}><summary class="sub" style="cursor:pointer">施術後のつらい動きも記録する（任意）</summary>
+        ${motion('a', 0)}${motion('b', 1)}${motion('c', 2)}</details>
+        <p class="hint" style="margin-top:10px">施術直後の変化は一時的なことも多いので、通院の目安とグラフは施術前の値で見ています。</p>`;
+    VIEW = 'form';
+    openSave(p, PHASE);
+    $app.innerHTML = `${demoBar()}<header><button class="back" id="back">← 一覧へ</button><span class="date">${esc(LIST.date)}</span></header>
+      ${summary(p)}
+      ${(() => { const o = todoOf(p); return o && o.noEval ? `<section class="card" style="border:2px solid var(--red);background:var(--red2)"><p class="h" style="color:var(--red);margin:0">評価ナビでの評価がまだです</p>
+        <p class="sub" style="color:var(--fg)">前から通っている方ですが、評価ナビの評価の記録がありません。評価すると、見立て・検査が上のまとめと今日の確認テストに入ります。</p>
+        <button type="button" class="btn" id="evGoBtn" style="margin-top:8px">評価ナビで評価する</button></section>` : ''; })()}
+      <section class="card">
+        ${p.linked === false ? (p.autoNew && !p.showPick ? `<div class="warn" style="margin:0 0 12px;background:var(--surface2)"><p class="sub" style="margin:0;color:var(--fg)">この方はまだ会員番号がありません。保存すると会員番号を自動でつけます（前から来ている方でも、このままで大丈夫です）。</p>
+          <button type="button" class="link" id="showPick" style="margin-top:4px">名前の書き方が違う会員がいるときは、一覧から選ぶ</button></div>` : memberPicker(p)) : ''}
+        ${p.noBook ? '<div class="warn" style="margin:0 0 12px;background:var(--accent2)"><p class="sub" style="margin:0;color:var(--fg)">この方の今日の予約は台帳にありません。記録は「経過の記録」に入ります（予約台帳はさわりません）。来院済みや予約は、台帳で入れてください。</p></div>' : ''}
+        ${tabs}
+        ${body}
+        <p class="err" id="err" hidden></p>
+        <button class="btn ${PHASE === 'post' ? 'blue' : ''}" id="save" ${noPre ? 'hidden' : ''}>${(PHASE === 'post' ? p.post : p.done) ? '記録を直す' : (PHASE === 'post' ? '施術後を記録する' : '施術前を記録する')}</button>
+      </section>`;
+    document.querySelectorAll('#phase button').forEach((b) => { b.onclick = () => formView(p, b.dataset.ph); });
+    document.getElementById('back').onclick = goBack;
+    const cb = document.getElementById('chartBtn'); if (cb) cb.onclick = () => chartView(p);
+    bindBook(p);
+    const tp = document.getElementById('toPost'); if (tp) tp.onclick = () => formView(p, 'post', undefined, true);
+    const fp = document.getElementById('forcePre'); if (fp) fp.onclick = () => { p.forcePre = true; formView(p, 'pre', undefined, true); };
+    const eg = document.getElementById('evGoBtn'); if (eg) eg.onclick = () => evGo(Object.assign({}, todoOf(p), { pid: p.pid || (todoOf(p) || {}).pid || '', mno: p.mno || (todoOf(p) || {}).mno || '', name: p.name }));
+    const sp = document.getElementById('showPick'); if (sp) sp.onclick = () => { p.showPick = true; formView(p, PHASE); };
+    if (I && PHASE === 'post') bindRec(p);
+    document.querySelectorAll('#cats [data-cat]').forEach((b) => { b.onclick = () => { if (b.dataset.cat === effCat(p)) return; const snap = snapNow(); p.catSel = b.dataset.cat; formView(p, PHASE, snap); }; });
+    bindSelf(); bindFu();
+    if (PHASE === 'pre') bindTests(p);
+    if (I && PHASE === 'pre') bindPreInj(p);
+    $app.querySelectorAll('[data-name]').forEach((box) => {
+      box.querySelectorAll('button').forEach((b) => {
+        b.onclick = () => {
+          const k = box.dataset.name, v = b.dataset.v;
+          if (/^l\d$/.test(k)) {   // 生活への影響
+            const j = Number(k.slice(1)), cur = Number(v);
+            F.life[j] = F.life[j] === cur ? null : cur;
+            box.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === String(F.life[j])));
+            return;
+          }
+          const cur = k === 'groc' ? v : Number(v);
+          F[k] = (F[k] === cur && k !== 'pain') ? null : cur;   // 動作と「前回のあと」は、もう一度押すと外せる
+          if (PHASE === 'pre') setTimeout(refreshHeal, 0);
+          box.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === String(F[k])));
+        };
+      });
+    });
+    const sg = document.getElementById('signs');
+    if (sg) sg.querySelectorAll('button').forEach((b) => {
+      b.onclick = () => {
+        const s = b.dataset.s;
+        if (!s) F.signs = []; else F.signs = F.signs.indexOf(s) >= 0 ? F.signs.filter((x) => x !== s) : F.signs.concat([s]);
+        sg.querySelectorAll('button').forEach((x) => { const on = x.dataset.s ? F.signs.indexOf(x.dataset.s) >= 0 : !F.signs.length; x.classList.toggle('on', on); x.classList.toggle('red', on && !!x.dataset.s); });
+        const t = document.getElementById('signNote'); t.hidden = !F.signs.length;
+        const tb = document.getElementById('testBox'); if (tb) { tb.outerHTML = testBox(CUR); bindTests(CUR); }   // 神経のチェック・新しく痛いところを出す
+      };
+    });
+    const tx = document.getElementById('tx');
+    if (tx) tx.querySelectorAll('button').forEach((b) => {
+      b.onclick = () => { const t = b.dataset.t; F.tx = F.tx.indexOf(t) >= 0 ? F.tx.filter((x) => x !== t) : F.tx.concat([t]); b.classList.toggle('on', F.tx.indexOf(t) >= 0); };
+    });
+    const bindOpen = () => document.querySelectorAll('[data-open]').forEach((b) => { b.onclick = () => {
+      const el = document.getElementById(b.dataset.open); el.hidden = false; b.remove();
+      // 次の空いている欄に「＋ ほかの動きも記録する」を出す（3つまで）
+      let nx = el.nextElementSibling; while (nx && !(nx.classList && nx.classList.contains('motion'))) nx = nx.nextElementSibling;
+      if (nx && nx.dataset.more === '1') { nx.dataset.more = ''; nx.insertAdjacentHTML('beforebegin', `<button type="button" class="link" style="margin-top:10px" data-open="${nx.id}">＋ ほかの動きも記録する（違う動きで痛いとき）</button>`); bindOpen(); }
+    }; });
+    bindOpen();
+    document.querySelectorAll('[data-edit]').forEach((b) => { b.onclick = () => { document.getElementById('sel' + b.dataset.edit).hidden = false; b.remove(); }; });
+    document.getElementById('save').onclick = save;
+    document.querySelectorAll('select.part').forEach((sel) => { sel.onchange = () => { document.getElementById('m' + sel.dataset.k).innerHTML = moveOpts(sel.value, ''); }; });
+    const ms = document.getElementById('msearch');
+    if (ms) {
+      const draw = () => { document.getElementById('mlist').innerHTML = memberRows(ms.value); bindPick(); };
+      ms.oninput = draw; draw();
+    }
+  }
+
+  // 入れていた内容を残したまま描き直すための控え
+  function snapNow() { return { phase: PHASE, F: F, memo: (document.getElementById('memo') || {}).value || '', signText: (document.getElementById('signNote') || {}).value || '', labels: ['a', 'b', 'c'].map(labelOf) }; }
+
+  // ===== 自費の記録（施術後）：施術内容・施術者・次回の提案。保険などとの併用のときは「併用した自費の施術」だけ =====
+  // v2.34：施術・指導の「その他」（ボタンにないものを書く）。記録には「その他：〇〇」で入る
+  const OTH = /^その他：/;
+  const otherOf = (arr) => String(((arr || []).find((x) => OTH.test(x)) || '')).replace(OTH, '');
+  const setOther = (arr, v) => (arr || []).filter((x) => !OTH.test(x)).concat(String(v || '').trim() ? ['その他：' + String(v).trim().replace(/[・｜／\r\n]/g, '、').slice(0, 60)] : []);
+  const otherInput = (key, arr, ph) => `<input type="text" data-other="${key}" value="${esc(otherOf(arr))}" maxlength="60" placeholder="${ph || 'その他（ボタンにないものを書く）'}" style="margin-top:6px">`;
+  function bindOther() {
+    $app.querySelectorAll('[data-other]').forEach((x) => { x.oninput = () => {
+      const k = x.dataset.other;
+      if (/^tx\d+$/.test(k)) { const it = F.inj[Number(k.slice(2))]; if (it) it.tx = setOther(it.tx, x.value); }
+      else if (k === 'guide2') F.guide2 = setOther(F.guide2, x.value);
+      else if (k === 'stx') F.selfTx = setOther(F.selfTx, x.value);
+    }; });
+  }
+  function selfSection(p, mixed) {
+    const chip = (g, v, on) => `<button type="button" data-sg="${g}" data-v="${esc(v)}" class="${on ? 'on' : ''}">${esc(v)}</button>`;
+    if (mixed) {
+      if (!p.mixed && !F.selfTx.length && !p.showSelf) return `<button type="button" class="link" id="showSelf" style="margin-top:12px">＋ 自費の施術もした（併用）</button>`;
+      return `<div class="rec" style="border-color:var(--blue)"><p class="h" style="margin:0;color:var(--blue)">併用した自費の施術<small style="font-weight:400;color:var(--sub)">（保険の施術録とは分けて残します）</small></p>
+        <div class="opts sm" style="margin-top:6px">${SELF_TX.map((t) => chip('stx', t, F.selfTx.indexOf(t) >= 0)).join('')}</div>${otherInput('stx', F.selfTx, 'その他の自費の施術（書く）')}</div>`;
+    }
+    return `<div class="rec" style="border-color:var(--blue)"><p class="h" style="margin:0;color:var(--blue)">自費の記録</p>
+      <p class="q">今日の施術内容<small>${(p.post && p.post.tx) ? '' : (p.last && p.last.tx ? '前回と同じものを選んであります' : '当てはまるものを押す')}</small></p>
+      <div class="opts sm">${SELF_TX.map((t) => chip('stx', t, F.selfTx.indexOf(t) >= 0)).join('')}</div>
+      ${otherInput('stx', F.selfTx, 'その他の施術（ボタンにないものを書く）')}
+      <p class="q">施術者<small>任意（この端末が覚えます）</small></p>
+      ${STAFF.length ? `<div class="opts sm">${STAFF.map((t) => chip('sstaff', t, (F.staff || getStaff()) === t)).join('')}</div>` : `<input type="text" id="sstaff" value="${esc(F.staff || getStaff())}" placeholder="施術した人の名前">`}
+      <p class="q">次回の提案<small>${p.lastNext ? '前回（' + esc(p.lastNext.d) + '）：' + esc(p.lastNext.text) : '任意'}</small></p>
+      <div class="opts sm">${NEXT.map((t) => chip('next', t, String(F.nextp || '').split('・').indexOf(t) >= 0)).join('')}</div></div>`;
+  }
+  function bindSelf() {
+    $app.querySelectorAll('[data-sg]').forEach((b) => {
+      b.onclick = () => {
+        const g = b.dataset.sg, v = b.dataset.v;
+        if (g === 'stx') { F.selfTx = F.selfTx.indexOf(v) >= 0 ? F.selfTx.filter((x) => x !== v) : F.selfTx.concat([v]); b.classList.toggle('on', F.selfTx.indexOf(v) >= 0); return; }
+        if (g === 'sstaff') { F.staff = F.staff === v ? '' : v; b.parentNode.querySelectorAll('[data-sg]').forEach((y) => y.classList.toggle('on', y.dataset.v === F.staff)); return; }
+        if (g === 'next') { const a = String(F.nextp || '').split('・').filter(Boolean); F.nextp = (a.indexOf(v) >= 0 ? a.filter((x) => x !== v) : a.concat([v])).join('・'); b.classList.toggle('on', F.nextp.split('・').indexOf(v) >= 0); }
+      };
+    });
+    bindOther();
+    const ss = document.getElementById('sstaff'); if (ss) ss.oninput = () => { F.staff = ss.value.trim(); };
+    const sh = document.getElementById('showSelf'); if (sh) sh.onclick = () => { const snap = snapNow(); CUR.showSelf = true; formView(CUR, PHASE, snap); };
+  }
+
+  // ===== 追い問診（少し詳しく聞く日）v2.35：①今の症状をくわしく ②どうなりたいか ③区分ごとの質問 ④生活への影響 → 次のメニューの候補 =====
+  // 型：'num'（0〜10）／配列（1つ選ぶ）／{ m: 配列 }（いくつでも）／'text'（書く）
+  const FU_SYM = [
+    ['困りごと', 'いちばん困っている感じは？（いくつでも）', { m: ['痛み', 'しびれ', 'こり・はり', 'だるさ・重さ', '動かしにくさ', '不安定感・ぐらつき', '頭痛・目の疲れ', '冷え', '寝つきが悪い・自律神経の乱れ', 'お腹の張り・便秘'] }],
+    ['つらい時間', 'つらくなりやすいのは、いつですか？（いくつでも）', { m: ['朝起きたとき', '動き始め', '長く座ったあと', '立ちっぱなし', '夕方〜夜', '寝ているとき', '一日中'] }],
+    ['つらい動き', 'つらくなる動き・場面は？（いくつでも）', { m: ['座る・立つ', '歩く・階段', '前かがみ', '反る', '振り向く・上を向く', '腕を上げる', '物を持つ', '寝返り', '運動・スポーツ'] }],
+    ['効果の続き', '施術で楽になった状態は、どのくらい続きますか？', ['その日だけ', '2〜3日', '1週間くらい', '次の来院まで', '楽にならない']],
+    ['くり返し', '同じような症状は、前にもありましたか？', ['今回がはじめて', '年に1〜2回', '何度もくり返している']],
+    ['症状メモ', '症状で気づいたこと（例：右に振り向くと首の付け根が痛む）', 'text']
+  ];
+  const FU_GOAL = [
+    ['なりたい姿', 'これから、どうなりたいですか？（いくつでも）', { m: ['痛みをなくしたい', '仕事・家事を楽にしたい', 'スポーツ・趣味を思いきりしたい', 'くり返さない体にしたい', '姿勢をよくしたい', '体力・持久力をつけたい', '年齢に負けない体を保ちたい'] }],
+    ['やりたいこと', 'いちばんやりたいこと・できるようになりたいこと（例：ゴルフで1ラウンド回る／孫を抱っこする）', 'text'],
+    ['いつまでに', 'いつまでに、そうなりたいですか？', ['2週間以内', '1か月くらい', '3か月くらい', '決まった日がある', '特になし']],
+    ['家でできる時間', '家でできる運動・セルフケアの時間は？', ['毎日10分できる', '週2〜3回なら', 'なかなか難しい']]
+  ];
+  const fuArr = (v) => String(v || '').split('、').filter(Boolean);
+  const fuHas = (k, v) => fuArr(F.fu[k]).indexOf(v) >= 0;
+  // 院のメニュー（料金表 2026-12 の版：食事指導なし・月額は2つ）。config.js の fuMenus で院ごとに変えられる
+  const MN = Object.assign({
+    basic: ['基本施術', '3回目以降 1,500円'],
+    zenshin: ['全身ケアコース', '3回目以降 3,700円（全身骨格矯正つき）'],
+    recovery: ['リカバリーコース', '3回目以降 4,500円（矯正＋楽トレか低酸素）'],
+    add: ['楽トレか低酸素の追加', '＋3,000円'],
+    jiritsu: ['自律神経整体', '保険込み 5,000円／完全自費 5,000円'],
+    zutsu: ['頭痛・眼精疲労整体', '保険込み 3,500円／完全自費 5,000円'],
+    hie: ['冷え性改善整体', '保険込み 3,500円／完全自費 5,000円'],
+    chou: ['腸もみ整体', '保険込み 3,500円／完全自費 5,000円'],
+    pin: ['ピンポイント痛みケア', '3,500円（15〜20分）'],
+    total: ['全身トータルケア', '5,500円（30〜40分）'],
+    prem: ['全身プレミアムケア', '8,800円（60〜75分・楽トレか低酸素つき・これからの計画づくり）'],
+    m1: ['月額：施術＋楽トレor低酸素', '月4回 15,000円〜（12か月契約がおすすめ）'],
+    m2: ['月額：施術＋楽トレ＋低酸素', '月4回 25,000円〜（候補には出さない。両方を希望された方だけ）'],
+    kaisu: ['回数券：施術＋楽トレor低酸素', '有効期限6か月・途中から月額に切り替えできます'],
+    pre: ['プリペイドカード', '10,000円で10,500円分〜・自費のメニューに使える']
+  }, CFG.fuMenus || {});
+  const sugKey = (t) => String(t).replace(/・/g, '、');   // 次回の提案は「・」で区切るので、名前の「・」は「、」にして残す
+  // 答えから「次のメニューの候補」を出す（院の目安。最後に決めるのは担当者と患者さん）
+  function fuSuggest(p) {
+    const cat = effCat(p), f = F.fu, out = [], ins = cat !== '自費';
+    const now = String(((p.sum && p.sum.menu) || '') + ' ' + ((p.sum && p.sum.plan) || ''));
+    const student = /学生/.test(now);
+    const add = (id, why, say, o) => {
+      o = o || {}; const m = MN[id], t = m ? m[0] : id;
+      if (m && (now.indexOf(t) >= 0 || now.indexOf(t.replace(/^全身/, '')) >= 0) && !o.keep) return;   // 今と同じメニューは出さない
+      if (out.some((x) => x.t === t)) { const x = out.find((y) => y.t === t); if (x.why.indexOf(why) < 0) x.why += '／' + why; return; }
+      out.push({ t: t, key: sugKey(t + (o.note ? '（' + o.note + '）' : '')), note: o.note || '', price: m ? (student && /円/.test(m[1]) ? '学生は料金表を見てください' : m[1]) : '', why: why, say: say, warn: !!o.warn, later: !!o.later });
+    };
+    const H = (k, v) => fuHas(k, v), gl = f['全体の変化'] || '', eff = f['効果の続き'] || '', rep = f['くり返し'] || '';
+    const wantMuscle = H('なりたい姿', '年齢に負けない体を保ちたい') || H('なりたい姿', 'くり返さない体にしたい') || /くり返し|年に/.test(rep) || f['家でできる時間'] === 'なかなか難しい';
+    const wantStamina = H('なりたい姿', '体力・持久力をつけたい') || H('なりたい姿', 'スポーツ・趣味を思いきりしたい');
+    // 月額はふだん「施術＋楽トレor低酸素」。どちらを選ぶかだけ出す（楽トレ＋低酸素の両方のプランは、本人が両方を希望したときに担当者が案内）
+    const m1Note = wantStamina && !wantMuscle ? '低酸素を選ぶ' : wantMuscle && !wantStamina ? '楽トレを選ぶ' : wantMuscle && wantStamina ? '楽トレか低酸素を選ぶ' : '';
+    // 気をつけること（先に確かめる）
+    if (/悪くなった/.test(gl) || eff === '楽にならない') add('評価ナビで評価し直す', '「' + (/悪くなった/.test(gl) ? gl : eff) + '」', '今のやり方で合っているか、もう一度くわしく確かめさせてください。', { warn: true });
+    if (H('困りごと', 'しびれ')) add('しびれ（神経）の確認', 'しびれがある。強くなる・広がるときは医療機関へ', 'しびれは神経の確認が大事なので、今日もう一度チェックしますね。', { warn: true });
+    // 通い方
+    if (eff === 'その日だけ' || eff === '2〜3日') add('集中して通う（間隔を詰める）', '楽な状態が' + eff + 'しか続かない', '楽な状態が続く時間をのばすために、しばらく間隔を詰めて体に覚えさせましょう。');
+    if ((eff === '1週間くらい' || eff === '次の来院まで') && /良くなった/.test(gl)) add('間隔をあける', '楽な状態が' + eff + '続き、全体も良くなっている', '良い状態が続くようになってきたので、少し間隔をあけて様子を見ましょう。');
+    // 症状に合わせたメニュー（症状別）
+    if (H('困りごと', '頭痛・目の疲れ')) add('zutsu', '頭痛・目の疲れがある', '首まわりと目の疲れをいっしょにゆるめる施術があります。');
+    if (H('困りごと', '冷え')) add('hie', '冷えがある', '血のめぐりを良くして、冷えにくい体にしていく施術があります。');
+    if (H('困りごと', '寝つきが悪い・自律神経の乱れ')) add('jiritsu', '寝つきが悪い・自律神経の乱れ', '体の緊張をゆるめて、眠りやすい状態をつくる施術があります。');
+    if (H('困りごと', 'お腹の張り・便秘')) add('chou', 'お腹の張り・便秘', 'お腹まわりをゆるめる腸もみの施術もあります。');
+    if (ins) {
+      // 保険で施術中：ケガの施術に、全身の矯正・トレーニングを足すコース
+      if (H('なりたい姿', '姿勢をよくしたい') || H('つらい時間', '長く座ったあと') || H('困りごと', 'こり・はり')) add('zenshin', [H('なりたい姿', '姿勢をよくしたい') && '「姿勢をよくしたい」', H('つらい時間', '長く座ったあと') && '長く座ったあとにつらい', H('困りごと', 'こり・はり') && 'こり・はり'].filter(Boolean).join('／'), '痛いところだけでなく、全身の骨格を整えると負担がかかりにくくなります。');
+      if (wantMuscle || wantStamina) add('recovery', [wantMuscle && '筋力をつけたい（くり返す・年齢・家で運動が難しい）', wantStamina && '体力をつけたい・スポーツ'].filter(Boolean).join('／'), wantStamina && !wantMuscle ? '矯正に、体力づくりの低酸素トレーニングを足したコースです。' : '矯正に、寝たまま深い筋肉を鍛える楽トレを足したコースです。くり返しにくい体をつくります。', { note: wantStamina && !wantMuscle ? '低酸素を選ぶ' : '楽トレを選ぶ' });
+      if (now.indexOf(MN.zenshin[0]) >= 0 && (wantMuscle || wantStamina)) add('add', '全身ケアコースに足すだけでもできる', 'まずは1回、追加で試してみませんか？');
+      // 保険が一区切りしたら（治ったあと）
+      const keep = /再発予防|体づくり/.test(f['これから'] || '') || wantMuscle || wantStamina;
+      if (keep) add('m1', [f['これから'] && '「' + f['これから'] + '」', wantMuscle && '筋力', wantStamina && '体力'].filter(Boolean).join('／'), '治ったあとも良い状態を保てるように、月4回の月額プランで続けられます。', { later: true, note: m1Note });
+      if (H('なりたい姿', 'スポーツ・趣味を思いきりしたい')) add('prem', 'スポーツ・趣味を思いきりしたい', (f['やりたいこと'] ? '『' + f['やりたいこと'] + '』' : 'やりたいこと') + 'に向けて、体の動きと筋力を測って計画を立てましょう。', { later: true });
+      if (f['これから'] === '卒業したい') add('pre', '「卒業したい」', '気になったときに使えるプリペイドカードもあります。', { later: true });
+    } else {
+      // 自費
+      const whole = H('なりたい姿', '姿勢をよくしたい') || H('つらい時間', '長く座ったあと') || H('困りごと', 'こり・はり') || H('困りごと', 'だるさ・重さ');
+      if (whole) add('total', '全身の不調（姿勢・座ったあと・こり・だるさ）', '全身を整えると、つらさが出にくくなります。');
+      else if (H('困りごと', '痛み') && !wantMuscle && !wantStamina) add('pin', '痛いところを集中して', '今いちばんつらいところを、短い時間で集中して施術します。');
+      if (wantStamina || H('なりたい姿', 'スポーツ・趣味を思いきりしたい')) add('prem', '体力・スポーツ', (f['やりたいこと'] ? '『' + f['やりたいこと'] + '』' : 'やりたいこと') + 'に向けて、体の動きと筋力を測って計画を立てましょう。');
+      if (wantMuscle || wantStamina || f['これからの通い方'] === '今のペースで続けたい' || f['これからの通い方'] === '回数券・月額を知りたい') add('m1', [wantMuscle && '筋力', wantStamina && '体力', f['これからの通い方'] && '「' + f['これからの通い方'] + '」'].filter(Boolean).join('／'), '月4回の月額プランなら、1回あたりがお得で、続けやすくなります。', { note: m1Note });
+      if (f['いつまでに'] === '2週間以内' || f['いつまでに'] === '1か月くらい' || f['いつまでに'] === '決まった日がある' || f['これからの通い方'] === '回数券・月額を知りたい') add('kaisu', f['いつまでに'] ? '「' + f['いつまでに'] + '」に合わせて通いたい' : '「回数券・月額を知りたい」', f['いつまでに'] ? '期限までの回数を決めて、回数券で進めましょう。' : 'まずは回数券で続けてみて、途中から月額に切り替えることもできます。');
+      if (f['これからの通い方'] === '間隔をあけたい' || f['これからの通い方'] === '卒業・様子見') add('pre', '「' + f['これからの通い方'] + '」', '自分のペースで使えるプリペイドカードもあります。');
+    }
+    if (f['家でできる時間'] === '毎日10分できる' || f['家でできる時間'] === '週2〜3回なら') add('自宅の運動メニューを出す', '家で' + f['家でできる時間'], '家でできる運動を、あなた専用の通い方に載せておきますね。');
+    return out;
+  }
+  function fuSugBox(p) {
+    const s = fuSuggest(p), cat = effCat(p), on = String(F.nextp || '').split('・');
+    if (!s.length) return `<div class="rec" style="border-color:var(--line);margin-top:14px"><p class="h" style="margin:0;color:var(--fg)">次のメニューの候補</p><p class="hint">上の答えを押すと、ここに今のメニューから候補が出ます。</p></div>`;
+    const row = (x) => { const sel = on.indexOf(x.key) >= 0; return `<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)">
+        <button type="button" data-fusug="${esc(x.key)}" class="btn ${sel ? '' : 'sub'}" style="padding:8px 12px;width:auto;${x.warn && sel ? 'background:var(--accent)' : ''}">${sel ? '✓ ' : ''}${x.warn ? '⚠ ' : ''}${esc(x.t)}${x.note ? `（${esc(x.note)}）` : ''}</button>
+        ${x.price ? `<span class="hint" style="display:inline;margin-left:6px">${esc(x.price)}</span>` : ''}
+        <div class="hint" style="margin:4px 0 0">理由：${esc(x.why)}</div>
+        ${x.say ? `<div style="font-size:14px;margin-top:2px">伝え方：「${esc(x.say)}」</div>` : ''}</div>`; };
+    const nowL = s.filter((x) => !x.later), later = s.filter((x) => x.later);
+    const nowMenu = (p.sum && (p.sum.plan || p.sum.menu)) || '';
+    return `<div class="rec" style="border-color:var(--blue);margin-top:14px"><p class="h" style="margin:0;color:var(--blue)">次のメニューの候補<small style="font-weight:400;color:var(--sub)">（答えから自動。押すと「次回の提案」に残ります）</small></p>
+      ${nowMenu ? `<p class="hint" style="margin:2px 0 0">今のメニュー：${esc(nowMenu)}（同じものは出しません）</p>` : ''}
+      ${nowL.length ? (later.length ? '<p class="q" style="margin:10px 0 0">今から</p>' : '') + nowL.map(row).join('') : ''}
+      ${later.length ? `<p class="q" style="margin:14px 0 0">保険の施術が一区切りしたら（治ったあと）</p>` + later.map(row).join('') : ''}
+      ${cat !== '自費' ? `<p class="hint" style="margin-top:10px">ケガの部位への施術は${esc(cat)}、全身の矯正・トレーニング・症状別の施術は自費として、目的を分けてご案内してください。保険の進め方の目安は3か月で一区切り（料金表「患者様へ」）。</p>` : ''}
+      <details><summary class="hint" style="cursor:pointer">根拠</summary><p class="hint" style="opacity:.8">その人のやりたいこと（動作）を0〜10で追う方法は PSFS（Stratford 1995）、全体の変化は PGIC（Hurst & Bolton 2004）。目標を本人と一緒に決めると、生活の質や自己効力感が上がりやすい（Levack 2015 Cochrane）。腰痛は良くなったあとも1年以内に再発する人が多く（da Silva 2017）、運動（＋教育）は再発を減らす（Steffens 2016 JAMA Intern Med）。メニューと料金は院の料金表（2026年12月の版）。「楽な状態が続く期間」で間隔を決めることと、どのメニューを合わせるかは院の目安です。</p></details></div>`;
+  }
+  function refreshFuSug() { const b = document.getElementById('fuSug'); if (b && CUR) { b.innerHTML = fuSugBox(CUR); bindFuSug(); } }
+  function bindFuSug() {
+    document.querySelectorAll('#fuSug [data-fusug]').forEach((b) => { b.onclick = () => { const a = String(F.nextp || '').split('・').filter(Boolean), v = b.dataset.fusug; F.nextp = (a.indexOf(v) >= 0 ? a.filter((x) => x !== v) : a.concat([v])).join('・'); refreshFuSug(); }; });
+  }
+  function fuBox(p) {
+    const cat = effCat(p), cfg = p.fuCfg;
+    const go = (goalOf(p) || {}).goal;
+    const gq = go && go.act ? [['目標', `「${go.act}」は、今どのくらいできますか？（0＝まったくできない／10＝痛みが出る前と同じ）${go.now !== null && go.now !== undefined ? '　問診のときは ' + go.now : ''}`, 'num']] : [];
+    const goalQ = FU_GOAL.filter((q) => !(q[0] === 'やりたいこと' && go && go.act));
+    const catQ = (FU_Q[cat] || []).filter((q) => !(gq.length && q[0] === '目標の達成'));
+    const item = (q) => {
+      const [key, label, type] = q, cur = F.fu[key];
+      const head = `<p class="q" style="margin-top:12px">${esc(key)}<small>${esc(label)}</small></p>`;
+      if (type === 'num') return head + `<div class="nums" data-fu="${esc(key)}">${Array.from({ length: 11 }, (_, k) => `<button type="button" data-v="${k}" class="${String(cur) === String(k) ? 'on' : ''}">${k}</button>`).join('')}</div>`;
+      if (type === 'text') return `<p class="q" style="margin-top:12px">${esc(key)}<small>任意</small></p><input type="text" data-futx="${esc(key)}" value="${esc(cur || '')}" maxlength="60" placeholder="${esc(label)}">`;
+      const multi = !Array.isArray(type), opts = multi ? type.m : type;
+      return head + `<div class="opts sm" data-fu="${esc(key)}"${multi ? ' data-multi="1"' : ''}>${opts.map((o) => `<button type="button" data-v="${esc(o)}" class="${(multi ? fuArr(cur).indexOf(o) >= 0 : cur === o) ? 'on' : ''}">${esc(o)}</button>`).join('')}</div>`;
+    };
+    const sec = (t, sub) => `<p class="h" style="margin:18px 0 0;font-size:16px;border-bottom:1px solid var(--line);padding-bottom:4px">${t}${sub ? `<small style="font-weight:400;color:var(--sub);margin-left:6px">${sub}</small>` : ''}</p>`;
+    return `<div class="detail"><p class="h" style="margin:0">今日は追い問診の日です（${esc(cat)}）</p>
+      <p class="hint">${cfg ? `${esc(cfg.from)}回目と、そのあと${esc(cfg.every)}回ごと${cfg.days ? `（または${esc(cfg.days)}日たったら）` : ''}に聞きます。` : ''}次のメニューを一緒に決めるための問診です。聞かない問いは空欄のままで大丈夫です。</p>
+      ${p.lastFu ? `<p class="hint">前回の追い問診（${esc(p.lastFu.d)}）：${esc(p.lastFu.text)}</p>` : ''}
+      ${item(['全体の変化', '通い始めてから、全体としてどう変わりましたか？', PGIC])}
+      ${sec('① 今の症状をくわしく')}${FU_SYM.map(item).join('')}
+      ${sec('② どうなりたいか', 'ここが次のメニューの土台です')}${gq.concat(goalQ).map(item).join('')}
+      ${catQ.length ? sec('③ ' + esc(cat) + 'の確認') + catQ.map(item).join('') : ''}
+      ${sec(catQ.length ? '④ 生活への影響' : '③ 生活への影響', 'この1週間、痛みでどのくらい妨げられましたか（0＝妨げなし／10＝完全に妨げられた）')}
+      ${LIFE.map((x, k) => `<p class="hint" style="margin-top:8px">${esc(x[0])}</p>${nums('l' + k, F.life[k])}`).join('')}
+      <div id="fuSug">${fuSugBox(p)}</div></div>`;
+  }
+  function bindFu() {
+    $app.querySelectorAll('[data-fu]').forEach((box) => {
+      box.querySelectorAll('button').forEach((b) => {
+        b.onclick = () => {
+          const k = box.dataset.fu, v = b.dataset.v;
+          if (box.dataset.multi) { const a = fuArr(F.fu[k]); F.fu[k] = (a.indexOf(v) >= 0 ? a.filter((x) => x !== v) : a.concat([v])).join('、') || undefined; box.querySelectorAll('button').forEach((y) => y.classList.toggle('on', fuArr(F.fu[k]).indexOf(y.dataset.v) >= 0)); }
+          else { F.fu[k] = F.fu[k] === v ? undefined : v; box.querySelectorAll('button').forEach((y) => y.classList.toggle('on', y.dataset.v === F.fu[k])); }
+          refreshFuSug();
+        };
+      });
+    });
+    $app.querySelectorAll('[data-futx]').forEach((x) => { x.oninput = () => { const v = x.value.trim().replace(/[／：、・｜\r\n]/g, ' ').slice(0, 60); F.fu[x.dataset.futx] = v || undefined; }; });
+    bindFuSug();
+  }
+
+  // ===== 施術録（保険の方だけ。施術後の画面） =====
+  function recSection(p) {
+    const I = p.ins;
+    const chip = (grp, val, on, cls) => `<button type="button" data-g="${grp}" data-v="${esc(val)}" class="${on ? 'on ' + (cls || '') : ''}">${esc(val)}</button>`;
+    const injs = F.inj.map((x, k) => `<div class="inj"><div class="mname"><b>${esc(x.name)}</b><span class="hint" style="margin:0">${x.end ? '' : ''}</span></div>
+        <div class="opts sm">${PTX.map((t) => chip('tx' + k, t, x.tx.indexOf(t) >= 0)).join('')}</div>
+        ${otherInput('tx' + k, x.tx, 'その他の施術（ボタンにないものを書く：例 テーピング・超音波）')}
+        <input type="text" data-find="${k}" value="${esc(x.find)}" placeholder="所見（例：腫脹軽減・圧痛あり・可動域改善）" style="margin-top:6px">
+        <div class="opts sm" style="margin-top:4px">${FIND.map((t) => `<button type="button" data-addfind="${k}" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+        ${x.lastFind ? `<p class="hint">前回の所見：${esc(x.lastFind)}</p>` : ''}
+        <div class="opts sm" style="margin-top:6px"><span class="hint" style="align-self:center;margin:0 4px 0 0">今日で終える：</span>${['治癒', '中止', '転医'].map((t) => chip('end' + k, t, x.end === t, 'green')).join('')}</div>
+      </div>`).join('');
+    return `<div class="rec"><p class="h" style="margin:0">施術録（${esc(I.label)}）</p>
+      <p class="hint">初検 ${esc(I.first)}（${esc(I.months)}か月目）・今月 ${esc(I.monthCount)}回目</p>
+      ${I.longFreq ? '<p class="err">長期・頻回（初検から5か月超・月10回以上）にあたります。料金の扱いを確かめてください。</p>' : ''}
+      <p class="q">施術者<span class="req">必須</span></p>
+      ${STAFF.length ? `<div class="opts sm" id="staffs">${STAFF.map((t) => chip('staff', t, F.staff === t)).join('')}</div>` : `<input type="text" id="staff" value="${esc(F.staff)}" placeholder="施術した柔道整復師の名前（この端末に残ります）">`}
+      <p class="q">負傷ごとの施術と所見<span class="req">必須</span></p>
+      ${injs || '<p class="err">負傷が登録されていません。下の「負傷を足す」から入れてください。</p>'}
+      <p class="hint">部位を足すときは「施術前」の画面で（患者さんの確認とサインもそこで）。</p>
+      ${I.needQual ? `<p class="q">今月の資格確認<span class="req">月の最初</span></p><div class="opts sm">${QUAL.map((t) => chip('qual', t, F.qual === t)).join('')}</div>` : ''}
+      ${I.needHosp ? `<p class="q">今月の医療機関の受診<span class="req">月の最初</span></p><div class="opts sm">${HOSP.map((t) => chip('hosp', t, F.hosp === t)).join('')}</div><p class="hint">${I.label === '自賠責' ? '自賠責は、医療機関（整形外科など）にも定期的にかかっていると、保険会社とのやりとりがスムーズです。' : '労災は、医師の診察と書類の手続きもあわせて確かめます。'}</p>` : ''}
+      ${I.needExplain ? `<p class="q">初検時の説明<span class="req">初回は必須</span></p><div class="opts sm">${(EXPLAIN_BY[I.label] || EXPLAIN).map((t) => chip('explain', t, F.explain.indexOf(t) >= 0)).join('')}</div><p class="hint">説明したものを押す（施術録に「説明した旨」が残ります）</p>` : ''}
+      ${I.needReason ? `<p class="q">施術を続ける理由<span class="req">初検から3か月超</span></p><input type="text" id="reason" maxlength="200" value="${esc(F.reason)}" placeholder="例：荷重時痛が残り、階段の昇降に支障があるため">` : ''}
+      <p class="q">指導（励行・禁止事項）<small>任意</small></p><div class="opts sm">${GUIDE.map((t) => chip('guide2', t, F.guide2.indexOf(t) >= 0)).join('')}</div>${otherInput('guide2', F.guide2, 'その他の指導（書く）')}
+    </div>`;
+  }
+  function bindRec(p) {
+    bindOther();
+    const toggle = (arr, v) => (arr.indexOf(v) >= 0 ? arr.filter((x) => x !== v) : arr.concat([v]));
+    $app.querySelectorAll('.rec [data-g]').forEach((b) => {
+      b.onclick = () => {
+        const g = b.dataset.g, v = b.dataset.v;
+        if (/^tx\d+$/.test(g)) { const x = F.inj[Number(g.slice(2))]; x.tx = toggle(x.tx, v); b.classList.toggle('on', x.tx.indexOf(v) >= 0); return; }
+        if (/^end\d+$/.test(g)) { const x = F.inj[Number(g.slice(3))]; x.end = x.end === v ? '' : v; b.parentNode.querySelectorAll('[data-g]').forEach((y) => { y.className = y.dataset.v === x.end ? 'on green' : ''; }); return; }
+        if (g === 'staff' || g === 'qual' || g === 'hosp') { F[g] = F[g] === v ? '' : v; b.parentNode.querySelectorAll('[data-g]').forEach((y) => y.classList.toggle('on', y.dataset.v === F[g])); return; }
+        F[g] = toggle(F[g], v); b.classList.toggle('on', F[g].indexOf(v) >= 0);
+      };
+    });
+    $app.querySelectorAll('[data-find]').forEach((x) => { x.oninput = () => { F.inj[Number(x.dataset.find)].find = x.value; }; });
+    $app.querySelectorAll('[data-addfind]').forEach((b) => {
+      b.onclick = () => { const k = Number(b.dataset.addfind), x = F.inj[k], el = $app.querySelector(`[data-find="${k}"]`); x.find = x.find ? (x.find.split('・').indexOf(b.dataset.v) >= 0 ? x.find : x.find + '・' + b.dataset.v) : b.dataset.v; el.value = x.find; };
+    });
+    const sf = document.getElementById('staff'); if (sf) sf.oninput = () => { F.staff = sf.value.trim(); };
+    const rs = document.getElementById('reason'); if (rs) rs.oninput = () => { F.reason = rs.value; };
+  }
+  // 施術前の画面：保険で施術する部位（今の部位を見て、新しく痛めたところがあればここで足す）
+  // v2.27：部位（施術録の書き方）→ 評価ナビの部位
+  const BODY_REG = { '頚部': 'neck', '背部': 'lumbar', '腰部': 'lumbar', '肩関節': 'shoulder', '上腕部': 'shoulder', '肘関節': 'elbow', '前腕部': 'elbow',
+    '手関節': 'elbow', '手指': 'elbow', '股関節': 'hip', '大腿部': 'hip', '膝関節': 'knee', '下腿部': 'knee', '足関節': 'ankle', '足部': 'ankle', '足趾': 'ankle' };
+  const regOfBody = (name) => { const k = Object.keys(BODY_REG).find((b) => String(name || '').indexOf(b) >= 0); return k ? BODY_REG[k] : ''; };
+
+  function preInj(p) {
+    // v2.15：今日で終えた部位（治癒・中止・転医）も今日のうちは出して、継続に戻せるようにする
+    const act = (p.ins.injuries || []).filter((x) => !x.result || x.resultDate === ymdNow());
+    const live = act.filter((x) => !x.result).length;
+    const OUT = ['継続', '治癒', '中止', '転医'];
+    return `<div class="rec" id="preInj"><p class="h" style="margin:0">${esc(p.ins.label)}で施術する部位（${live}部位）</p>
+      ${act.map((x, k) => `<div style="margin-top:8px;padding-top:6px;border-top:1px dashed var(--line)"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>${k + 1}. ${esc(x.name)}</b> <span class="hint" style="margin:0">負傷 ${esc(x.inj || '—')}${x.first ? '・初検 ' + esc(x.first) + (dayNo(x.first) ? '（' + dayNo(x.first) + '日目）' : '') : ''}</span>
+          ${x.fromEval ? '<span class="tag blue">評価ナビから</span>' : ''}<button type="button" class="link" data-fix="${esc(x.id)}">直す</button></div>
+          ${x.needFix ? '<span class="err" style="margin:0;font-size:13px">左右・負傷名・負傷日・原因のどれかがわかりません。「直す」で確かめてください（確かめると転帰も選べます）。</span>'
+            : `<div class="opts sm" style="margin-top:4px"><span class="hint" style="align-self:center;margin:0 4px 0 0">今日の転帰：</span>${OUT.map((o) => `<button type="button" data-out="${esc(x.id)}" data-v="${o}" class="${(x.result || '継続') === o ? 'on' + (o === '継続' ? '' : ' green') : ''}">${o}</button>`).join('')}</div>
+            ${x.result ? `<p class="hint" style="margin:2px 0 0;color:var(--ok)">${esc(x.resultDate || '')} に${esc(x.result)}として施術録の負傷を終えます（まちがえたら「継続」に戻す）</p>` : ''}`}</div>`).join('') || '<p class="err" style="margin:4px 0 0">登録された部位がありません。</p>'}
+      <p class="hint">新しく痛めたところがあれば足します${p.ins.label === '保険' ? '（患者さんの確認とサインをもらいます）' : ''}。</p>
+      <button type="button" class="btn sub" id="injAdd" style="margin-top:8px;padding:10px">＋ 負傷（部位）を足す</button>
+      <div id="injForm"></div></div>`;
+  }
+  function bindPreInj(p) {
+    const b = document.getElementById('injAdd'); if (b) b.onclick = () => injForm(p);
+    document.querySelectorAll('#preInj [data-out]').forEach((y) => { y.onclick = () => setOutcome(p, y.dataset.out, y.dataset.v); });
+    document.querySelectorAll('#preInj [data-fix]').forEach((y) => { y.onclick = () => {
+      const x = (p.ins.injuries || []).find((z) => z.id === y.dataset.fix); if (!x) return;
+      const m = String(x.name).match(new RegExp('^(右|左)?(' + BODY.map((q) => q[0]).join('|') + ')(' + INJN.slice().sort((a, b2) => b2.length - a.length).join('|') + ')?'));
+      injForm(p, { editId: x.id, side: m && m[1] || '', part: m && m[2] || '', kind: m && m[3] || '', inj: x.inj || '', cause: x.cause || '', first: x.first || ymdNow(), doc: x.doc === '応急手当のみ' ? '' : (x.doc || ''), docDate: x.docDate || '', firstAid: x.doc === '応急手当のみ' });
+      document.getElementById('injForm').scrollIntoView({ block: 'start' });
+    }; });
+  }
+  // v2.15：保険の部位の転帰（継続・治癒・中止・転医）をその場で決める。施術録の「負傷（施術録）」の転帰・転帰日に入る
+  function setOutcome(p, id, v) {
+    const x = (p.ins.injuries || []).find((z) => z.id === id); if (!x) return;
+    const res = v === '継続' ? '' : v;
+    if ((x.result || '') === res) return;
+    if (res && !confirm(x.name + ' を「' + res + '」で終えますか？（施術録の負傷の転帰に入ります）')) return;
+    if (x.fromEval) { const nid = 'INJ' + Date.now(); if (F.inj) F.inj.forEach((f) => { if (f.id === x.id) f.id = nid; }); x.id = nid; x.fromEval = false; }
+    x.result = res; x.resultDate = res ? ymdNow() : '';
+    if (F.inj) F.inj.forEach((f) => { if (f.id === x.id) f.end = res; });
+    enqueue({ op: 'inj', mno: p.mno, row: p.row, staff: F.staff || getStaff(), inj: JSON.stringify({ id: x.id, name: x.name, inj: x.inj, cause: x.cause, first: x.first, doc: x.doc === '応急手当のみ' ? '' : x.doc, docDate: x.docDate, firstAid: x.doc === '応急手当のみ', sign: x.sign, result: res, resultDate: x.resultDate }) },
+      p.name + ' 様の' + x.name + '（' + (res || '継続に戻す') + '）');
+    cachePut();
+    const pi = document.getElementById('preInj'); if (pi) { pi.outerHTML = preInj(p); bindPreInj(p); }
+    const sm = document.querySelector('.card.sum'); if (sm) { sm.outerHTML = summary(p); const cb = document.getElementById('chartBtn'); if (cb) cb.onclick = () => chartView(p); bindBook(p); }
+  }
+
+  // 評価ナビから来た部位（直す必要がないもの）を、施術録の負傷に入れる（記録を保存するとき）
+  function persistEval(p) {
+    if (!p || !p.ins) return;
+    (p.ins.injuries || []).forEach((x, k) => {
+      if (!x.fromEval || x.needFix) return;
+      const id = 'INJ' + Date.now() + k;
+      enqueue({ op: 'inj', mno: p.mno, row: p.row, staff: getStaff(), inj: JSON.stringify({ id: id, name: x.name, inj: x.inj, cause: x.cause, first: x.first, doc: x.doc, docDate: x.docDate, sign: x.sign }) }, p.name + ' 様の負傷（' + x.name + '・評価ナビから）');
+      if (F.inj) F.inj.forEach((f) => { if (f.id === x.id) f.id = id; });
+      x.id = id; x.fromEval = false;
+    });
+  }
+
+  // 負傷を足す（部位を選ぶ → 保険の方は患者さんの確認とサイン → 施術録の負傷に入る）
+  function injForm(p, keep) {
+    const box = document.getElementById('injForm');
+    const o = keep || { side: '', part: '', kind: '', inj: '', cause: '', first: ymdNow(), doc: '', docDate: '', firstAid: false };
+    const chip = (g, v, on) => `<button type="button" data-ig="${g}" data-v="${esc(v)}" class="${on ? 'on' : ''}">${esc(v)}</button>`;
+    const bp = BODY.find((x) => x[0] === o.part);
+    const act = (p.ins.injuries || []).filter((x) => !x.result);
+    box.innerHTML = `<div class="injform">
+      <p class="hint" style="margin:0">保険の対象は、けが（急性・亜急性の外傷）だけです。慢性のこり・疲れは自費で施術します。</p>
+      <label>部位</label><div class="opts sm">${BODY.map((x) => chip('part', x[0], o.part === x[0])).join('')}</div>
+      ${bp && bp[1] ? `<label>左右</label><div class="opts sm">${['右', '左'].map((x) => chip('side', x, o.side === x)).join('')}</div>` : ''}
+      <label>負傷名</label><div class="opts sm">${INJN.map((x) => chip('kind', x, o.kind === x)).join('')}</div>
+      <label>負傷日（押すとカレンダーが出ます）</label><input type="date" id="ij_inj" class="dt" value="${toIso(o.inj)}" max="${isoAgo(0)}">
+      <div class="opts sm" style="margin-top:6px">${[['今日', 0], ['昨日', 1], ['おととい', 2], ['3日前', 3]].map((x) => `<button type="button" data-injago="${x[1]}">${x[0]}</button>`).join('')}</div>
+      <label>負傷の原因（いつ・どこで・どうして）</label><input type="text" id="ij_cause" value="${esc(o.cause)}" placeholder="12/8 自宅の階段で踏み外して右足首をひねった">
+      <label>初検日</label><input type="date" id="ij_first" class="dt" value="${toIso(o.first)}" max="${isoAgo(0)}">
+      <div id="ij_doc" ${/骨折|脱臼/.test(o.kind) ? '' : 'hidden'}><label>医師の同意（骨折・不全骨折・脱臼）：医師の名前／同意日</label>
+        <input type="text" id="ij_docn" value="${esc(o.doc)}" placeholder="〇〇整形外科 〇〇医師"><label style="margin-top:6px">同意日</label><input type="date" id="ij_docd" class="dt" value="${toIso(o.docDate)}">
+        <div class="opts sm" style="margin-top:6px"><button type="button" id="ij_fa" class="${o.firstAid ? 'on' : ''}">応急手当のみ（同意はまだ）</button></div></div>
+      ${act.length >= 2 ? '<p class="hint" style="color:var(--red)">この部位で3部位以上になります。3部位目は所定料金の60%、申請書にすべての部位の具体的な負傷の原因を書きます。</p>' : ''}
+      <p class="err" id="ij_err" hidden></p>
+      ${o.editId ? `<div class="opts two"><button type="button" id="ij_ok" class="on">この内容に直す</button><button type="button" id="ij_no">やめる</button></div>`
+        : `<button type="button" class="btn" id="ij_ev" style="margin-top:6px">評価ナビで評価と同意をする</button>
+        <p class="hint" style="margin:2px 0 0">足した部位を評価ナビで評価して、${p.ins.label === '保険' ? '患者さんの確認とサインをもらいます' : '同意を確かめます'}（メニューの提案はしません）。終わると、この画面にもどります（入れた内容はそのまま）。</p>
+        <div class="opts two" style="margin-top:6px"><button type="button" id="ij_ok">${p.ins.label === '保険' ? '評価しないで、ここでサインだけもらう' : '評価しないで足す'}</button><button type="button" id="ij_no">やめる</button></div>`}</div>`;
+    const read = () => { const v = (id) => (document.getElementById(id) ? document.getElementById(id).value.trim() : ''); Object.assign(o, { inj: fromIso(v('ij_inj')), cause: v('ij_cause'), first: fromIso(v('ij_first')), doc: v('ij_docn'), docDate: fromIso(v('ij_docd')) }); };
+    box.querySelectorAll('[data-injago]').forEach((b) => { b.onclick = () => { document.getElementById('ij_inj').value = isoAgo(Number(b.dataset.injago)); }; });
+    box.querySelectorAll('[data-ig]').forEach((b) => { b.onclick = () => { read(); o[b.dataset.ig] = b.dataset.v; if (b.dataset.ig === 'part') o.side = ''; injForm(p, o); }; });
+    const fa = document.getElementById('ij_fa'); if (fa) fa.onclick = () => { read(); o.firstAid = !o.firstAid; injForm(p, o); };
+    document.getElementById('ij_no').onclick = () => { box.innerHTML = ''; };
+    const check = () => {
+      read();
+      const er = document.getElementById('ij_err');
+      const b2 = BODY.find((x) => x[0] === o.part);
+      o.name = (b2 && b2[1] ? o.side : '') + o.part + o.kind;
+      const miss = [!o.part && '部位', b2 && b2[1] && !o.side && '左右', !o.kind && '負傷名', !/^\d{4}\/\d{1,2}\/\d{1,2}$/.test(o.inj) && '負傷日', !o.cause && '負傷の原因',
+        /骨折|脱臼/.test(o.kind) && !o.doc && !o.firstAid && '医師の同意（または応急手当のみ）'].filter(Boolean);
+      if (!miss.length && act.some((x) => x.name === o.name && x.id !== o.editId)) miss.push('（同じ部位がもう登録されています）');
+      if (miss.length) { er.textContent = '足りないもの：' + miss.join('・'); er.hidden = false; return false; }
+      return true;
+    };
+    const ev = document.getElementById('ij_ev'); if (ev) ev.onclick = () => { if (check()) goEval(p, o); };
+    document.getElementById('ij_ok').onclick = () => {
+      if (!check()) return;
+      if (o.editId) return editInjury(p, o);
+      if (p.ins.label === '保険') return signView(p, o);
+      addInjury(p, o, '');
+    };
+  }
+  // ===== v2.27：足した部位は「評価ナビ」で評価と同意（メニュー提案なし）→ 終わったらこの画面にもどって、部位を施術録の負傷に足す =====
+  const ADD_PEND = 'kr_addpend', ADD_RET = 'kr_addret';
+  function goEval(p, o) {
+    const t = 'A' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const snap = { phase: 'pre', F: JSON.parse(JSON.stringify(F)), memo: (document.getElementById('memo') || {}).value || '', signText: (document.getElementById('signNote') || {}).value || '', labels: ['a', 'b', 'c'].map(labelOf) };
+    try {
+      localStorage.removeItem(ADD_RET);
+      localStorage.setItem(ADD_PEND, JSON.stringify({ t: t, day: todayTag(), row: p.row || '', mno: p.mno || '', name: p.name, o: o, snap: snap }));
+    } catch (e) { return alertMsg('この端末に控えを残せませんでした。「評価しないで」の方で足してください。', true); }
+    openSave(p, 'pre');
+    const q = new URLSearchParams({ add: '1', t: t, name: p.name, pid: p.pid || '', part: o.part, side: o.side || '', kind: o.kind, inj: toIso(o.inj), cause: o.cause, cat: p.ins.label, reg: regOfBody(o.part) });
+    if (DEMO) { alertMsg('（見本）評価ナビを開きます。見本では評価ナビの結果は戻りません。'); return; }
+    location.href = 'hyoka.html?' + q.toString();
+  }
+  const addPend = () => { try { const o = JSON.parse(localStorage.getItem(ADD_PEND) || 'null'); return o && o.day === todayTag() ? o : null; } catch (e) { return null; } };
+  const findIn = (list, o) => (o.row ? list.find((x) => String(x.row) === String(o.row)) : null) || (o.mno ? list.find((x) => x.mno && x.mno === o.mno) : null);
+  function resumeAdd(p, pend) {
+    let ret = null; try { ret = JSON.parse(localStorage.getItem(ADD_RET) || 'null'); } catch (e) { ret = null; }
+    try { localStorage.removeItem(ADD_PEND); } catch (e) {}
+    const ok = !!(ret && ret.t === pend.t);
+    if (ok) { try { localStorage.removeItem(ADD_RET); } catch (e) {} }
+    (pend.snap.labels || []).forEach((l, i) => { if (l) p.motions[i] = l; });
+    formView(p, 'pre', pend.snap);
+    if (!ok) { alertMsg('評価ナビから送っていないので、部位はまだ足していません。', true); return; }
+    if (ret.stop) { alertMsg('評価ナビで「医療機関へ」になったので、部位は足していません（評価は記録に残りました）。', true); refreshEvLater(p); return; }
+    if (!p.ins) effIns(p);
+    const o0 = pend.o, done = [];
+    const rows = ret.rows && ret.rows.length ? ret.rows : [{ side: o0.side, part: o0.part, kind: o0.kind, inj: o0.inj, cause: o0.cause }];
+    rows.forEach((r) => {
+      const b = BODY.find((x) => x[0] === r.part);
+      const name = (b && b[1] ? r.side || '' : '') + r.part + r.kind;
+      if ((p.ins.injuries || []).some((x) => !x.result && x.name === name)) return;
+      const same = r.part === o0.part && r.kind === o0.kind;
+      addInjury(p, { name: name, inj: r.inj || o0.inj, cause: r.cause || o0.cause, first: o0.first || ymdNow(), doc: same ? o0.doc : '', docDate: same ? o0.docDate : '', firstAid: same ? o0.firstAid : false }, ret.sign || '');
+      done.push(name);
+    });
+    alertMsg(done.length ? '評価と同意が終わりました：' + done.join('・') + ' を足しました' + (ret.sent ? '' : '（評価ナビの送信待ちがあります）') : '評価が終わりました（同じ部位はもう登録されています）。');
+    const pi = document.getElementById('preInj'); if (pi) pi.scrollIntoView({ block: 'center' });
+    refreshEvLater(p);
+  }
+  // 評価ナビの評価（症状記録）は予約台帳に届くまで少しかかるので、何回か読み直して上のまとめ・確認テストに入れる
+  function refreshEvLater(p) { if (DEMO) return; [6000, 20000, 60000].forEach((ms) => setTimeout(() => refreshEv(p), ms)); }
+  async function refreshEv(p) {
+    let d; try { d = await ask({ op: 'list' }); } catch (e) { return; }
+    if (!d || !d.ok) return;
+    const np = findIn(d.list, p); if (!np) return;
+    const was = JSON.stringify(p.ev || null);
+    p.ev = np.ev; p.lastTests = np.lastTests;
+    if (JSON.stringify(p.ev || null) === was || CUR !== p || VIEW !== 'form') return;
+    const sm = document.querySelector('.card.sum'); if (sm) { sm.outerHTML = summary(p); const cb = document.getElementById('chartBtn'); if (cb) cb.onclick = () => chartView(p); bindBook(p); }
+    if (PHASE === 'pre') {
+      const vb = document.getElementById('vpBox'), tb = document.getElementById('testBox');
+      if (vb) vb.outerHTML = vpBox(p);
+      if (tb) tb.outerHTML = testBox(p);
+      if (vb || tb) bindTests(p);
+    }
+  }
+
+  // 負傷を施術録に足す（送る列へ）
+  function addInjury(p, o, sign) {
+    const rec = { id: 'INJ' + Date.now(), name: o.name, inj: o.inj, cause: o.cause, first: o.first, doc: o.doc, docDate: o.docDate, firstAid: o.firstAid, sign: sign };
+    p.ins.injuries = (p.ins.injuries || []).concat([{ id: rec.id, name: rec.name, inj: rec.inj, cause: rec.cause, first: rec.first, doc: rec.doc || (rec.firstAid ? '応急手当のみ' : ''), docDate: rec.docDate, result: '', resultDate: '', sign: sign }]);
+    F.inj.push({ id: rec.id, name: rec.name, tx: [], find: '', lastFind: '', end: '' });
+    enqueue({ op: 'inj', mno: p.mno, row: p.row, staff: F.staff || getStaff(), inj: JSON.stringify(rec) }, p.name + ' 様の負傷（' + rec.name + '）');
+    cachePut();
+    if (PHASE === 'pre') { const pi = document.getElementById('preInj'); if (pi) { pi.outerHTML = preInj(p); bindPreInj(p); } } else formView2Refresh(p);
+    const sm = document.querySelector('.card.sum');   // 上の「保険で施術中の部位」も描き直す
+    if (sm) { sm.outerHTML = summary(p); const cb = document.getElementById('chartBtn'); if (cb) cb.onclick = () => chartView(p); bindBook(p); }
+  }
+
+  // 負傷を直す（評価ナビから来た部位・入れまちがい。サインはそのまま）
+  function editInjury(p, o) {
+    const x = (p.ins.injuries || []).find((z) => z.id === o.editId); if (!x) return;
+    const id = x.fromEval ? 'INJ' + Date.now() : x.id;
+    Object.assign(x, { id: id, name: o.name, inj: o.inj, cause: o.cause, first: o.first, doc: o.doc || (o.firstAid ? '応急手当のみ' : ''), docDate: o.docDate, fromEval: false, needFix: false });
+    if (F.inj) F.inj.forEach((f) => { if (f.id === o.editId) { f.id = id; f.name = o.name; } });
+    enqueue({ op: 'inj', mno: p.mno, row: p.row, staff: F.staff || getStaff(), inj: JSON.stringify({ id: id, name: x.name, inj: x.inj, cause: x.cause, first: x.first, doc: o.doc, docDate: x.docDate, firstAid: o.firstAid, sign: x.sign, result: x.result || '', resultDate: x.resultDate || '' }) }, p.name + ' 様の負傷を直した（' + x.name + '）');
+    cachePut();
+    const pi = document.getElementById('preInj'); if (pi) { pi.outerHTML = preInj(p); bindPreInj(p); }
+    const sm = document.querySelector('.card.sum'); if (sm) { sm.outerHTML = summary(p); const cb = document.getElementById('chartBtn'); if (cb) cb.onclick = () => chartView(p); bindBook(p); }
+  }
+
+  // 患者さんに見せる画面：追加の部位の確認とサイン（スタッフの入力は残したまま）
+  function signView(p, o) {
+    const snap = { phase: PHASE, F: JSON.parse(JSON.stringify(F)), memo: (document.getElementById('memo') || {}).value || '', signText: (document.getElementById('signNote') || {}).value || '', labels: ['a', 'b', 'c'].map(labelOf) };
+    VIEW = 'sign';
+    SIGN_BACK = null;
+    const act = (p.ins.injuries || []).filter((x) => !x.result);
+    const checks = CONFIRM.map(() => false);
+    let who = 'ご本人';
+    $app.innerHTML = `<section class="card" style="font-size:17px">
+      <p class="h" style="font-size:20px">保険で施術するけがの確認（追加の部位）</p>
+      <p>${esc(p.name)} 様、新しく痛めたところを、健康保険で施術するための確認です。内容を見て、当てはまるものを押してください。</p>
+      <table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:15px">
+        <tr><th style="text-align:left;border-bottom:1px solid var(--line);padding:6px">追加する部位</th><td style="border-bottom:1px solid var(--line);padding:6px"><b>${esc(o.name)}</b></td></tr>
+        <tr><th style="text-align:left;border-bottom:1px solid var(--line);padding:6px">けがをした日</th><td style="border-bottom:1px solid var(--line);padding:6px">${esc(o.inj)}</td></tr>
+        <tr><th style="text-align:left;border-bottom:1px solid var(--line);padding:6px">原因</th><td style="border-bottom:1px solid var(--line);padding:6px">${esc(o.cause)}</td></tr></table>
+      ${act.length ? `<p class="hint">今、保険で施術している部位：${act.map((x) => esc(x.name)).join('・')}</p>` : ''}
+      <div id="sv_checks" style="display:grid;gap:8px;margin-top:10px">${CONFIRM.map((c, i) => `<button type="button" class="pt" data-c="${i}" style="font-size:16px"><span id="sv_box${i}" style="font-size:22px">☐</span><span>${esc(c)}</span></button>`).join('')}</div>
+      <p class="hint" style="margin-top:10px">慢性的なこり・疲れ・ケガではない痛みは、健康保険の対象になりません。</p>
+      <p class="q">署名する方</p><div class="opts two" id="sv_who"><button type="button" class="on" data-w="ご本人">ご本人</button><button type="button" data-w="保護者">保護者の方（18歳未満）</button></div>
+      <input type="text" id="sv_g" placeholder="保護者の方のお名前" hidden style="margin-top:6px">
+      <p class="q">指でお名前を書いてください</p>
+      <canvas id="sv_pad" style="width:100%;height:170px;background:#fff;border:2px dashed var(--line);border-radius:12px;touch-action:none"></canvas>
+      <button type="button" class="link" id="sv_clear">書き直す</button>
+      <p class="err" id="sv_err" hidden></p>
+      <button class="btn" id="sv_ok">確認しました（スタッフにお返しください）</button>
+      <button class="btn sub" id="sv_no">やめる（スタッフ）</button></section>`;
+    window.scrollTo(0, 0);
+    document.querySelectorAll('#sv_checks [data-c]').forEach((b) => { b.onclick = () => { const i = Number(b.dataset.c); checks[i] = !checks[i]; document.getElementById('sv_box' + i).textContent = checks[i] ? '☑' : '☐'; b.style.borderColor = checks[i] ? 'var(--ok)' : ''; }; });
+    document.querySelectorAll('#sv_who [data-w]').forEach((b) => { b.onclick = () => { who = b.dataset.w; document.querySelectorAll('#sv_who [data-w]').forEach((y) => y.classList.toggle('on', y === b)); document.getElementById('sv_g').hidden = who === 'ご本人'; }; });
+    // 指で書く欄
+    const cv = document.getElementById('sv_pad'), ctx = cv.getContext('2d');
+    const fit = () => { const r = cv.getBoundingClientRect(); cv.width = r.width * 2; cv.height = r.height * 2; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111'; };
+    fit();
+    let drawing = false, inked = false;
+    const pos = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 2, (e.clientY - r.top) * 2]; };
+    cv.onpointerdown = (e) => { drawing = true; inked = true; cv.setPointerCapture(e.pointerId); const [x, y] = pos(e); ctx.beginPath(); ctx.moveTo(x, y); };
+    cv.onpointermove = (e) => { if (!drawing) return; const [x, y] = pos(e); ctx.lineTo(x, y); ctx.stroke(); };
+    cv.onpointerup = cv.onpointercancel = () => { drawing = false; };
+    document.getElementById('sv_clear').onclick = () => { fit(); inked = false; };
+    SIGN_BACK = () => back();
+    const back = () => { VIEW = 'form'; snap.labels.forEach((l, i) => { if (l) p.motions[i] = l; }); formView(p, snap.phase, snap); const ib = document.getElementById('injAdd'); if (ib) ib.scrollIntoView({ block: 'center' }); };
+    document.getElementById('sv_no').onclick = back;
+    document.getElementById('sv_ok').onclick = () => {
+      const er = document.getElementById('sv_err');
+      const g = document.getElementById('sv_g').value.trim();
+      const miss = [checks.some((x) => !x) && 'すべての確認', who !== 'ご本人' && !g && '保護者の方のお名前', !inked && '署名'].filter(Boolean);
+      if (miss.length) { er.textContent = 'まだのもの：' + miss.join('・'); er.hidden = false; return; }
+      // 署名を小さな画像にする（幅400px）
+      const sm = document.createElement('canvas'); sm.width = 400; sm.height = Math.round(400 * cv.height / cv.width);
+      const sx = sm.getContext('2d'); sx.fillStyle = '#fff'; sx.fillRect(0, 0, sm.width, sm.height); sx.drawImage(cv, 0, 0, sm.width, sm.height);
+      const data = sm.toDataURL('image/jpeg', 0.6);
+      const signTxt = ymdNow() + ' ' + new Date().toTimeString().slice(0, 5) + ' ' + (who === 'ご本人' ? '本人' : '保護者（' + g + '）') + 'のサイン';
+      const content = `追加の部位：${o.name}／負傷日：${o.inj}／原因：${o.cause}／初検日：${o.first}${o.doc ? '／医師の同意：' + o.doc + ' ' + o.docDate : ''}／確認：${CONFIRM.join('・')}`;
+      enqueue({ op: 'sig', mno: p.mno, row: p.row, staff: F.staff || getStaff(), guardian: who === 'ご本人' ? '' : g, content: content, data: data }, p.name + ' 様の追加の部位のサイン');
+      back();
+      addInjury(p, o, signTxt);
+    };
+  }
+
+  // 負傷を足したあと、入れていた内容を残したまま描き直す
+  function formView2Refresh(p) {
+    const keep = Object.assign({}, F);
+    const sec = document.querySelector('.rec'); if (!sec) return;
+    sec.outerHTML = recSection(p); Object.assign(F, keep); bindRec(p);
+    document.querySelectorAll('.nums[data-name=pain] button').forEach((x) => x.classList.toggle('on', x.dataset.v === String(F.pain)));
+  }
+
+  // ===== 施術録を見る・印刷（その方の負傷と、施術日ごとの記録） =====
+  async function chartView(p) {
+    if (VIEW === 'form') { NAV_SNAP = document.getElementById('save') ? snapNow() : null; navPush('chart'); }
+    NAV_BACK = null;
+    VIEW = 'chart';
+    $app.innerHTML = '<p class="sub">施術録を読み込んでいます…</p>';
+    // v2.28：予約台帳の施術録（Sejutsuroku.gs）があれば、それを出す
+    if (!DEMO) {
+      let r = null;
+      try { r = await yv('yvRoku', [{ pid: p.pid || '', mno: p.mno || '' }, 'all']); } catch (e) { r = null; }
+      if (r && r.ok && r.html) {
+        const pend0 = QUEUE.filter((x) => x.params.mno === p.mno || String(x.params.row) === String(p.row)).length;
+        const red = (r.checks || []).filter((x) => x.lv === 'red');
+        $app.innerHTML = `<div class="noprint"><header><button class="back" id="bk">← もどる</button><button class="btn" id="pr" style="width:auto;margin:0;padding:8px 16px">印刷・PDF</button></header>
+          ${pend0 ? `<p class="err">この方の送信待ちの記録が${pend0}件あります。送れてから開き直すと入ります。</p>` : ''}
+          ${(r.checks || []).length ? `<details class="card" ${red.length ? 'open' : ''}><summary><b>施術録の確認：赤 ${red.length}・オレンジ ${r.checks.length - red.length}</b></summary>${r.checks.map((c) => `<p class="${c.lv === 'red' ? 'err' : 'sub'}" style="margin:6px 0">${c.lv === 'red' ? '●' : '○'} ${esc(c.t)}${c.fix ? `<br><small>→ ${esc(c.fix)}</small>` : ''}</p>`).join('')}<p class="hint">受給資格・請求・あとからの追記は、患者カードのアプリの「📋 施術録」でできます。</p></details>` : ''}
+          <p class="hint">${esc(r.keep || '')}</p></div>
+          <iframe id="rkf" sandbox="allow-same-origin allow-modals" style="width:100%;min-height:500px;border:1px solid var(--line);border-radius:10px;background:#fff" title="施術録"></iframe>`;
+        const f = document.getElementById('rkf');
+        f.onload = () => { try { f.style.height = (f.contentDocument.documentElement.scrollHeight + 20) + 'px'; } catch (e) { /* なくてよい */ } };
+        f.srcdoc = r.html;
+        document.getElementById('bk').onclick = goBack;
+        document.getElementById('pr').onclick = () => {
+          let w = null;
+          try { w = window.open(URL.createObjectURL(new Blob([r.html.replace('</body>', '<script>setTimeout(function(){window.print()},500)<\/script></body>')], { type: 'text/html' })), '_blank'); } catch (e) { w = null; }
+          if (!w) { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { window.print(); } }
+        };
+        return;
+      }
+      if (!p.mno) { $app.innerHTML = '<p class="err">施術録を読み込めませんでした。</p><button class="btn sub" id="bk">もどる</button>'; document.getElementById('bk').onclick = goBack; return; }
+    }
+    let d;
+    try { d = await ask({ op: 'chart', mno: p.mno }); } catch (e) { d = { ok: false, msg: 'つながりませんでした。' }; }
+    if (!d || !d.ok) { $app.innerHTML = `<p class="err">${esc((d && d.msg) || '読み込めませんでした。')}</p><button class="btn sub" id="bk">もどる</button>`; document.getElementById('bk').onclick = goBack; return; }
+    const pend = QUEUE.filter((x) => x.params.mno === p.mno || String(x.params.row) === String(p.row)).length;
+    const inj = d.injuries.map((x) => `<tr><td>${esc(x.name)}</td><td>${esc(x.inj)}</td><td>${esc(x.cause)}</td><td>${esc(x.first)}</td><td>${esc(x.doc)}${x.docDate ? '<br>' + esc(x.docDate) : ''}</td><td>${x.result ? esc(x.result) + '<br>' + esc(x.resultDate) : '施術中'}</td><td>${esc(x.sign || '')}</td></tr>`).join('') || '<tr><td colspan="7">（記録なし）</td></tr>';
+    const mot = d.motions || [];
+    const rows = d.rows.map((r) => {
+      const ev = [has(r['今日の痛み']) ? `痛み（施術前）${r['今日の痛み']}` + (has(r['施術後の痛み']) ? ` → 施術後 ${r['施術後の痛み']}` : '') : (has(r['施術後の痛み']) ? `施術後の痛み ${r['施術後の痛み']}` : ''),
+        r['前回のあと'] ? `前回のあと：${r['前回のあと']}` : '',
+        ['動作A', '動作B', '動作C'].map((k, i) => has(r[k]) ? `${mot[i] || k} ${r[k]}/10` : '').filter(Boolean).join('、'),
+        r['新しく気になる症状'] === 'あり' ? `注意サイン：${r['新しい症状の内容'] || 'あり'}` : '',
+        [r['睡眠の支障'], r['普段の活動の支障'], r['気分の支障']].some(has) ? `生活への影響 睡眠${r['睡眠の支障']}・活動${r['普段の活動の支障']}・気分${r['気分の支障']}` : '',
+        r['追い問診'] ? `追い問診：${r['追い問診']}` : '',
+        r['確認テスト'] ? `確認テスト：${r['確認テスト']}` : '',
+        r['メモ'] ? `メモ：${r['メモ']}` : ''].filter(Boolean).join('<br>');
+      const parts = String(r['部位ごとの施術・所見'] || '').split('／').filter(Boolean).map((x) => { const a = x.split('｜'); return `<b>${esc(a[0])}</b>：${esc(a[1] || '')}${a[2] ? '（' + esc(a[2]) + '）' : ''}`; }).join('<br>') || esc(r['施術内容']);
+      const etc = [r['指導'] ? '指導：' + r['指導'] : '', r['資格確認'] ? '資格確認：' + r['資格確認'] : '', r['初検時の説明'] ? '説明：' + r['初検時の説明'] : '', r['施術を続ける理由'] ? '継続理由：' + r['施術を続ける理由'] : '', r['医療機関の受診'] ? '医療機関：' + r['医療機関の受診'] : '', r['次回の提案'] ? '次回の提案：' + r['次回の提案'] : ''].filter(Boolean).map(esc).join('<br>');
+      return `<tr class="${r['取り消し'] ? 'void' : ''}"><td>${esc(r.date)}${r['取り消し'] ? '<br>取り消し' : ''}</td><td>${esc(r['区分'] || '')}</td><td>${ev}</td><td>${parts}</td><td>${etc}</td><td>${esc(r['施術者'] || '')}</td></tr>`;
+    }).join('') || '<tr><td colspan="6">（記録なし）</td></tr>';
+    $app.innerHTML = `<div class="noprint"><header><button class="back" id="bk">← もどる</button><button class="btn" id="pr" style="width:auto;margin:0;padding:8px 16px">印刷・PDF</button></header>
+      ${pend ? `<p class="err">この方の送信待ちの記録が${pend}件あります。送れてから開き直すと入ります。</p>` : ''}</div>
+      <div class="chart card"><h1 style="font-size:18px;margin:0">施術録　${esc(d.name)} 様 <small style="font-weight:400">（会員番号 ${esc(d.no)}）</small></h1>
+      <p style="font-size:12px;margin:4px 0 0">${esc(d.clinic || CFG.clinicName || '')}　出力 ${esc(d.printed)}　※受給資格（保険者番号・記号番号など）・住所・生年月日は患者管理の記録を合わせて保存</p>
+      <h2>負傷</h2><table><tr><th>負傷名（部位）</th><th>負傷日</th><th>負傷の原因</th><th>初検日</th><th>医師の同意</th><th>転帰</th><th>確認・サイン</th></tr>${inj}</table>
+      <h2>施術の経過（施術日ごと）</h2><table><tr><th>施術日</th><th>区分</th><th>経過（患者さんの答え）</th><th>施術内容・所見</th><th>指導・確認</th><th>施術者</th></tr>${rows}</table>
+      <p style="font-size:11px">この施術録は、施術が完結した日から5年間保存します。書き直した記録の前の内容は「記録の履歴」シートに残ります。</p></div>`;
+    document.getElementById('bk').onclick = goBack;
+    document.getElementById('pr').onclick = () => window.print();
+  }
+
+  // 会員につながらない方：会員の一覧から選ぶ／新しい会員として登録（同じ人が2人に分かれないように）
+  function memberPicker(p) {
+    const first = String(p.name || '').replace(/[\s　]/g, '').slice(0, 1);
+    return `<div class="warn" style="margin:0 0 12px"><p class="h" style="margin:0">この方は会員につながっていません</p>
+      <p class="sub">名前の書き方が違う（漢字・かな・空白など）か、同じ名前の方が2人います。前から来ている方なら、一覧から選んでください。</p>
+      <input type="text" id="msearch" value="${esc(first)}" placeholder="名前の一部・会員番号・電話の下4けたで探す" style="margin-top:6px">
+      <div class="mlist" id="mlist"></div></div>`;
+  }
+  function memberRows(q) {
+    q = String(q || '').replace(/[\s　]/g, '');
+    const all = (LIST && LIST.members) || [];
+    const hit = all.filter((m) => !q || String(m.name).replace(/[\s　]/g, '').includes(q) || String(m.no) === q || String(m.tel4) === q).slice(0, 30);
+    return `<label><input type="radio" name="pick" value="__new" ${PICK === '__new' ? 'checked' : ''}><span><b>新しい会員として登録</b> <small>初めての方</small></span></label>` +
+      hit.map((m) => `<label><input type="radio" name="pick" value="${esc(m.no)}" ${PICK === String(m.no) ? 'checked' : ''}><span>${esc(m.name)} <small>会員番号 ${esc(m.no)}${m.tel4 ? '・電話 …' + esc(m.tel4) : ''}</small></span></label>`).join('') +
+      (hit.length ? '' : '<p class="sub">見つかりません。探す文字を短くしてください。</p>');
+  }
+  function bindPick() { document.querySelectorAll('input[name=pick]').forEach((x) => { x.onchange = () => { PICK = x.value; }; }); }
+
+  function save() {
+    const err = document.getElementById('err');
+    const fail = (t) => { err.textContent = t; err.hidden = false; err.scrollIntoView({ block: 'center' }); };
+    if (CUR.linked === false && !PICK && !(CUR.autoNew && !CUR.showPick)) return fail('この方の会員を一覧から選ぶか、「新しい会員として登録」を選んでください。');
+    if (F.pain === null || F.pain === undefined) return fail((PHASE === 'post' ? '施術後の痛み' : '今の痛み') + '（0〜10）を選んでください。');
+    const v = (x) => (x === null || x === undefined ? '' : String(x));
+    const memoEl = document.getElementById('memo');
+    const params = { op: 'save', phase: PHASE, row: CUR.row, pain: F.pain, a: v(F.a), b: v(F.b), c: v(F.c),
+      mno: PICK && PICK !== '__new' ? PICK : (CUR.noBook || !CUR.row ? CUR.mno : (CUR.mno || '')), newm: PICK === '__new' ? '1' : '',
+      la: labelOf('a'), lb: labelOf('b'), lc: labelOf('c'), memo: memoEl ? memoEl.value.trim() : '' };
+    if (CUR.linked === false && !PICK && CUR.autoNew) params.auto = '1';   // 会員番号を自動でつける
+    if (!CUR.noBook && CUR.row && !(PICK && PICK !== '__new')) params.mno = '';   // 予約の行があるときは行でつなぐ（今までどおり）
+    const injOps = [];
+    if (PHASE === 'pre') {
+      const t = document.getElementById('signNote');
+      const extra = t && !t.hidden ? t.value.trim() : '';
+      Object.assign(params, { groc: F.groc || '', sign: F.signs.length ? 'あり' : 'なし', signNote: F.signs.length ? F.signs.filter((s) => s !== 'その他' || !extra).concat(extra ? [extra] : []).join('・') : '' });
+      if (CUR.due && F.life.some(has)) Object.assign(params, { life: '1', l1: v(F.life[0]), l2: v(F.life[1]), l3: v(F.life[2]) });
+      { const tt = testsText(CUR); if (tt) params.tests = tt; }   // v2.12：今日の確認テスト
+      if (F.nextp) params.nextp = F.nextp;   // v2.16：治癒の目安で案内したこと（月額プラン・回数券など）
+      if (CUR.due) { const fu = Object.keys(F.fu).filter((k) => has(F.fu[k])).map((k) => k + '：' + F.fu[k]).join('／'); if (fu) params.fu = fu; }
+    } else if (effIns(CUR)) {
+      // 施術録の項目：足りないものをまとめて出す
+      const I = effIns(CUR);
+      const miss = [!F.staff && '施術者', !F.inj.length && '負傷', F.inj.some((x) => !x.tx.length && !x.end) && '負傷ごとの施術内容',
+        I.needQual && !F.qual && '今月の資格確認', I.needHosp && !F.hosp && '今月の医療機関の受診', I.needExplain && !F.explain.length && '初検時の説明', I.needReason && !String(F.reason || '').trim() && '施術を続ける理由'].filter(Boolean);
+      if (miss.length) return fail('施術録に足りないもの：' + miss.join('・'));
+      setStaff(F.staff);
+      Object.assign(params, { ins: I.label, staff: F.staff, parts: F.inj.map((x) => x.name + '｜' + x.tx.join('・') + '｜' + String(x.find || '').replace(/[｜／]/g, ' ') + (x.end ? '（' + x.end + '）' : '')).join('／'),
+        guide2: F.guide2.join('・'), qual: I.needQual ? F.qual : '', explain: I.needExplain ? F.explain.join('・') : (CUR.rec && CUR.rec.explain) || '', reason: I.needReason ? String(F.reason || '').trim() : '' });
+      params.tx = Array.from(new Set([].concat(...F.inj.map((x) => x.tx)))).join('・') + (F.selfTx.length ? '／自費：' + F.selfTx.join('・') : '');
+      if (I.needHosp) params.hosp = F.hosp;
+      const t = new Date(), ymd = t.getFullYear() + '/' + String(t.getMonth() + 1).padStart(2, '0') + '/' + String(t.getDate()).padStart(2, '0');
+      F.inj.filter((x) => x.end).forEach((x) => {   // 転帰：負傷の記録を終える
+        const o = (I.injuries || []).find((y) => y.id === x.id); if (!o) return;
+        o.result = x.end; o.resultDate = ymd;
+        injOps.push({ op: 'inj', mno: CUR.mno, row: CUR.row, staff: F.staff, inj: JSON.stringify(Object.assign({}, o, { firstAid: o.doc === '応急手当のみ' })) });
+      });
+    } else {
+      params.tx = F.selfTx.join('・');   // 自費
+      if (!params.tx) return fail('今日の施術内容を選んでください。');
+      params.nextp = F.nextp || '';
+      if (F.staff) { setStaff(F.staff); params.staff = F.staff; } else { const sf = getStaff(); if (sf) params.staff = sf; }
+    }
+    params.cat = effCat(CUR);
+    // v2.28：保険・自賠責・労災の記録を直すときは、理由を聞いて施術録の「訂正・追記」に残す（Sejutsuroku.gs）
+    if ((PHASE === 'post' ? CUR.post : CUR.done) && params.cat !== '自費' && !DEMO) {
+      const why = window.prompt('記録を直す理由を入れてください（施術録の訂正として、日時と一緒に残ります）', '');
+      if (why === null) return;
+      if (!why.trim()) return fail('直す理由を入れてください（施術録の訂正として残すため）。');
+      params.fixWhy = why.trim().slice(0, 200);
+      if (!params.staff) { const sf = F.staff || getStaff(); if (sf) params.staff = sf; }
+    }
+    if (effIns(CUR) && PHASE === 'post' && (CUR.ins.injuries || []).some((x) => !x.result && x.needFix)) return fail('評価ナビから入った部位で、確かめていないものがあります。施術前の画面の「直す」で確かめてください。');
+    // 待たずに次へ：送る列に入れて、画面はすぐ進む
+    const label = CUR.name + ' 様の' + (PHASE === 'post' ? '施術後' : '施術前');
+    applyLocal(params, CUR); cachePut();
+    enqueue(params, label);
+    persistEval(CUR);   // 評価ナビから来た部位を施術録の負傷に入れる（記録のあとに送る：会員番号がつくのを待つ）
+    injOps.forEach((o) => enqueue(o, CUR.name + ' 様の転帰'));
+    const id = QUEUE.length ? QUEUE.filter((x) => x.params === params).map((x) => x.id)[0] : '';
+    const p = CUR;
+    if (PHASE === 'post') {
+      $app.innerHTML = `${demoBar()}<section class="card"><p class="h">${esc(p.name)} 様の施術後を記録しました</p>
+        <p class="result">痛み ${p.done ? esc(p.done.pain) : '—'} → ${esc(F.pain)}</p>
+        ${p.ins ? '<p class="sub">施術録の項目も入りました。</p>' : ''}
+        <p class="sub" style="margin-top:10px">次のご予約：${p.sum && p.sum.next ? esc(p.sum.next) : '<b style="color:var(--accent)">まだ入っていません</b>'}</p>
+        <button class="btn blue bookBtn">＋ 次の予約を入れる</button>
+        <button class="btn sub" id="next">一覧にもどる</button></section>`;
+      document.getElementById('next').onclick = () => toList();
+      bindBook(p, () => save.after(p));
+      return;
+    }
+    const s0 = p.sum, first = s0 && s0.judge ? s0.judge.first : null;
+    const check = F.signs.length > 0 || (has(first) && F.pain - first >= 2);
+    $app.innerHTML = `${demoBar()}<section class="card"><p class="h">${esc(p.name)} 様の施術前を記録しました</p>
+      <div id="res-${id}">${check ? '<p class="result red">要確認：' + (F.signs.length ? '新しく気になることあり（' + esc(F.signs.join('・')) + '）' : '痛みが初回より2以上強い') + '</p><p class="sub">施術の前に、状態を確かめてください。</p>'
+        : (s0 && s0.guide && !s0.check ? `<p class="sub">通院の目安</p><p class="result">${esc(s0.guide)}</p>` : '')}</div>
+      <button class="btn blue" id="post">施術が終わったら：施術後を記録する</button>
+      <button class="btn sub" id="next">一覧にもどる</button></section>`;
+    document.getElementById('post').onclick = () => formView(p, 'post');
+    document.getElementById('next').onclick = () => toList();
+  }
+  save.after = (p) => { $app.innerHTML = `${demoBar()}<section class="card"><p class="h">${esc(p.name)} 様</p><p class="sub">次のご予約：${p.sum && p.sum.next ? esc(p.sum.next) : 'まだ入っていません'}</p>
+      <button class="btn blue bookBtn">＋ 次の予約を入れる</button><button class="btn sub" id="next">一覧にもどる</button></section>`;
+    document.getElementById('next').onclick = () => toList(); bindBook(p, () => save.after(p)); };
+
+  // ===== v2.15：経過の記録から次の予約を入れる（予約表アプリと同じ仕組み：Yoyakumiru.gs の yvApi・yvAdd。予約台帳の「予約を追加」と同じ） =====
+  function yv(op, args) {
+    if (DEMO && op === 'yvCancel') { DEMO_BK = demoBk().filter((x) => x.id !== args[0]); return Promise.resolve({ ok: true, msg: 'キャンセルにしました。' }); }
+    if (DEMO && op === 'yvApi' && args[0] === 'search') return Promise.resolve({ ok: true, today: isoPlus(0), found: { next: demoBk().slice() } });
+    if (DEMO) return Promise.resolve(op === 'yvAdd' ? { ok: true, msg: '（見本）予約を入れました。' } : { ok: true, day: DEMO_DAY(args[1]), form: { visits: [{ i: 0, label: '初診', min: 30 }, { i: 1, label: '通院中', min: 15 }], menus: ['基本施術', 'トータルケア', '月額：施術＋楽トレ'], options: [], step: 15 } });
+    return new Promise((ok, ng) => {
+      const cb = 'kr_yv_' + Date.now() + Math.floor(Math.random() * 1000);
+      const sc = document.createElement('script');
+      const done = () => { try { delete window[cb]; } catch (e) { window[cb] = undefined; } sc.remove(); };
+      const t = setTimeout(() => { done(); ng(new Error('timeout')); }, 30000);
+      window[cb] = (d) => { clearTimeout(t); done(); ok(d); };
+      sc.onerror = () => { clearTimeout(t); done(); ng(new Error('net')); };
+      sc.src = GAS + '?action=yv&op=' + op + '&key=' + encodeURIComponent(getKey()) + '&a=' + encodeURIComponent(JSON.stringify(args)) + '&callback=' + cb;
+      document.body.appendChild(sc);
+    });
+  }
+  let DEMO_BK = null;
+  const demoBk = () => DEMO_BK || (DEMO_BK = [{ id: 'd1', date: isoPlus(0), dateText: '今日', time: '10:00', menu: '基本施術', status: '確定', ok: true }, { id: 'd2', date: isoPlus(3), dateText: '3日後', time: '15:00', menu: '基本施術', status: '確定', ok: true }]);
+  function DEMO_DAY(key) { const steps = []; for (let m = 600; m < 1260; m += 15) steps.push({ m: m, t: String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'), open: true, past: false }); return { key: key, text: key, lanes: 2, cap: 2, step: 15, steps: steps, cells: [{ lane: 0, i: 4, span: 2, k: 0 }, { lane: 1, i: 4, span: 2, k: 1 }], closed: false, count: 2, hours: '10:00〜21:00' }; }
+  function bindBook(p, back) {
+    document.querySelectorAll('.cxToday').forEach((b) => { b.onclick = () => cancelToday(p); }); document.querySelectorAll('.bookBtn').forEach((b) => { b.onclick = () => { NAV_SNAP = VIEW === 'form' && document.getElementById('save') ? snapNow() : null; navPush('book'); bookView(p, back || null); }; }); }
+  const isoPlus = (n) => { const t = new Date(); t.setDate(t.getDate() + n); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+  let BK = null;   // { day, form }
+  async function bookView(p, back) {
+    NAV_BACK = back || null;
+    VIEW = 'book';
+    // 次に来る日の目安：ケガ（保険など）は2日後、それ以外は7日後（通院の目安は状態まとめを見て直す）
+    const d0 = BK && BK.p === p && BK.date ? BK.date : isoPlus(effCat(p) !== '自費' && p.ins ? 2 : 7);
+    BK = { p: p, date: d0, time: '', vt: null, menu: null, dur: null };
+    $app.innerHTML = `${demoBar()}<header><button class="back" id="bk">← もどる</button><span class="date">次の予約を入れる</span></header>
+      <section class="card"><p class="h">${esc(p.name)} 様の次の予約</p>
+        ${p.sum && p.sum.guide ? `<p class="hint">通院の目安：${esc(p.sum.guide)}</p>` : ''}
+        <div id="bkList"><p class="hint">入っている予約を見ています…</p></div>
+        <p class="q">日付</p><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="date" id="bkd" class="dt" style="max-width:220px" value="${d0}" min="${isoPlus(0)}">
+          <div class="opts sm">${[['明日', 1], ['2日後', 2], ['3日後', 3], ['1週間後', 7], ['2週間後', 14]].map((x) => `<button type="button" data-plus="${x[1]}">${x[0]}</button>`).join('')}</div></div>
+        <div id="bkf"><p class="sub">読み込んでいます…</p></div>
+        <p class="err" id="bkerr" hidden></p><p class="result" id="bkok" hidden style="color:var(--ok)"></p>
+        <button class="btn" id="bkgo">予約を入れる</button><button class="btn sub" id="bkforce" hidden>重なっていても入れる</button></section>`;
+    document.getElementById('bk').onclick = goBack;
+    document.querySelectorAll('[data-plus]').forEach((b) => { b.onclick = () => { document.getElementById('bkd').value = isoPlus(Number(b.dataset.plus)); bookLoad(p); }; });
+    document.getElementById('bkd').onchange = () => bookLoad(p);
+    document.getElementById('bkgo').onclick = () => bookSend(p, false, back);
+    document.getElementById('bkforce').onclick = () => bookSend(p, true, back);
+    bookLoad(p);
+    bookList(p);
+  }
+  async function bookLoad(p) {
+    const date = document.getElementById('bkd').value; if (!date) return;
+    BK.date = date;
+    const box = document.getElementById('bkf'); box.innerHTML = '<p class="sub">空いている時間を見ています…</p>';
+    let r;
+    try { r = await yv('yvApi', ['day', date]); } catch (e) { box.innerHTML = '<p class="err">つながりませんでした。もう一度日付を選んでください。</p>'; return; }
+    if (!r || !r.ok) { box.innerHTML = `<p class="err">${esc((r && r.msg) || '読み込めませんでした。')}</p>`; return; }
+    if (r.form) BK.form = r.form;
+    const D = r.day, F0 = BK.form || { visits: [], menus: [], step: 15 };
+    BK.day = D;
+    if (BK.vt === null) { const v = F0.visits.find((x) => /通院|再/.test(x.label)) || F0.visits[F0.visits.length - 1]; BK.vt = v ? v.i : ''; BK.dur = v ? v.min : 15; }
+    if (BK.menu === null) { const m0 = (p.sum && p.sum.menu) || ''; BK.menu = F0.menus.indexOf(m0) >= 0 ? m0 : ''; }
+    const draw = () => {
+      // 空いている開始時刻：受付時間内・過ぎていない・所要のあいだ同時の人数が枠より少ない
+      const n = D.steps.length, cnt = new Array(n).fill(0), cap = Math.max(1, Math.min(D.cap || 1, D.lanes || 1));
+      (D.cells || []).forEach((c) => { for (let i = c.i; i < c.i + c.span && i < n; i++) cnt[i] += c.lane < 0 ? 99 : 1; });
+      const need = Math.max(1, Math.ceil((Number(BK.dur) || 15) / (D.step || 15)));
+      const free = [];
+      for (let i = 0; i + need <= n; i++) { let ok = true; for (let j = i; j < i + need; j++) { const st = D.steps[j]; if (!st.open || st.past || cnt[j] >= cap) { ok = false; break; } } if (ok) free.push(D.steps[i].t); }
+      box.innerHTML = `<p class="hint">${esc(D.text)}　${D.closed ? '<b style="color:var(--red)">休診日です</b>' : '受付 ' + esc(D.hours || '') + '・予約 ' + esc(D.count) + '人'}</p>
+        <p class="q">来院内容</p><div class="opts sm">${F0.visits.map((v) => `<button type="button" data-vt="${v.i}" data-min="${v.min}" class="${String(BK.vt) === String(v.i) ? 'on' : ''}">${esc(v.label)}（${v.min}分）</button>`).join('')}</div>
+        <p class="q">空いている時間<small>押して選ぶ（ほかの時間は下に入れる）</small></p>
+        <div class="opts sm" id="bkfree">${free.length ? free.map((t) => `<button type="button" data-t="${t}" class="${BK.time === t ? 'on' : ''}">${t}</button>`).join('') : '<span class="hint">この日は空いている時間がありません。ほかの日を選んでください。</span>'}</div>
+        <p class="q">開始時刻</p><input type="time" id="bkt" step="${(D.step || 15) * 60}" value="${esc(BK.time)}" style="max-width:160px">
+        <p class="q">メニュー<small>今日と同じものを選んであります</small></p><select id="bkm" style="width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg)">
+          <option value="">（選ばない・あとで入れる）</option>${F0.menus.map((m) => `<option ${m === BK.menu ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
+        <p class="q">メモ<small>任意</small></p><input type="text" id="bkmemo" maxlength="200" placeholder="例：次回は運動を見直す">`;
+      box.querySelectorAll('[data-vt]').forEach((b) => { b.onclick = () => { BK.vt = b.dataset.vt; BK.dur = Number(b.dataset.min); draw(); }; });
+      box.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { BK.time = b.dataset.t; document.getElementById('bkt').value = b.dataset.t; box.querySelectorAll('[data-t]').forEach((y) => y.classList.toggle('on', y === b)); }; });
+      document.getElementById('bkt').oninput = (e) => { BK.time = e.target.value; };
+      document.getElementById('bkm').onchange = (e) => { BK.menu = e.target.value; };
+    };
+    draw();
+  }
+  // v2.20：この方の入っている予約（今日から先）。まちがえて入れた予約は「消す」（予約台帳では「キャンセル」になり、行と記録は残る）
+  async function bookings(p) {
+    const r = await yv('yvApi', ['search', p.name]);
+    if (!r || !r.ok) throw new Error((r && r.msg) || '読み込めませんでした');
+    const nm = norm(p.name);
+    return { today: r.today, list: ((r.found && r.found.next) || []).filter((x) => x.id && !x.off && !x.done && (!x.name || norm(x.name) === nm)) };
+  }
+  async function bookList(p) {
+    const box = document.getElementById('bkList'); if (!box) return;
+    let b;
+    try { b = await bookings(p); } catch (e) { box.innerHTML = `<p class="hint">入っている予約を読めませんでした（${esc(e.message)}）。</p>`; return; }
+    if (!document.getElementById('bkList')) return;
+    box.innerHTML = `<p class="q" style="margin-top:6px">入っている予約<small>まちがえて入れたときは「消す」</small></p>` + (b.list.length ? b.list.map((x) => `<div class="tline"><span class="tn">${esc(x.dateText || x.date)} ${esc(x.time)}<small>${esc(x.menu || '')}${x.status && x.status !== '確定' ? '・' + esc(x.status) : ''}</small></span><button type="button" class="btn sub" data-cx="${esc(x.id)}" data-lb="${esc((x.dateText || x.date) + ' ' + x.time)}" style="width:auto;margin:0;padding:6px 14px;color:var(--red)">消す</button></div>`).join('') : '<p class="hint">今日から先の予約はありません。</p>');
+    box.querySelectorAll('[data-cx]').forEach((bt) => { bt.onclick = () => cancelBooking(p, bt.dataset.cx, bt.dataset.lb, () => bookList(p)); });
+    const fut = b.list.filter((x) => x.date > b.today || (x.date === b.today && x.time > new Date().toTimeString().slice(0, 5)));
+    if (p.sum) { p.sum.next = fut.length ? (fut[0].dateText || fut[0].date) + ' ' + fut[0].time : ''; cachePut(); }
+  }
+  async function cancelBooking(p, id, label, after) {
+    if (!confirm(p.name + ' 様の ' + label + ' の予約を消しますか？\n（予約台帳では「キャンセル」になり、行と記録は残ります）')) return;
+    let r;
+    try { r = await yv('yvCancel', [id]); } catch (e) { r = { ok: false, msg: 'つながりませんでした。もう一度押してください。' }; }
+    alertMsg(r && r.ok ? (r.msg || '消しました。') : ((r && r.msg) || '消せませんでした。'), !(r && r.ok));
+    if (r && r.ok && after) after();
+  }
+  function alertMsg(t, bad) {
+    let m = document.getElementById('kmsg');
+    if (!m) { m = document.createElement('div'); m.id = 'kmsg'; m.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;padding:10px 16px;border-radius:12px;color:#fff;font-weight:700;max-width:90%;box-shadow:0 4px 14px rgba(0,0,0,.25)'; document.body.appendChild(m); }
+    m.style.background = bad ? 'var(--red)' : 'var(--ok)'; m.textContent = t; m.hidden = false;
+    clearTimeout(alertMsg.t); alertMsg.t = setTimeout(() => { m.hidden = true; }, 3500);
+  }
+  // 今日の一覧の予約を消す（まちがえて入れた方）
+  async function cancelToday(p) {
+    let b;
+    try { b = await bookings(p); } catch (e) { return alertMsg('予約を読めませんでした（' + e.message + '）', true); }
+    const x = b.list.find((y) => y.date === b.today && (!p.time || y.time === p.time)) || b.list.find((y) => y.date === b.today);
+    if (!x) return alertMsg('今日の予約が見つかりませんでした（もう消してあるかもしれません）。', true);
+    await cancelBooking(p, x.id, '今日 ' + x.time, () => { if (LIST) { LIST.list = LIST.list.filter((y) => y !== p); cachePut(); } toList(); });
+  }
+
+  async function bookSend(p, force, back) {
+    const er = document.getElementById('bkerr'), okp = document.getElementById('bkok'), go = document.getElementById('bkgo'), fc = document.getElementById('bkforce');
+    er.hidden = true; fc.hidden = true;
+    const time = (document.getElementById('bkt') || {}).value || '';
+    if (!BK.date || !time) { er.textContent = '日付と開始時刻を選んでください。'; er.hidden = false; return; }
+    const f = { kind: '受付', date: BK.date, time: time, dur: BK.dur || '', vt: BK.vt, name: p.name, menu: (document.getElementById('bkm') || {}).value || '', symptom: '',
+      memo: ['経過の記録アプリから' + (getStaff() ? '（' + getStaff() + '）' : ''), ((document.getElementById('bkmemo') || {}).value || '').trim()].filter(Boolean).join('：') };
+    go.disabled = true; go.textContent = '入れています…';
+    let r;
+    try { r = await yv('yvAdd', force ? [f, true] : [f]); } catch (e) { r = { ok: false, msg: 'つながりませんでした。もう一度押してください。' }; }
+    go.disabled = false; go.textContent = '予約を入れる';
+    if (!r || !r.ok) { er.textContent = (r && r.msg) || '予約を入れられませんでした。'; er.hidden = false; if (r && r.conflict) fc.hidden = false; return; }
+    const W = ['日', '月', '火', '水', '木', '金', '土'], d = new Date(BK.date + 'T00:00');
+    const txt = (d.getMonth() + 1) + '月' + d.getDate() + '日(' + W[d.getDay()] + ') ' + time;
+    if (p.sum) p.sum.next = txt; else p.sum0next = txt;
+    cachePut();
+    okp.textContent = (r.msg || '予約を入れました。') + '（' + txt + '）'; okp.hidden = false;
+    go.hidden = true;
+    const b2 = document.createElement('button'); b2.className = 'btn sub'; b2.textContent = 'もどる'; b2.onclick = goBack; okp.after(b2);
+    bookList(p);
+  }
+
+  // ===== 見本のデータ（?demo=1 のときだけ。予約台帳には何も入らない） =====
+  const DEMO_DB = {
+    date: '12月9日(水)', detail: { from: 3, every: 4, days: 28 }, members: [{ no: '1001', name: '山田 太郎', tel4: '1234' }, { no: '1002', name: '山田 花子', tel4: '5678' }, { no: '1003', name: '佐藤 健', tel4: '1111' }, { no: '1004', name: '鈴木 さくら', tel4: '2222' }, { no: '1005', name: '高橋 一郎', tel4: '3333' }, { no: '1006', name: '中村 ゆい', tel4: '4444' }],
+    list: [
+      { row: 11, time: '10:00', name: '佐藤 健', mno: '1003', cat: '保険', mixed: true, lastTests: { d: '12/5', text: '腰：前に曲げる（指と床の距離） 軽い制限／腰：SLR（脚を伸ばして上げる） 陽性' },
+        ev: { date: '11/24', part: '腰・右のお尻', main: '前かがみ', inj: '腰部捻挫', mitate: '腰の筋肉・関節の負担（右の脚へのひびきあり：神経も確認）', tests: 'SLR右 陽性（60°）／Slump 陰性／FFD 25cm', caution: '' }, linked: true, first: false, count: 5, due: false, danger: false, motions: ['腰・屈曲（前に曲げる）', '腰・回旋（右）', ''],
+        last: { date: '12月5日(土)', pain: 4, acts: [6, 5, null], tx: '手技・電療' }, done: null, post: null,
+        sum: { kind: 'ケガ（保険・自賠責）', visitNo: 6, days: 15, firstDate: '11/24', guide: '動きを取り戻す時期（週1〜2回）', check: false,
+          judge: { first: 7, recent: 4, diff: 3, pct: 43, label: '改善', act: { first: 3, recent: 5.7, diff: 2.7, label: '改善' } },
+          series: [{ d: '11/24', pre: 7, post: 5 }, { d: '11/26', pre: 6, post: 4 }, { d: '11/28', pre: 6, post: 3 }, { d: '12/1', pre: 4, post: 3 }, { d: '12/5', pre: 4, post: 2 }],
+          last: { d: '12/5', pain: 4, post: 2, groc: '良い', tx: '手技・電療', memo: '前屈で右の腰の張り。週末にゴルフ予定' },
+          sign: null, life: { first: [6, 7, 4], firstD: '11/28', last: [6, 7, 4], lastD: '11/28', n: 1 }, next: '', menu: '基本施術' },
+        ins: { label: '保険', first: '2026/11/24', months: 2, monthCount: 3, needQual: false, needExplain: false, needReason: false, longFreq: false,
+          injuries: [{ id: 'INJ1', name: '腰部捻挫', inj: '2026/11/23', cause: '11/23 自宅で重い荷物を持ち上げた際に腰をひねった', first: '2026/11/24', doc: '', docDate: '', result: '', resultDate: '' }],
+          lastParts: '腰部捻挫｜後療・温罨法・電療｜圧痛軽減・前屈時痛あり', lastReason: '', lastStaff: '立花' }, rec: null },
+      { row: 12, time: '11:00', name: '鈴木 さくら', mno: '1004', cat: '自費', fuCfg: { from: 3, every: 6, days: 42 }, lastNext: { d: '12/2', text: '同じペースで続ける' }, linked: true, first: false, count: 2, due: true, danger: false, motions: ['右肩・屈曲（前に上げる）', '', ''],
+        last: { date: '12月2日(水)', pain: 5, acts: [4, null, null], tx: '手技' }, done: null, post: null,
+        sum: { kind: '慢性・自費', visitNo: 3, days: 14, firstDate: '11/25', guide: '動きを取り戻す時期（週1回）', check: false,
+          judge: { first: 5, recent: 5, diff: 0, pct: 0, label: '変化なし', act: null },
+          series: [{ d: '11/25', pre: 5, post: 3 }, { d: '12/2', pre: 5, post: 3 }],
+          last: { d: '12/2', pain: 5, post: 3, groc: '変わらない', tx: '手技', memo: '' }, sign: null, life: null, next: '12月16日(水) 11:00', menu: 'トータルケア' } },
+      { row: 13, time: '15:30', name: '高橋 一郎', mno: '1005', cat: '自賠責', linked: true, first: false, count: 3, due: false, danger: true, dangerText: 'あり：経過の記録で「新しく気になる症状あり：しびれ・夜・安静でも痛む」（施術の前に確認）', motions: ['首・回旋（左）', '', ''],
+        last: { date: '12月7日(月)', pain: 7, acts: [3, null, null], tx: '手技・電療' }, done: null, post: null,
+        sum: { kind: 'ケガ（保険・自賠責）', visitNo: 4, days: 9, firstDate: '11/30', guide: '要確認：新しく気になる症状あり', check: true,
+          judge: { first: 5, recent: 6.5, diff: -1.5, pct: -30, label: '変化なし', act: null },
+          series: [{ d: '11/30', pre: 5, post: 4 }, { d: '12/3', pre: 6, post: 4 }, { d: '12/7', pre: 7, post: 5 }],
+          last: { d: '12/7', pain: 7, post: 5, groc: '少し悪い', tx: '手技・電療', memo: '' }, sign: { d: '12/7', note: 'しびれ・夜・安静でも痛む・左手の親指側' }, life: null, next: '12月11日(金) 15:30', menu: '基本施術' },
+        ins: { label: '自賠責', first: '2026/08/30', months: 5, monthCount: 4, needQual: false, qualDone: true, hospDone: false, needExplain: false, needReason: true, longFreq: false,
+          injuries: [{ id: 'INJ2', name: '頚部捻挫', inj: '2026/08/29', cause: '8/29 職場ではない自宅の寝室で、寝返りの際に首をひねった', first: '2026/08/30', doc: '', docDate: '', result: '', resultDate: '' }],
+          lastParts: '頚部捻挫｜後療・電療｜筋緊張あり', lastReason: '回旋時痛が残り、車の運転で後方確認に支障があるため', lastStaff: '立花' }, rec: null },
+      { row: 15, time: '18:00', name: '黒田 太希', linked: false, autoNew: true, visits: 4, first: true, count: 0, due: false, danger: false, motions: ['', '', ''], last: null, done: null, post: null, sum: null,
+        ins: { label: '保険', first: '2026/12/01', months: 1, monthCount: 4, needQual: false, needExplain: true, needReason: false, longFreq: false, lastParts: '', lastReason: '', lastStaff: '',
+          injuries: [{ id: 'EV1', name: '右足関節捻挫', inj: '2026/11/30', cause: '自宅の階段で踏み外した', first: '2026/12/01', doc: '', docDate: '', result: '', resultDate: '', sign: '問診票・評価ナビで確認（2026/12/01）', fromEval: true, needFix: false },
+            { id: 'EV2', name: '腰部', inj: '', cause: '', first: '2026/12/01', doc: '', docDate: '', result: '', resultDate: '', sign: '問診票・評価ナビで確認（2026/12/01）', fromEval: true, needFix: true }] } },
+      { row: 14, time: '17:00', name: 'やまだ たろう', linked: false, first: true, count: 0, due: false, danger: false, motions: ['', '', ''], last: null, done: null, post: null, sum: null }
+    ]
+  };
+  function DEMO_ASK(p) {
+    return new Promise((ok) => setTimeout(() => {
+      if (p.op === 'member') {
+        const inList = DEMO_DB.list.find((x) => x.mno === p.mno);
+        if (inList) return ok({ ok: true, item: JSON.parse(JSON.stringify(inList)) });
+        let w = DEMO_DB.walk && DEMO_DB.walk[p.mno];
+        if (!w) {
+          const m = DEMO_DB.members.find((x) => x.no === p.mno);
+          w = { row: '', mno: m.no, noBook: true, time: '', name: m.name, linked: true, first: false, count: 2, due: false, danger: false, motions: ['右ひざ・屈曲（曲げる）', '', ''],
+            last: { date: '12月3日(木)', pain: 5, acts: [5, null, null], tx: '手技' }, done: null, post: null,
+            sum: { kind: '慢性・自費', visitNo: 3, days: 10, firstDate: '11/30', guide: '動きを取り戻す時期（週1回）', check: false, judge: { first: 6, recent: 5, diff: 1, pct: 17, label: '変化なし', act: null },
+              series: [{ d: '11/30', pre: 6, post: 4 }, { d: '12/3', pre: 5, post: 3 }], last: { d: '12/3', pain: 5, post: 3, tx: '手技', memo: '' }, sign: null, life: null, next: '', menu: '' } };
+          DEMO_DB.walk = DEMO_DB.walk || {}; DEMO_DB.walk[p.mno] = w;
+        }
+        return ok({ ok: true, item: JSON.parse(JSON.stringify(w)) });
+      }
+      if (p.op === 'sigpart') return ok({ ok: true, done: Number(p.i) === Number(p.n) - 1 });
+      if (p.op === 'inj') {
+        const o = JSON.parse(p.inj);
+        DEMO_DB.list.concat(Object.values(DEMO_DB.walk || {})).filter((x) => x.mno === p.mno && x.ins).forEach((x) => {
+          const i = x.ins.injuries.findIndex((y) => y.id === o.id); const v = { id: o.id, name: o.name, inj: o.inj, cause: o.cause, first: o.first, doc: o.doc || (o.firstAid ? '応急手当のみ' : ''), docDate: o.docDate || '', result: o.result || '', resultDate: o.resultDate || '', sign: o.sign || '' };
+          if (i >= 0) x.ins.injuries[i] = v; else x.ins.injuries.push(v);
+        });
+        const it = DEMO_DB.list.find((x) => x.mno === p.mno);
+        return ok({ ok: true, injuries: it && it.ins ? JSON.parse(JSON.stringify(it.ins.injuries)) : [] });
+      }
+      if (p.op === 'chart') {
+        const it = DEMO_DB.list.concat(Object.values(DEMO_DB.walk || {})).find((x) => x.mno === p.mno) || {};
+        const rows = ((it.sum && it.sum.series) || []).map((x, i, a) => ({ date: '2026/' + x.d.split('/').map((y) => y.padStart(2, '0')).join('/'), '今日の痛み': String(x.pre), '施術後の痛み': String(x.post ?? ''), '区分': it.ins ? '保険' : '',
+          '施術者': it.ins ? '立花' : '', '部位ごとの施術・所見': it.ins && i === a.length - 1 ? it.ins.lastParts : '', '施術内容': '手技', '資格確認': i === 0 && it.ins ? 'マイナ保険証' : '', '初検時の説明': i === 0 && it.ins ? EXPLAIN.join('・') : '' }));
+        if (it.done) rows.push({ date: '2026/12/09', '今日の痛み': String(it.done.pain), '施術後の痛み': it.post ? String(it.post.pain) : '', '区分': it.rec ? it.ins.label : '', '施術者': it.rec ? it.rec.staff : '', '部位ごとの施術・所見': it.rec ? it.rec.parts : '', '指導': it.rec ? it.rec.guide2 : '', '資格確認': it.rec ? it.rec.qual : '', '施術を続ける理由': it.rec ? it.rec.reason : '', 'メモ': it.done.memo || '' });
+        return ok({ ok: true, name: it.name, no: it.mno, motions: it.motions, injuries: it.ins ? it.ins.injuries : [], rows: rows, clinic: '千早駅整骨院（見本）', printed: '2026/12/09 18:00' });
+      }
+      if (p.op !== 'save') return ok(JSON.parse(JSON.stringify(Object.assign({ ok: true }, DEMO_DB))));
+      const it = p.row ? DEMO_DB.list.find((x) => String(x.row) === String(p.row)) : (DEMO_DB.walk || {})[p.mno];
+      const n = (v) => (v === '' || v === undefined ? null : Number(v));
+      if (p.phase === 'post') {
+        it.post = { pain: Number(p.pain), acts: [n(p.a), n(p.b), n(p.c)], tx: p.tx, memo: p.memo };
+        if (p.ins) it.rec = { staff: p.staff, parts: p.parts, guide2: p.guide2, qual: p.qual, explain: p.explain, reason: p.reason };
+        return ok({ ok: true, phase: 'post', name: it.name, pre: it.done ? it.done.pain : null, post: Number(p.pain), shown: true });
+      }
+      it.done = { pain: Number(p.pain), groc: p.groc, sign: p.sign, signNote: p.signNote, acts: [n(p.a), n(p.b), n(p.c)], memo: p.memo, life: p.life === '1' ? [n(p.l1), n(p.l2), n(p.l3)] : null };
+      if (p.la) it.motions = [p.la, p.lb, p.lc];
+      if (it.linked === false) { it.linked = true; it.name = p.newm ? it.name : (DEMO_DB.members.find((m) => m.no === p.mno) || {}).name || it.name; }
+      const check = p.sign === 'あり';
+      return ok({ ok: true, name: it.name, check: check, guide: check ? '要確認：新しく気になる症状あり' : (it.sum ? it.sum.guide : ''), shown: true });
+    }, 300));
+  }
+
+  load();   // 送信待ちは、端末の中（IndexedDB）を読んでから送り始める（閉じているあいだに送れた記録を2回送らない）
+})();
+</script>
+</body>
+</html>
