@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://script.google.com">
+<script src="loadbar.js"></script>
+<script src="config.js"></script>
+<title>問診・評価まだの方</title>
+<!--
+  問診・評価まだの方（スタッフ用）  mihyoka.html  v1.3（2027-01-03）  v1.3：ボタンは「患者さんのLINEに送る」「院のタブレットで入力」の2つ（評価ナビは外した）。会員証がつながっていない方に「会員証をつなぐ」。タブレット・LINEは前から通っている方用の問診票（?re=1）。問診が届いた方は経過の記録へ
+  mihyoka.html  v1.2（2027-01-03）  v1.2：LINEは自動で送らず、送る文を出してコピー（LINE公式アカウントのチャットに貼る＝無料）。HyokaEv.gs v1.6
+  mihyoka.html  v1.1（2027-01-02）  v1.1：予約台帳に来院の記録がない方（患者一覧・会員の表だけにいる方）も出す（HyokaEv.gs v1.5）
+  前から通っている方で、問診票も評価ナビでの評価も一度もない方の一覧。
+  1人ずつ「📱 LINEで問診票を送る」「📝 院のタブレットで入力」「🩺 評価ナビで評価する」を押せる。
+  ご本人が答えると、評価ナビの「届いた問診」に「前から通院・新しい問診」として出る。評価ナビで「患者管理に送る」と、この一覧から消える。
+  予約台帳の HyokaEv.gs v1.4（action=staffNoMq）が必要。合言葉は評価ナビと同じ（この端末で評価ナビを使っていれば入れ直さなくてよい）。
+-->
+<style>
+:root{--bg:#f6f4f1;--surface:#fff;--surface2:#f1eee9;--fg:#222;--sub:#6b6560;--line:#e3ded7;--accent:#1f6b57;--accent2:#e6f2ee;--red:#c62828;--red2:#fdecea;--ok:#2e7d32;--ok2:#e8f5e9;--warn:#8a5a00;--warn2:#fff4d6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1a19;--surface:#262422;--surface2:#302d2a;--fg:#f1eeea;--sub:#aaa39b;--line:#3d3935;--accent:#6cc3a6;--accent2:#1d2f29;--red:#ff6b6b;--red2:#3a2222;--ok:#7bc97f;--ok2:#1f3322;--warn:#ffcc66;--warn2:#3a3020;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1a19;--surface:#262422;--surface2:#302d2a;--fg:#f1eeea;--sub:#aaa39b;--line:#3d3935;--accent:#6cc3a6;--accent2:#1d2f29;--red:#ff6b6b;--red2:#3a2222;--ok:#7bc97f;--ok2:#1f3322;--warn:#ffcc66;--warn2:#3a3020;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif;font-size:16px;line-height:1.55}
+.wrap{max-width:980px;margin:0 auto;padding-block:18px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(22px,3vw,28px);margin:0 0 4px}
+.sub{color:var(--sub);font-size:14px;margin:0}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+a.lk,button.lk{font:inherit;font-size:14px;color:var(--accent);background:none;border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;text-decoration:none;cursor:pointer}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.bar input{font:inherit;font-size:16px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);flex:1 1 220px;min-width:0}
+.chip{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip small{font-weight:400;margin-left:4px}
+.note{background:var(--accent2);border-radius:12px;padding:10px 14px;font-size:14px;margin:8px 0 12px}
+.msg{background:var(--warn2);color:var(--fg);border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;margin:8px 0}
+.row{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;display:flex;flex-direction:column;gap:8px}
+.row.soon{border-color:var(--accent)}
+.nm{font-size:19px;font-weight:700;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.nm small{font-size:13px;font-weight:400;color:var(--sub)}
+.meta{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px}
+.tag.soon{background:var(--accent);color:#fff}.tag.line{background:var(--ok2);color:var(--ok)}.tag.noline{background:var(--surface2);color:var(--sub)}.tag.sent{background:var(--warn2);color:var(--warn)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:15px;font-weight:700;padding:9px 14px;min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.55;cursor:default}
+.empty{color:var(--sub);text-align:center;padding:30px 10px}
+.cp{background:var(--warn2);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.cp textarea{font:inherit;font-size:14px;width:100%;min-height:150px;border:1.5px solid var(--line);border-radius:8px;padding:8px;background:var(--surface);color:var(--fg)}
+.key{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>問診・評価まだの方</h1><p class="sub">前から通っている方で、問診票も評価もまだ一度もない方</p></div>
+    <div class="links"><a class="lk" href="hyoka.html">評価ナビ</a><a class="lk" href="kiroku.html">経過の記録</a><button type="button" class="lk" id="reload">↻ 読み直す</button></div>
+  </div>
+  <div id="app"><p class="empty">読み込んでいます…</p></div>
+</div>
+<script>
+(function(){
+  const GAS=(window.CLINIC_CONFIG||{}).gasUrl||"";
+  const $=id=>document.getElementById(id);
+  const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const key=()=>{ try{ return localStorage.getItem("hyoka_key")||""; }catch(e){ return ""; } };
+  let D=null, F="all", Q="", MSG="", BUSY={}, ERR="", CP=null, CB={};
+  function ask(params,ms){ return new Promise((ok,ng)=>{ const cb="mh_cb_"+Date.now()+Math.floor(Math.random()*1000), sc=document.createElement("script");
+    const q=new URLSearchParams(Object.assign({callback:cb,key:key()},params)); const t=setTimeout(()=>{done();ng(new Error("timeout"));},ms||30000);
+    function done(){ clearTimeout(t); delete window[cb]; sc.remove(); }
+    window[cb]=d=>{done();ok(d);}; sc.onerror=()=>{done();ng(new Error("network"));}; sc.src=GAS+"?"+q.toString(); document.body.appendChild(sc); }); }
+  const md=k=>{ const m=String(k||"").match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\S+))?/); if(!m) return ""; const d=new Date(+m[1],+m[2]-1,+m[3]), w="日月火水木金土"[d.getDay()];
+    const t=new Date(); t.setHours(0,0,0,0); const diff=Math.round((d-t)/86400000); const lab=diff===0?"今日":diff===1?"明日":diff===-1?"昨日":`${+m[2]}/${+m[3]}(${w})`; return lab+(m[4]?" "+m[4]:""); };
+  const soon=x=>{ if(!x.next) return false; const m=x.next.match(/^(\d{4})-(\d{2})-(\d{2})/); const d=new Date(+m[1],+m[2]-1,+m[3]), t=new Date(); t.setHours(0,0,0,0); return (d-t)/86400000<=7; };
+  async function load(){
+    if(!key()){ drawKey(); return; }
+    ERR=""; $("app").innerHTML='<p class="empty">読み込んでいます…</p>';
+    try{ const d=await ask({action:"staffNoMq"});
+      if(d&&d.ok){ D=d; }
+      else if(d&&d.reason==="key"){ try{ localStorage.removeItem("hyoka_key"); }catch(e){} drawKey("合言葉が違います。"); return; }
+      else ERR=(d&&d.msg)||"一覧を読めませんでした。予約台帳の HyokaEv.gs を v1.4 にして、デプロイ（新バージョン）してください。";
+    }catch(e){ ERR="通信がうまくいきませんでした。「↻ 読み直す」を押してください。"; }
+    draw();
+  }
+  function drawKey(m){
+    $("app").innerHTML=`<div class="key"><b>スタッフ用の合言葉</b><p class="sub">評価ナビと同じ合言葉です（この端末で一度入れれば覚えます）。</p>${m?`<p class="msg">${esc(m)}</p>`:""}
+      <div class="bar"><input id="kin" type="password" autocomplete="off" inputmode="numeric" placeholder="合言葉"><button class="btn pri" id="kok">入れる</button></div></div>`;
+    $("kok").onclick=()=>{ const v=$("kin").value.trim(); if(!v) return; try{ localStorage.setItem("hyoka_key",v); }catch(e){} load(); };
+  }
+  function draw(){
+    if(ERR){ $("app").innerHTML=`<p class="msg">${esc(ERR)}</p>`; return; }
+    if(!D) return;
+    const all=D.list||[], nn=t=>String(t||"").replace(/[\s　]/g,"").toLowerCase();
+    const cnt={all:all.length,soon:all.filter(soon).length,next:all.filter(x=>x.next).length,line:all.filter(x=>x.line).length,sent:all.filter(x=>x.sent).length,nov:all.filter(x=>x.noVisit).length};
+    const L=all.filter(x=>(F==="all"||(F==="soon"?soon(x):F==="next"?!!x.next:F==="line"?x.line:F==="sent"?!!x.sent:F==="nov"?!!x.noVisit:true))&&(!Q||nn(x.name+x.kana+x.no+x.tel).includes(nn(Q))));
+    const chips=[["all","すべて"],["soon","1週間以内に予約"],["next","次の予約あり"],["line","LINEあり"],["sent","LINEの文を出した"],["nov","来院の記録なし"]].map(([k,t])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${F===k}">${t}<small>${cnt[k]}人</small></button>`).join("");
+    $("app").innerHTML=`<div class="note">ご本人に問診を入れてもらいます：「📱 患者さんのLINEに送る」（文をコピーして、LINE公式アカウントのチャットで送る＝無料）か「📝 院のタブレットで入力」（前から通っている方用の問診票。住所などは聞きません）。答えが届くと、この一覧から消えて、<a href="kiroku.html">経過の記録</a>の「会員証・評価・問診票がまだの方」に「問診が届いた」と出ます（そこから評価へ）。${(D.fresh||[]).length?`<br><b>問診が届いて評価がまだの方：${D.fresh.length}人</b>（${D.fresh.slice(0,6).map(f=>esc(f.name)).join("・")}${D.fresh.length>6?" ほか":""}）→ <a href="kiroku.html">経過の記録で評価へ</a>`:""}<br><b>全部で ${all.length} 人</b>（患者一覧・会員の表の全員から。来院の記録がない方はいちばん下）${D.at?`<br><span class="sub">${esc(D.at)} に読んだ一覧${D.total>all.length?`（多いので ${all.length} 人まで）`:""}</span>`:""}</div>
+      <div class="bar">${chips}</div>
+      <div class="bar"><input id="q" value="${esc(Q)}" placeholder="お名前・ふりがな・会員番号・電話の下4けたで探す" autocomplete="off" enterkeyhint="search"></div>
+      ${MSG?`<p class="msg">${esc(MSG)}</p>`:""}
+      ${L.length?L.map(x=>{ const i=all.indexOf(x), b=BUSY[i];
+        const tab=`monshin.html?tablet&re=1&nm=${encodeURIComponent(x.name)}`;
+        return `<div class="row ${soon(x)?"soon":""}"><div class="nm">${esc(x.name)}${x.kana?`<small>（${esc(x.kana)}）</small>`:""}
+            ${soon(x)?'<span class="tag soon">もうすぐ来院</span>':""}${x.line?'<span class="tag line">LINEあり</span>':'<span class="tag noline">LINEなし</span>'}${x.sent?`<span class="tag sent">LINEの文を出した（${esc(x.sent)}）</span>`:""}${x.noVisit?`<span class="tag noline">${x.memberOnly?"会員の表だけ":"予約台帳に来院の記録なし"}</span>`:""}</div>
+          <div class="meta">${x.next?`<span>次の予約：<b>${esc(md(x.next))}</b></span>`:"<span>次の予約：なし</span>"}${x.last?`<span>最後の来院：${esc(md(x.last))}</span>`:""}${x.visits?`<span>来院 ${x.visits} 回</span>`:""}${x.no?`<span>会員番号 ${esc(x.no)}</span>`:""}</div>
+          <div class="acts"><button type="button" class="btn pri" data-mq="${i}" ${b?"disabled":""}>${b?"文を作っています…":"📱 患者さんのLINEに送る"}</button>
+            <a class="btn" href="${tab}" target="_blank" rel="noopener">📝 院のタブレットで入力</a>
+            ${x.line?"":`<button type="button" class="btn" data-cl="${i}" ${CB[i]?"disabled":""}>${CB[i]?"作っています…":"🔗 会員証をつなぐ"}</button>`}</div>
+          ${CP&&CP.i===i?`<div class="cp"><b>${esc(x.name)}様に送る${CP.card?"会員証のリンクの":""}文</b><textarea id="cpt" readonly>${esc(CP.text)}</textarea>
+            <div class="acts"><button type="button" class="btn pri" id="cpb">📋 コピーする</button><button type="button" class="btn" id="cpx">閉じる</button></div>
+            <p class="sub" style="margin:0">LINE公式アカウント（LINE Official Account Manager のアプリかパソコン）→「チャット」→ ${esc(x.name)}様のトークを開いて、貼り付けて送信。<b>チャットで送る分は無料です（月の通数に数えられません）。</b>${CP.card?"<br>患者さんがリンクを1回押すと、会員証とつながります（14日間有効・その方専用）。":x.line?"":"<br>LINEの友だちでない方は、来院されたときに「📝 院のタブレットで入力」で入れてもらってください。"}</p></div>`:""}</div>`; }).join("")
+        :`<p class="empty">${all.length?"この条件の方はいません。":"問診・評価まだの方はいません。"}</p>`}`;
+    document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ F=b.dataset.f; draw(); });
+    const qi=$("q"); qi.oninput=()=>{ Q=qi.value; const pos=qi.selectionStart; draw(); const n=$("q"); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} };
+    document.querySelectorAll("[data-mq]").forEach(b=>b.onclick=()=>send(+b.dataset.mq));
+    document.querySelectorAll("[data-cl]").forEach(b=>b.onclick=()=>cardLink(+b.dataset.cl));
+    if($("cpb")) $("cpb").onclick=()=>{ const t=$("cpt"); const ok=()=>{ $("cpb").textContent="✓ コピーしました"; }; try{ navigator.clipboard.writeText(CP.text).then(ok,()=>{ t.select(); try{ document.execCommand("copy"); ok(); }catch(e){} }); }catch(e){ t.select(); try{ document.execCommand("copy"); ok(); }catch(x){} } };
+    if($("cpx")) $("cpx").onclick=()=>{ CP=null; draw(); };
+  }
+  async function send(i){
+    const x=D.list[i]; if(!x||BUSY[i]) return;
+    BUSY[i]=1; MSG=""; draw();
+    let d=null; try{ d=await ask({action:"staffSendMq",pid:x.pid||"",mno:x.no||"",name:x.name||""}); }catch(e){ d=null; }
+    delete BUSY[i];
+    if(d&&d.ok){ const t=new Date(); x.sent=(t.getMonth()+1)+"/"+t.getDate(); if(d.text){ CP={i,text:d.text}; MSG=""; } else MSG=x.name+"様："+(d.msg||"送りました。"); }
+    else MSG=x.name+"様："+(d&&d.msg?d.msg:d?"送れませんでした。":"通信がうまくいきませんでした。もう一度押してください。");
+    draw();
+  }
+  async function cardLink(i){
+    const x=D.list[i]; if(!x||CB[i]) return;
+    CB[i]=1; MSG=""; draw();
+    let d=null; try{ d=await ask({action:"staffCardLink",pid:x.pid||"",mno:x.no||"",name:x.name||""}); }catch(e){ d=null; }
+    delete CB[i];
+    if(d&&d.ok&&d.text){ CP={i,text:d.text,card:1}; }
+    else if(d&&d.ok&&d.linked){ x.line=true; MSG=d.msg; }
+    else MSG=x.name+"様："+(d&&d.msg?d.msg:d?"会員証のリンクを作れませんでした。予約台帳の HyokaEv.gs を v1.7 にしてください。":"通信がうまくいきませんでした。もう一度押してください。");
+    draw();
+  }
+  $("reload").onclick=load;
+  load();
+})();
+</script>
+</body>
+</html>
