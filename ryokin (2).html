@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>千早駅整骨院 料金表</title>
+<!-- ryokin.html v1.1（2027-01-02）：「もっと詳しく」に「痛みの数字（0〜10）と通い方の目安」を追加（今の通い方の基準：初回の半分→2以下→4週続く、初回より2以上強い、2か月変化が少ない）。
+     保険の進め方の「卒業」をやめ、「歪み」「食事指導なし」の言い方を直した
+     ryokin.html v1.0（2026-12-30）：料金表を claude.ai から GitHub（院のページ）に移した。中身は 2026-12-22 版の料金表と同じ。
+     表示していなかった前のプラン（食事指導つき）は外した。月額プランの表は、下の PLAN の数字から作る（金額を直すときは PLAN だけ直す） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+:root {
+  --bg: #1a1a1a; --surface: #ffffff; --surface2: #f5f5f2; --border: #e0e0d8;
+  --fg: #1a1a1a; --fg2: #444440; --fg3: #888880;
+  --accent: #d4600a; --accent-light: #fff3eb; --accent-mid: #e8864a;
+  --green: #1e8449; --green-bg: #e8f8ee; --red: #c0392b; --red-bg: #fdf0ee; --blue: #1a5276; --blue-bg: #ebf5fb;
+  --shadow: 0 2px 8px rgba(0,0,0,0.15); --radius: 8px; --radius-sm: 6px;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; padding: 0 16px; padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--bg); color: var(--fg); font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 14px; line-height: 1.6; }
+[hidden] { display: none !important; }
+.clinic-header { background: linear-gradient(135deg, #e8650a 0%, #f5853a 100%); margin: 0 -16px; padding: 20px 20px 16px; padding-top: calc(20px + env(safe-area-inset-top, 0px)); text-align: center; }
+.clinic-header .sub { font-size: 11px; letter-spacing: 0.15em; color: rgba(255,255,255,0.75); margin: 0 0 4px; }
+.clinic-header h1 { font-size: 18px; font-weight: 700; color: #ffffff; margin: 0 0 6px; letter-spacing: 0.05em; }
+.tab-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 14px 0 6px; }
+.tab-bar-row2 { display: grid; grid-template-columns: 1fr; gap: 6px; padding-bottom: 14px; }
+.tab-btn { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 9px 4px; font-size: 11px; font-weight: 500; color: var(--fg2); cursor: pointer; font-family: inherit; transition: all 0.15s; line-height: 1.4; text-align: center; }
+.tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.tab-panel { display: none; padding-bottom: 32px; }
+.tab-panel.active { display: block; }
+.sec-head { display: flex; align-items: center; gap: 8px; background: var(--accent); color: #fff; padding: 9px 14px; font-size: 13px; font-weight: 700; border-radius: var(--radius) var(--radius) 0 0; border-left: 4px solid rgba(0,0,0,0.15); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 14px; box-shadow: var(--shadow); }
+.card-body { padding: 12px 14px; }
+.alert { border-radius: var(--radius-sm); padding: 10px 12px; font-size: 11px; line-height: 1.8; margin-bottom: 12px; }
+.alert-orange { background: var(--accent-light); border: 1px solid var(--accent); }
+.alert-green { background: var(--green-bg); border: 1px solid var(--green); }
+.alert-red { background: var(--red-bg); border: 1px solid var(--red); }
+.alert-blue { background: var(--blue-bg); border: 1px solid var(--blue); }
+.alert-title { font-weight: 700; margin-bottom: 5px; font-size: 12px; }
+.alert-orange .alert-title { color: var(--accent); } .alert-green .alert-title { color: var(--green); } .alert-red .alert-title { color: var(--red); } .alert-blue .alert-title { color: var(--blue); }
+.row-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-bottom: 1px solid var(--border); gap: 12px; }
+.row-item:last-child { border-bottom: none; }
+.row-item.bg1 { background: var(--surface); } .row-item.bg2 { background: var(--surface2); }
+.row-label { font-size: 13px; font-weight: 500; }
+.row-sub { font-size: 10px; color: var(--fg3); margin-top: 2px; }
+.row-price { font-size: 20px; font-weight: 700; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.row-price.big { font-size: 24px; }
+.band { padding: 5px 14px; font-size: 11px; font-weight: 700; color: #fff; }
+.band-orange, .band-dark { background: var(--accent); }
+.notes { padding: 10px 14px; font-size: 11px; color: var(--fg3); line-height: 1.9; border-top: 1px solid var(--border); }
+.menu-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 10px; box-shadow: var(--shadow); }
+.menu-card .mc-head { background: var(--accent); padding: 9px 14px; font-size: 13px; font-weight: 700; color: #fff; border-left: 4px solid var(--accent); }
+.menu-card .mc-body { padding: 12px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.menu-card .mc-desc { flex: 1; }
+.menu-card .mc-check { font-size: 10px; color: var(--fg2); display: flex; flex-direction: column; gap: 3px; }
+.menu-card .mc-price { text-align: right; white-space: nowrap; }
+.menu-card .mc-price .main { font-size: 22px; font-weight: 700; color: var(--accent); display: block; font-variant-numeric: tabular-nums; }
+.menu-card .mc-price .stu { font-size: 11px; color: var(--fg3); margin-top: 2px; }
+.step-flow { display: flex; flex-direction: column; gap: 6px; }
+.step-item { display: flex; align-items: flex-start; gap: 8px; font-size: 11px; color: var(--fg2); line-height: 1.7; }
+.step-badge { background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; white-space: nowrap; margin-top: 1px; flex-shrink: 0; }
+.section-label { font-size: 12px; font-weight: 700; color: #fff; padding-left: 6px; border-left: 3px solid var(--accent); margin: 0 0 8px; }
+.footer-note { text-align: center; font-size: 11px; color: var(--fg3); padding: 10px 0 20px; }
+.subtab-bar { display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; margin-bottom:12px; }
+.subtab-btn { background:var(--surface); border:1.5px solid var(--border); border-radius:6px; padding:7px 4px; font-size:11px; font-weight:500; color:var(--fg2); cursor:pointer; font-family:inherit; text-align:center; line-height:1.3; }
+.subtab-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+.subtab-panel { display:none; } .subtab-panel.active { display:block; }
+.acc-item { border:1px solid var(--border); border-radius:var(--radius); margin-bottom:8px; overflow:hidden; background:var(--surface); }
+.acc-item summary { list-style:none; cursor:pointer; padding:12px 14px; background:var(--surface); display:flex; align-items:center; justify-content:space-between; user-select:none; -webkit-user-select:none; }
+.acc-item summary::-webkit-details-marker { display:none; }
+.acc-summary-left { display:flex; flex-direction:column; gap:3px; }
+.acc-title { font-size:14px; font-weight:700; color:var(--fg); }
+.acc-sub { font-size:11px; color:var(--fg2); }
+.acc-price-hint { font-size:11px; color:var(--accent); font-weight:600; }
+.acc-arrow { font-size:14px; color:var(--fg2); transition:transform 0.2s; flex-shrink:0; }
+.acc-item[open] > summary .acc-arrow { transform:rotate(180deg); }
+.acc-body { border-top:1px solid var(--border); background:var(--surface); }
+.acc-item.group-simple summary { border-left:4px solid #5dade2; }
+.acc-item.group-full summary { border-left:4px solid var(--accent); }
+.plan-group-label { font-size:11px; font-weight:700; letter-spacing:.05em; padding:6px 10px; border-radius:4px; margin:14px 0 6px; display:inline-block; }
+.plan-group-label.simple { background:#ebf5fb; color:#1a5276; }
+.plan-group-label.full { background:var(--accent-light); color:var(--accent); }
+.kotsu-toggle { display:flex; margin:10px 12px 0; border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+.kotsu-btn { flex:1; padding:7px 4px; font-size:11px; font-weight:600; text-align:center; cursor:pointer; background:var(--surface2); color:var(--fg2); border:none; font-family:inherit; }
+.kotsu-btn.active { background:var(--accent); color:#fff; }
+.kotsu-panel { display:none; } .kotsu-panel.active { display:block; }
+.period-row { display:flex; align-items:center; justify-content:space-between; padding:9px 14px; border-bottom:1px solid var(--border); }
+.period-row:last-child { border-bottom:none; }
+.period-row.p6 { background:var(--surface2); } .period-row.p3 { background:var(--surface); }
+.period-saving { font-size:9px; color:#2e7d32; font-weight:700; margin-top:2px; }
+.period-normal { font-size:9px; color:var(--fg3); font-weight:400; margin-left:4px; }
+.period-label { font-size:12px; font-weight:700; color:var(--fg); display:flex; align-items:center; gap:5px; }
+.period-badge { font-size:9px; padding:2px 6px; border-radius:8px; font-weight:700; }
+.badge-best { background:var(--accent); color:#fff; } .badge-off { background:#2ecc71; color:#fff; }
+.period-right { text-align:right; }
+.period-price { font-size:18px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; }
+.row-freq { display:flex; justify-content:space-between; align-items:center; padding:11px 14px; border-bottom:1px solid var(--border); background:var(--surface); }
+.row-freq-label { font-size:13px; font-weight:700; color:var(--fg); }
+.row-freq-sub { font-size:10px; color:var(--fg3); margin-top:2px; }
+.ticket-row { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-bottom:1px solid var(--border); }
+.ticket-row:last-child { border-bottom:none; }
+.ticket-row.tbg1 { background:var(--surface); } .ticket-row.tbg2 { background:var(--surface2); }
+.ticket-label { font-size:13px; font-weight:700; color:var(--fg); }
+.ticket-sub { font-size:10px; color:var(--fg3); margin-top:2px; }
+.ticket-right { text-align:right; }
+.ticket-price { font-size:19px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; }
+.ticket-per { font-size:10px; color:var(--fg3); margin-top:2px; }
+.tbl { width:100%; border-collapse:collapse; font-size:11px; }
+.tbl td, .tbl th { padding:6px 8px; text-align:left; border-bottom:1px solid #eee; vertical-align:top; }
+.tbl tr:nth-child(even) td { background:#fafafa; }
+.cmp td, .cmp th { padding:7px 8px; border:1px solid var(--border); text-align:center; }
+.cmp td:first-child { font-weight:600; background:#fafafa; text-align:left; }
+.cmp td:last-child { background:#fffcf7; }
+.cmp small { color:var(--fg3); font-size:10px; }
+.osusume { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.osusume div { background:var(--accent-light); border-radius:6px; padding:8px 10px; font-size:11px; border-left:3px solid var(--accent); }
+.pp td { padding:9px 10px; border-bottom:1px solid var(--border); }
+.pp .tag { background:#fff3cd; color:#856404; border-radius:4px; padding:2px 7px; font-size:10px; font-weight:700; }
+</style>
+</head>
+<body>
+
+<div class="clinic-header">
+  <p class="sub">千早駅整骨院</p>
+  <h1>施術料金一覧</h1>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" data-tab="2">① 基本施術</button>
+  <button class="tab-btn" data-tab="3">② 完全自費</button>
+  <button class="tab-btn" data-tab="4">③ 月額プラン</button>
+</div>
+<div class="tab-bar-row2">
+  <button class="tab-btn" data-tab="5">📖 もっと詳しく</button>
+</div>
+
+<!-- ===== ① 基本施術 ===== -->
+<div id="tab2" class="tab-panel active">
+
+  <details class="acc-item" style="margin-bottom:14px;border-color:#b7dfc5;">
+    <summary style="font-weight:700;font-size:13px;color:var(--green);gap:6px;background:var(--green-bg);">
+      <span>🏥 保険が使える症状・使えない症状について</span>
+      <span style="margin-left:auto;font-size:11px;color:var(--fg3);white-space:nowrap;">タップで開く</span>
+    </summary>
+    <div class="acc-body" style="padding:12px 14px;font-size:12px;line-height:1.8;">
+      <p style="margin:0 0 10px;color:var(--fg2);">柔道整復師が扱う保険診療（柔整保険）は、<strong>急性・外傷性のケガ</strong>が対象です。慢性的な症状や疲労には原則として適用できません。</p>
+      <div style="margin-bottom:12px;">
+        <div style="font-weight:700;color:var(--green);margin-bottom:6px;">✅ 保険が使える主な症状</div>
+        <table class="tbl">
+          <tr style="background:var(--green-bg);"><th style="width:40%;">症状・ケガの種類</th><th>具体的な状態</th></tr>
+          <tr><td>ぎっくり腰</td><td>急に腰を痛めた・重いものを持って痛めた</td></tr>
+          <tr><td>寝違え</td><td>起きたら首が痛い・動かせない</td></tr>
+          <tr><td>捻挫</td><td>足首・手首・膝などをひねった</td></tr>
+          <tr><td>打撲</td><td>ぶつけた・転んだ・スポーツ中の衝突</td></tr>
+          <tr><td>挫傷（肉離れ）</td><td>筋肉が切れた・ブチッと音がした</td></tr>
+          <tr><td>骨折・脱臼</td><td>応急処置（医師の同意があれば継続施術も可）</td></tr>
+        </table>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="font-weight:700;color:var(--red);margin-bottom:6px;">✕ 保険が使えない主な症状</div>
+        <table class="tbl">
+          <tr style="background:var(--red-bg);"><th style="width:40%;">症状・状態</th><th>理由・補足</th></tr>
+          <tr><td>肩こり・首こり</td><td>慢性的な筋緊張は外傷ではないため</td></tr>
+          <tr><td>腰の疲れ・慢性腰痛</td><td>明確な受傷原因がないもの</td></tr>
+          <tr><td>頭痛・めまい</td><td>外傷以外の頭痛・自律神経症状</td></tr>
+          <tr><td>冷え・むくみ</td><td>柔整保険の対象外の症状</td></tr>
+          <tr><td>スポーツのパフォーマンス向上</td><td>ケガでなくコンディショニング目的のもの</td></tr>
+          <tr><td>病気・内科的な症状</td><td>糖尿病・高血圧などの内科疾患は対象外</td></tr>
+        </table>
+      </div>
+      <div style="background:#fffbe6;border:1px solid #f0d080;border-radius:6px;padding:10px 12px;font-size:11px;color:#5a4800;">
+        <strong>⚠️ ご注意</strong><br>
+        「症状があれば保険が使える」わけではありません。<strong>いつ・どこで・どんなきっかけでケガをしたか</strong>が重要です。<br>
+        受傷原因がはっきりしない・慢性的な症状の場合は、<span style="color:var(--green);font-weight:700;">完全自費メニュー</span>または<span style="color:var(--green);font-weight:700;">月額プラン</span>をご案内しています。
+      </div>
+    </div>
+  </details>
+
+  <div class="menu-card">
+    <div class="mc-head">● 基本施術</div>
+    <div class="mc-body">
+      <div class="mc-desc"><div class="mc-check"><span>✅ 保険診療（患部治療）</span><span>✅ 手技施術（患部周辺）</span><span>✅ 電療</span></div></div>
+      <div class="mc-price"><span class="main">1,500円〜</span><span class="stu" style="font-size:9px;">1・2回目 2,300円<br>3回目以降 1,500円<br>＋レセプト代行費 200円（月初）</span></div>
+    </div>
+  </div>
+
+  <div class="menu-card">
+    <div class="mc-head">● 全身ケア</div>
+    <div class="mc-body">
+      <div class="mc-desc"><div class="mc-check"><span>✅ 保険診療（患部治療）</span><span>✅ 手技施術（患部周辺）</span><span>✅ 電療</span><span>✅ 全身骨格矯正</span></div></div>
+      <div class="mc-price"><span class="main">3,700円〜</span><span class="stu" style="font-size:9px;">1・2回目 4,800円<br>3回目以降 3,700円<br>＋レセプト代行費 200円（月初）</span></div>
+    </div>
+  </div>
+
+  <div class="menu-card">
+    <div class="mc-head">● リカバリー</div>
+    <div class="mc-body">
+      <div class="mc-desc"><div class="mc-check"><span>✅ 保険診療（患部治療）</span><span>✅ 手技施術（患部周辺）</span><span>✅ 電療</span><span>✅ 全身骨格矯正</span><span>✅ 楽トレ or 低酸素（選択）</span></div></div>
+      <div class="mc-price"><span class="main">4,500円〜</span><span class="stu" style="font-size:9px;">1・2回目 5,300円<br>3回目以降 4,500円<br>＋レセプト代行費 200円（月初）</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="border:2px solid var(--accent);">
+    <div class="sec-head" style="border-radius:0;">🎓 学生・医療助成対象の料金</div>
+    <div style="padding:8px 12px;font-size:11px;color:var(--fg2);background:var(--surface2);border-bottom:1px solid var(--border);line-height:1.7;">
+      医療助成をお持ちの方は、月初（1回目）のみ窓口負担が発生し、同月 2回目以降は 0円です。福岡市の場合は月初 500円（定額）。市区町村により異なります。
+    </div>
+    <div class="row-item bg1">
+      <div>
+        <div class="row-label">窓口負担金</div>
+        <div class="row-sub">全身ケア（保険診療＋手技＋電療＋全身調整）</div>
+        <div style="font-size:10px;color:var(--fg3);margin-top:3px;">保険 500円＋全身調整 2,500円＋レセプト代行費 200円（月初）<br>※全身調整には骨格矯正も含みます</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:18px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap;">月初 3,200円</div>
+        <div style="font-size:11px;color:var(--fg3);">2回目以降 0円</div>
+      </div>
+    </div>
+    <details style="border-top:1px solid var(--border);background:var(--surface2);">
+      <summary style="padding:10px 12px;font-size:11px;font-weight:700;color:var(--accent);cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;">ℹ️ 詳細・補足<span style="margin-left:auto;font-size:10px;font-weight:400;color:var(--fg3);">タップで開く</span></summary>
+      <div style="padding:0 12px 10px;font-size:11px;color:var(--fg2);line-height:1.8;">
+        楽トレ（EMS）・低酸素トレーニングを追加したい方は上記に <strong style="color:var(--accent);">+3,000円</strong>で追加できます。
+      </div>
+      <div style="margin:0 12px 8px;padding:8px 10px;font-size:11px;color:var(--fg2);line-height:1.8;background:var(--accent-light);border-radius:6px;">
+        <strong style="color:var(--accent);">💡 なぜ自費（全身調整）も入っているの？</strong><br>
+        保険診療で施術できるのは、<strong>ケガをした患部とその周辺だけ</strong>で、内容や時間にもルールがあります。ケガの背景には、骨盤・背骨・体の使い方のクセなど、患部以外の状態が関わっていることも少なくありません。そこで、保険の施術に自費の「全身調整」（骨格矯正を含みます）を組み合わせ、患部だけでなく全身のバランスまで確認・調整しています。
+      </div>
+      <div style="padding:0 12px 10px;font-size:9px;color:var(--fg3);line-height:1.6;">
+        ※ 保険診療のみのご利用も可能です（ケガをした患部のみの短時間の施術となります）。ご希望の方はスタッフにお伝えください。
+      </div>
+    </details>
+  </div>
+
+  <div class="alert alert-blue" style="margin-bottom:10px;">
+    <div class="alert-title">💡 料金について</div>
+    <p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.8;">保険の窓口負担＋自費分の合計を一律料金でご案内しています。領収書は保険分と自費分を分けて発行します。</p>
+  </div>
+
+  <details class="acc-item" style="margin-bottom:8px;">
+    <summary>
+      <div class="acc-summary-left"><div class="acc-title">➕ 保険併用自費メニュー</div><div class="acc-sub">追加オプション・症状別施術｜保険診療と組み合わせて追加できます</div></div>
+      <span class="acc-arrow">▼</span>
+    </summary>
+    <div class="acc-body" style="padding:0;">
+      <div style="padding:6px 14px 4px;font-size:10px;font-weight:700;color:var(--fg3);letter-spacing:0.08em;background:var(--surface2);border-bottom:1px solid var(--border);">◎ 追加オプション（保険別途）</div>
+      <div class="row-item bg1"><div class="row-label">骨格矯正（1回）</div><div class="row-price big">2,500円</div></div>
+      <div class="row-item bg2"><div class="row-label">楽トレ・低酸素（1回）</div><div class="row-price big">3,000円</div></div>
+      <div class="row-item bg1"><div class="row-label">カッピング・吸い玉（1回）</div><div class="row-price big">1,000円</div></div>
+      <div class="row-item bg2"><div class="row-label">固定料</div><div class="row-price" style="font-size:16px;">500円</div></div>
+      <div style="height:1px;background:var(--border);"></div>
+      <div style="padding:6px 14px 4px;font-size:10px;font-weight:700;color:var(--fg3);letter-spacing:0.08em;background:var(--surface2);border-bottom:1px solid var(--border);">◎ 症状別施術（保険併用・完全自費どちらでも可）</div>
+      <div class="row-item bg1"><div class="row-label">自律神経整体</div><div class="row-price big">5,000円</div></div>
+      <div class="row-item bg2"><div class="row-label">頭痛・眼精疲労整体</div><div class="row-price big">3,500円</div></div>
+      <div class="row-item bg1"><div class="row-label">小顔矯正</div><div class="row-price big">3,500円</div></div>
+      <div class="row-item bg2"><div class="row-label">腸もみ整体</div><div class="row-price big">3,500円</div></div>
+      <div class="row-item bg1"><div class="row-label">冷え性改善整体</div><div class="row-price big">3,500円</div></div>
+      <div style="padding:6px 14px 8px;font-size:10px;color:var(--fg3);line-height:1.6;">※ 保険を使わず完全自費でご利用の場合、上記メニューはすべて一律 5,000円となります。</div>
+    </div>
+  </details>
+
+  <div class="card">
+    <div class="sec-head">● 交通事故（自賠責保険対応）</div>
+    <div class="card-body"><p style="color:var(--red);font-weight:700;margin:0;">自賠責保険が適用されるため、患者様の窓口負担はありません（0円）。</p></div>
+  </div>
+</div>
+
+<!-- ===== ② 完全自費 ===== -->
+<div id="tab3" class="tab-panel">
+
+  <details class="acc-item" style="margin-bottom:14px;border-color:#f5c99a;">
+    <summary style="font-weight:700;font-size:13px;color:var(--accent);gap:6px;background:var(--accent-light);">
+      <span>💡 「完全自費」って何？保険診療と何が違うの？</span>
+      <span style="margin-left:auto;font-size:11px;color:var(--fg3);white-space:nowrap;">タップで開く</span>
+    </summary>
+    <div class="acc-body" style="padding:12px 14px;font-size:12px;line-height:1.8;">
+      <p style="margin:0 0 12px;color:var(--fg2);">「自費」とは、<strong>保険を使わずに施術を受けること</strong>です。保険診療には「できること・できないこと」のルールがあり、それに縛られない施術が自費メニューです。</p>
+      <div style="overflow-x:auto;margin-bottom:14px;">
+        <table class="tbl cmp" style="min-width:300px;">
+          <tr><th style="background:#f0f0ee;width:30%;"></th><th style="background:var(--green-bg);color:var(--green);width:35%;">🏥 保険診療</th><th style="background:var(--accent-light);color:var(--accent);width:35%;">⭐ 完全自費</th></tr>
+          <tr><td>対象の症状</td><td>急性のケガ<br><small>（捻挫・打撲・ぎっくり腰など）</small></td><td>慢性症状・疲労・<br>体質改善も対応</td></tr>
+          <tr><td>施術できる部位</td><td>患部とその周辺<br><small>（届け出た部位のみ）</small></td><td>全身どこでも<br>制限なし</td></tr>
+          <tr><td>施術時間</td><td>短め<br><small>（効率重視）</small></td><td>ゆっくり丁寧<br>時間をかけて</td></tr>
+          <tr><td>料金</td><td>窓口負担のみ<br><small>（保険が一部を負担）</small></td><td>全額自己負担<br><small>（内容に見合った料金）</small></td></tr>
+          <tr><td>できること</td><td>ケガの回復<br>炎症を抑える</td><td>根本改善・<br>体質から変える</td></tr>
+        </table>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="font-weight:700;color:var(--accent);margin-bottom:8px;">⭐ こんな方に完全自費がおすすめ</div>
+        <div class="osusume">
+          <div>肩こり・腰の疲れが<br>ずっと続いている</div>
+          <div>ケガではないけど<br>体をちゃんとケアしたい</div>
+          <div>頭痛・冷え・自律神経など<br>特定の症状がある</div>
+          <div>リラックス・疲労回復を<br>目的としたい</div>
+          <div>スポーツや仕事で<br>体を酷使している</div>
+          <div>同じ場所を<br>何度も繰り返して痛める</div>
+        </div>
+      </div>
+      <div style="background:#f0f8f0;border:1px solid #b7dfc5;border-radius:6px;padding:10px 12px;font-size:11px;color:#1a4a2a;">
+        <strong>💬 迷ったら相談してください</strong><br>
+        「これは保険？自費？」と迷う場合は、スタッフにお声がけください。症状に合った最適なメニューをご案内します。
+      </div>
+    </div>
+  </details>
+
+  <div class="subtab-bar">
+    <button class="subtab-btn active" data-sub="menu">🏥 施術<br>メニュー</button>
+    <button class="subtab-btn" data-sub="symptom">🎯 症状別<br>施術</button>
+    <button class="subtab-btn" data-sub="body">💆 ボディ<br>ケア</button>
+  </div>
+
+  <div id="subtab-menu" class="subtab-panel active">
+    <div class="alert alert-blue" style="margin-bottom:12px;">
+      <div class="alert-title">🏥 施術メニューとは？</div>
+      <table style="width:100%;font-size:11px;color:var(--fg2);line-height:1.8;border-collapse:collapse;">
+        <tr style="border-bottom:1px solid var(--border);"><td style="padding:5px 6px 5px 0;font-weight:700;white-space:nowrap;vertical-align:top;">プレミアム</td><td style="padding:5px 0;">全身の疲労・姿勢のクセ・体力低下・どこから手をつけていいかわからない</td></tr>
+        <tr style="border-bottom:1px solid var(--border);"><td style="padding:5px 6px 5px 0;font-weight:700;white-space:nowrap;vertical-align:top;">トータル</td><td style="padding:5px 0;">肩こり・首こり・腰のだるさが慢性的に続く・同じ所を繰り返しこりやすい</td></tr>
+        <tr><td style="padding:5px 6px 5px 0;font-weight:700;white-space:nowrap;vertical-align:top;">ピンポイント</td><td style="padding:5px 0;">「ここだけ」が気になる・筋肉疲労・寝違え・突発的なこり</td></tr>
+      </table>
+      <p style="margin:6px 0 0;font-size:11px;"><span style="color:var(--accent);font-weight:700;">⚠️ 頭痛・冷え・自律神経など特定のお悩みがある方は「症状別施術」タブもどうぞ。</span></p>
+    </div>
+    <div class="menu-card">
+      <div class="mc-head">● 全身プレミアムケア <span style="font-size:10px;font-weight:400;opacity:0.8;">50〜60分</span></div>
+      <div class="mc-body">
+        <div class="mc-desc"><div class="mc-check"><span>✅ 全身手技施術・関節調整</span><span>✅ 電療</span><span>✅ 楽トレ or 低酸素（選択）</span></div></div>
+        <div class="mc-price"><span class="main">8,800円</span><span class="stu">学生 5,000円</span></div>
+      </div>
+    </div>
+    <div class="menu-card">
+      <div class="mc-head">● 全身トータルケア <span style="font-size:10px;font-weight:400;opacity:0.8;">30〜40分</span></div>
+      <div class="mc-body">
+        <div class="mc-desc"><div class="mc-check"><span>✅ 全身手技施術・関節調整</span><span>✅ 電療</span></div></div>
+        <div class="mc-price"><span class="main">5,500円</span><span class="stu">学生 3,000円</span></div>
+      </div>
+    </div>
+    <div class="menu-card">
+      <div class="mc-head">● ピンポイント痛みケア <span style="font-size:10px;font-weight:400;opacity:0.8;">10〜20分</span></div>
+      <div class="mc-body">
+        <div class="mc-desc"><div class="mc-check"><span>✅ 局所手技施術</span></div></div>
+        <div class="mc-price"><span class="main">3,500円</span><span class="stu">学生 1,500円</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="subtab-symptom" class="subtab-panel">
+    <div class="alert alert-orange" style="margin-bottom:12px;">
+      <div class="alert-title">🎯 症状・お悩みに合わせた専門施術</div>
+      <p style="margin:0;font-size:11px;color:var(--fg2);line-height:1.8;">保険診療と組み合わせることも、完全自費でのご利用も可能です。<br>完全自費の場合はすべて <strong style="color:var(--accent);">一律 5,000円</strong> です。</p>
+    </div>
+    <div class="menu-card"><div class="mc-head">● 自律神経整体</div><div class="mc-body">
+      <div class="mc-desc"><div class="mc-check"><span>✅ 自律神経の乱れによる不調</span><span>✅ 睡眠の質・疲れが抜けない</span><span>✅ 副交感神経を優位にする手技</span></div></div>
+      <div class="mc-price"><span class="main">5,000円</span><span class="stu" style="font-size:10px;">保険併用 3,500円</span></div></div></div>
+    <div class="menu-card"><div class="mc-head">● 頭痛・眼精疲労整体</div><div class="mc-body">
+      <div class="mc-desc"><div class="mc-check"><span>✅ 緊張型頭痛・首こりからの頭痛</span><span>✅ PCや スマホ疲れによる眼精疲労</span><span>✅ 後頭部・首周辺へのアプローチ</span></div></div>
+      <div class="mc-price"><span class="main">5,000円</span><span class="stu" style="font-size:10px;">保険併用 3,500円</span></div></div></div>
+    <div class="menu-card"><div class="mc-head">● 小顔矯正</div><div class="mc-body">
+      <div class="mc-desc"><div class="mc-check"><span>✅ 顔のむくみ・左右非対称が気になる</span><span>✅ 顔まわりの骨格・筋膜へのアプローチ</span><span>✅ 噛み合わせ・食いしばりのお悩みにも</span></div></div>
+      <div class="mc-price"><span class="main">5,000円</span><span class="stu" style="font-size:10px;">保険併用 3,500円</span></div></div></div>
+    <div class="menu-card"><div class="mc-head">● 腸もみ整体</div><div class="mc-body">
+      <div class="mc-desc"><div class="mc-check"><span>✅ 便秘・お腹の張り・腸の動きが気になる</span><span>✅ 腸活・腸内環境を整えたい</span><span>✅ 腹部への内臓アプローチ</span></div></div>
+      <div class="mc-price"><span class="main">5,000円</span><span class="stu" style="font-size:10px;">保険併用 3,500円</span></div></div></div>
+    <div class="menu-card"><div class="mc-head">● 冷え性改善整体</div><div class="mc-body">
+      <div class="mc-desc"><div class="mc-check"><span>✅ 手足の冷え・血行不良が気になる</span><span>✅ 骨盤・股関節まわりの循環改善</span><span>✅ 温活・冷え根本へのアプローチ</span></div></div>
+      <div class="mc-price"><span class="main">5,000円</span><span class="stu" style="font-size:10px;">保険併用 3,500円</span></div></div></div>
+  </div>
+
+  <div id="subtab-body" class="subtab-panel">
+    <div class="alert alert-blue" style="margin-bottom:12px;">
+      <div class="alert-title">💆 ボディケアについて</div>
+      <p style="margin:0;font-size:11px;color:var(--fg2);line-height:1.8;">リラクゼーション目的のボディケアです。<strong>治療・医療行為ではありません。</strong><br>疲労回復・リフレッシュを目的とした施術で、疾病の治癒を保証するものではありません。</p>
+    </div>
+    <div class="menu-card"><div class="mc-head">💆 全身ボディケア <span style="font-size:10px;font-weight:400;opacity:0.8;">30分</span></div><div class="mc-body">
+      <div class="mc-desc"><div class="mc-check"><span>✅ 全身のほぐし・リラクゼーション</span><span>✅ 疲労回復・リフレッシュ</span><span>✅ 治療目的ではありません</span></div></div>
+      <div class="mc-price"><span class="main">3,000円</span></div></div></div>
+    <div class="menu-card"><div class="mc-head">💆 全身ボディケア <span style="font-size:10px;font-weight:400;opacity:0.8;">60分</span></div><div class="mc-body">
+      <div class="mc-desc"><div class="mc-check"><span>✅ 全身のほぐし・リラクゼーション</span><span>✅ 疲労回復・リフレッシュ</span><span>✅ 治療目的ではありません</span></div></div>
+      <div class="mc-price"><span class="main">6,000円</span></div></div></div>
+    <div class="alert alert-orange" style="margin-top:4px;">
+      <p style="margin:0;font-size:11px;color:var(--fg2);line-height:1.8;">💳 プリペイドカードもご利用いただけます（ページ下部参照）</p>
+    </div>
+  </div>
+
+  <p class="section-label" style="margin-top:16px;">💳 プリペイドカード</p>
+  <details class="acc-item">
+    <summary>
+      <div class="acc-summary-left"><div class="acc-title">💳 プリペイドカード料金表</div><div class="acc-sub">全ての自費メニュー対応・最大8％お得</div></div>
+      <span class="acc-arrow">▼</span>
+    </summary>
+    <div class="acc-body" style="padding:14px;">
+      <table class="pp" style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px;">
+        <tr style="background:var(--accent);color:#fff;"><th style="padding:8px 10px;text-align:left;">チャージ金額</th><th style="padding:8px 10px;text-align:center;">→ ご利用金額</th><th style="padding:8px 10px;text-align:right;">お得額</th></tr>
+        <tr><td style="color:var(--fg2);">10,000円</td><td style="text-align:center;font-weight:700;color:var(--accent);">10,500円分</td><td style="text-align:right;"><span class="tag">500円お得！</span></td></tr>
+        <tr><td style="color:var(--fg2);">30,000円</td><td style="text-align:center;font-weight:700;color:var(--accent);">31,500円分</td><td style="text-align:right;"><span class="tag">1,500円お得！</span></td></tr>
+        <tr><td style="color:var(--fg2);">50,000円</td><td style="text-align:center;font-weight:700;color:var(--accent);">53,000円分</td><td style="text-align:right;"><span class="tag">3,000円お得！</span></td></tr>
+        <tr><td style="color:var(--fg2);border-bottom:none;">100,000円</td><td style="text-align:center;font-weight:700;color:var(--accent);border-bottom:none;">108,000円分</td><td style="text-align:right;border-bottom:none;"><span class="tag" style="background:#ffe4b2;color:#7a4f00;">8,000円お得！</span></td></tr>
+      </table>
+      <div class="alert alert-blue" style="margin-bottom:0;">
+        <div class="alert-title">📌 ご利用条件</div>
+        <p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">● 有効期限：最終ご利用日より1年間<br>● 返金・換金はできません<br>● 全ての自費メニューにご利用いただけます<br>● お気軽にスタッフまでお声がけください</p>
+      </div>
+    </div>
+  </details>
+</div>
+
+<!-- ===== ③ 月額プラン ===== -->
+<div id="tab4" class="tab-panel">
+  <div style="padding:6px 0 10px;font-size:10px;color:var(--fg3);">入会金なし・3ヶ月〜ご契約・<strong>月額払い</strong>（一括 or カード分割払いも可）。解約は当月末申告で翌月より停止・中途解約は原則返金なし。<strong style="color:var(--accent);">続けやすく1回あたりがいちばんお得な12ヶ月契約がおすすめです。</strong>まずお試しで複数回通いたい方向けに<strong style="color:var(--accent);">回数券</strong>もご用意しています（ページ下部）。骨格矯正の有無でプランをお選びいただけます。</div>
+
+  <div class="plan-group-label simple">🔹 シンプルプラン（施術＋楽トレ or 低酸素）</div>
+  <details class="acc-item group-simple">
+    <summary>
+      <div class="acc-summary-left">
+        <div class="acc-title">🔶 施術＋楽トレ or 低酸素</div>
+        <div class="acc-sub">楽トレ（EMS）or 低酸素トレーニング・ケガ予防・体力づくり</div>
+        <div class="acc-price-hint">一般 15,000〜40,300円/月｜学生 10,000〜26,800円/月</div>
+      </div>
+      <span class="acc-arrow">▼</span>
+    </summary>
+    <div class="acc-body">
+      <div class="kotsu-toggle" data-k="sp1">
+        <button class="kotsu-btn active" data-type="nashi">骨格矯正なし</button>
+        <button class="kotsu-btn" data-type="ari">骨格矯正あり <span style="font-size:9px;opacity:.8;">一般+2,000円・学生+1,300円</span></button>
+      </div>
+      <div class="kotsu-panel active" data-k="sp1" data-type="nashi" data-plan="sp1_nashi"></div>
+      <div class="kotsu-panel" data-k="sp1" data-type="ari" data-plan="sp1_ari"></div>
+    </div>
+  </details>
+
+  <div class="plan-group-label full" style="margin-top:14px;">💪 施術＋楽トレ＋低酸素プラン</div>
+  <details class="acc-item group-full">
+    <summary>
+      <div class="acc-summary-left">
+        <div class="acc-title">💪 施術＋楽トレ＋低酸素</div>
+        <div class="acc-sub">筋力づくりと体力づくりを同時に（骨格矯正込み）</div>
+        <div class="acc-price-hint">一般 25,000〜66,700円/月｜学生 16,000〜43,700円/月</div>
+      </div>
+      <span class="acc-arrow">▼</span>
+    </summary>
+    <div class="acc-body">
+      <div class="kotsu-panel active" data-plan="full"></div>
+      <div class="notes">※ 施術（骨格矯正込み）に、楽トレ（EMS）と低酸素トレーニングの両方がつきます<br>※ 一括 or カード分割払い可。中途解約は原則返金なし。</div>
+    </div>
+  </details>
+
+  <div style="margin-top:20px;">
+    <div class="plan-group-label" style="background:#e8f4fd;color:#1a5276;margin-bottom:10px;">🎟️ 回数券（月額プランを3ヶ月未満で利用したい方）</div>
+    <div class="alert alert-blue" style="margin-bottom:12px;">
+      <div class="alert-title">💡 回数券について</div>
+      <p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        月額プランは3ヶ月〜のご契約ですが、まずお試しで複数回通いたい方向けに回数券をご用意しています。<br>
+        ● 単発料金より割引・月額契約（3ヶ月〜）よりは高め設定<br>
+        ● 有効期限：発行日より6ヶ月間<br>
+        ● 返金・換金はできません<br>
+        ● 途中から月額プランへの切り替えも可能です
+      </p>
+    </div>
+    <details class="acc-item" style="margin-bottom:8px;">
+      <summary>
+        <div class="acc-summary-left">
+          <div class="acc-title">🔶 施術＋楽トレ or 低酸素 回数券</div>
+          <div class="acc-sub">骨格矯正なし 一般5,000円・学生3,500円／骨格矯正あり 一般6,500円・学生4,500円</div>
+          <div class="acc-price-hint">単発より割引・月額契約より気軽にお試し</div>
+        </div>
+        <span class="acc-arrow">▼</span>
+      </summary>
+      <div class="acc-body">
+        <div class="kotsu-toggle" data-k="tk1">
+          <button class="kotsu-btn active" data-type="nashi">骨格矯正なし</button>
+          <button class="kotsu-btn" data-type="ari">骨格矯正あり <span style="font-size:9px;opacity:.8;">+1,500円〜</span></button>
+        </div>
+        <div class="kotsu-panel active" data-k="tk1" data-type="nashi" data-ticket="5000,3500,6500"></div>
+        <div class="kotsu-panel" data-k="tk1" data-type="ari" data-ticket="6500,4500,8500"></div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- ===== もっと詳しく ===== -->
+<div id="tab5" class="tab-panel">
+  <div style="background:linear-gradient(135deg,#1e8449 0%,#27ae60 100%);border-radius:10px;padding:14px 16px;margin-bottom:14px;color:#fff;">
+    <div style="font-weight:700;font-size:14px;margin-bottom:4px;">📖 もっと詳しく知りたい方へ</div>
+    <div style="font-size:11px;line-height:1.7;opacity:0.92;">「保険ってどこまで使えるの？」「自費と何が違うの？」「月額プランは自分に合う？」<br>各タブに書ききれなかった詳しい内容をここにまとめました。気になる項目をタップして読んでください。</div>
+  </div>
+
+  <details class="acc-item">
+    <summary><div class="acc-summary-left"><div class="acc-title">📏 痛みの数字（0〜10）と通い方の目安</div><div class="acc-sub">数字の見方・この数字になったらどうするか</div></div><span class="acc-arrow">▼</span></summary>
+    <div class="acc-body" style="padding:14px;">
+      <p style="font-size:11px;color:var(--fg2);line-height:1.8;">当院では、<strong>毎回、施術の前に「今の痛み」を0〜10の数字</strong>でお聞きします。<strong>0＝痛みなし、10＝考えられる最も強い痛み</strong>です。数字の変化を一緒に見ながら、通う間隔と施術の内容を決めます。感覚で答えていただいて大丈夫です。</p>
+      <div class="alert alert-blue"><div class="alert-title">📊 数字の目安と通い方</div>
+        <table style="width:100%;border-collapse:collapse;font-size:11px;line-height:1.7;">
+          <thead><tr style="background:var(--accent);color:#fff;"><th style="padding:7px 8px;text-align:left;width:38%;">痛みの数字</th><th style="padding:7px 8px;text-align:left;">通い方・することの目安</th></tr></thead>
+          <tbody>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px;color:var(--fg2);"><strong>ケガの直後〜2週間ほど</strong><br>（痛みが強い時期）</td><td style="padding:8px;color:var(--fg2);">週2〜3回。痛みをおさえ、日常の動きに早く戻すことを優先します</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px;color:var(--fg2);"><strong>初回の半分くらい</strong><br>（例：8 → 4）</td><td style="padding:8px;color:var(--fg2);">週1〜2回に間隔をあけ、動きと筋力を取り戻していきます。ご自宅の運動も少しずつ始めます</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px;color:var(--fg2);"><strong>2以下</strong><br>（ほとんど気にならない）</td><td style="padding:8px;color:var(--fg2);">つらかった動作がふつうにできるかを一緒に確かめ、この先の通い方（ご自宅の運動・月額プランなど）を選びます。ケガの保険の施術は、ここがひとつの区切りです</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px;color:var(--fg2);"><strong>2以下が4週間続いた</strong><br>（ケガ以外の長引く痛み・こり）</td><td style="padding:8px;color:var(--fg2);">通う間隔を少しずつあけます（2週に1回など）。ご自宅の運動で良い状態を保つことも選べます</td></tr>
+            <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px;color:var(--fg2);"><strong>初回より2以上強くなった</strong><br>／しびれ・力が入らない／じっとしていても痛い</td><td style="padding:8px;color:var(--fg2);">施術の前に状態を確認し、必要なときは病院での診察をおすすめします</td></tr>
+            <tr><td style="padding:8px;color:var(--fg2);"><strong>2か月続けて変化が少ない</strong></td><td style="padding:8px;color:var(--fg2);">施術のやり方を変えるか、病院での診察をおすすめします</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="alert alert-green"><div class="alert-title">💡 数字の見方のポイント</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        ✅ 大切なのは「今日の数字」より<strong>初回からの変化</strong>です。毎回同じ聞き方で、数字の動きを見ます<br>
+        ✅ 痛みの数字は、<strong>2点ほど（または3割ほど）</strong>の変化が、患者さんが「変わった」と感じやすい目安とされています（Ostelo 2008）<br>
+        ✅ <strong>3以下</strong>なら「今の状態で満足できる」と答える方が多いことが分かっています（Tubach 2005）。当院では、さらに余裕をみて<strong>2以下</strong>を目安にしています<br>
+        ✅ 痛みが取れることと、動きや筋力が元に戻ることは別のことです。数字が下がったあとも、つらかった動作を確かめます<br>
+        ✅ 数字が動かない日や、上がる日があっても大丈夫です。数日〜数週間の流れで見ます
+      </p></div>
+      <div class="alert alert-orange" style="margin-bottom:0;"><div class="alert-title">❓ よくある疑問</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        <strong>Q. 数字は、どう答えればいい？</strong><br>0（まったく痛くない）〜10（想像できる最もひどい痛み）の間で、今の痛みにいちばん近い数字を選んでください。迷ったら「だいたい」で大丈夫です。<br><br>
+        <strong>Q. 2以下になったら、もう通わなくていい？</strong><br>通う・通わないは、あなたが決めます。数字が下がっても、動きや筋力が戻りきっていないことがあります。つらかった動作を確かめたうえで、ご自宅の運動だけで保つ、間隔をあけて通う、月額プランで続けるなどから選べます。<br><br>
+        <strong>Q. この目安は、どの方にも当てはまる？</strong><br>この通い方は、回復の流れをもとにした当院の目安で、研究で決まった回数ではありません。回復の早さには個人差がありますので、数字と動きを見ながら調整します。</p></div>
+    </div>
+  </details>
+
+  <details class="acc-item">
+    <summary><div class="acc-summary-left"><div class="acc-title">🏥 保険診療について詳しく知りたい方へ</div><div class="acc-sub">使える条件・できること・施術の流れ・よくある疑問</div></div><span class="acc-arrow">▼</span></summary>
+    <div class="acc-body" style="padding:14px;">
+      <p style="font-size:11px;color:var(--fg2);line-height:1.8;">保険診療は、<strong>原因がはっきりした「ケガ」</strong>の施術に使える制度です。ケガの原因（いつ・どこで・どうして）を確認したうえで、保険が使えるか判断します。</p>
+      <div class="alert alert-green"><div class="alert-title">✅ 保険が使えるケガ</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        ✅ <strong>捻挫</strong>（足首・手首など）<br>✅ <strong>打撲</strong>（ぶつけた・転んだ・スポーツ中の接触など）<br>✅ <strong>挫傷・肉離れ</strong>（急に動いて痛めた筋肉・腱など）<br>✅ <strong>骨折・脱臼</strong>（応急処置を除き、医師の同意が必要です）<br>✅ 今回のケガで痛みや腫れがある、ケガをしてから日が浅い状態（急性〜亜急性）</p></div>
+      <div class="alert alert-green"><div class="alert-title">✅ 保険診療でできること</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        ✅ <strong>柔道整復術（手技）</strong>による患部への施術<br>✅ <strong>冷温罨法</strong>による炎症コントロール<br>✅ <strong>電気療法</strong>（基本的な電気刺激）<br>✅ <strong>包帯・テーピング</strong>などによる固定処置<br>✅ 自宅でのケア方法・注意点アドバイス</p></div>
+      <div class="alert alert-red"><div class="alert-title">⚠️ 保険が使えないもの</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        ❌ <strong>慢性的な肩こり・腰痛・筋肉疲労</strong>（仕事や日常生活での疲れ、運動後の疲労など）<br>❌ <strong>原因がはっきりしない痛み</strong>・姿勢の気になり・体のメンテナンス<br>❌ 脳疾患の後遺症などの<strong>慢性的な病気</strong>、症状の改善が見られない<strong>長期の施術</strong><br>❌ 病院・診療所で<strong>同じケガを治療中</strong>の場合<br>❌ <strong>仕事中・通勤中のケガ</strong>（労災保険の対象になります）<br>❌ 医師の同意がない骨折・脱臼（応急処置を除く）</p></div>
+      <div class="alert alert-blue"><div class="alert-title">📅 保険の施術の進め方（目安）</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        ✅ <strong>〜2週間</strong>：痛みや腫れをおさえる時期です。保険で施術します<br>✅ <strong>毎月</strong>：保険の書類にご署名いただく時に、痛みの変化や動かしやすさを一緒に確認し、翌月の通い方を決めます<br>✅ <strong>痛みが初回の半分くらいに下がったら</strong>：通う間隔を少しあけ、動きと筋力を取り戻していきます<br>✅ <strong>痛みが残っていて良くなっている途中</strong>：保険での施術を続けます（期間で区切ることはありません）<br>✅ <strong>痛みの数字が2以下になり、つらかった動作もふつうにできたら</strong>：ケガの保険の施術はひとつの区切りです。そのあとは、ご自宅の運動や再発予防のメニュー（月額プランなど）からお選びいただけます<br>✅ <strong>ケガではなく慢性的な症状が残った場合</strong>：保険の対象外となるため、ご希望があれば自費メニューでご案内します<br>✅ 新しいケガをされた場合は、あらためて保険で施術できることがあります</p></div>
+      <div class="alert alert-blue"><div class="alert-title">💡 ご案内</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        ✅ 毎回の痛みの数字（0〜10）の見方は、上の「痛みの数字と通い方の目安」をご覧ください<br>✅ 2か月続けて変化が少ない場合や、施術が長引く場合は、病院での診察をおすすめすることがあります<br>✅ 保険が使えない症状は、自費メニューでご案内します<br>✅ 交通事故のケガは、自賠責保険などの対象になる場合があります。ご相談ください<br>✅ 保険の請求を当院が代行するため、毎月、請求内容をご確認のうえご署名をお願いします（白紙へのご署名はお願いしません）<br>✅ 領収証は、保険分と自費分がわかるように無償で発行します</p></div>
+      <div class="alert alert-green" style="margin-bottom:0;"><div class="alert-title">❓ よくある疑問</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        <strong>Q. 毎月サインするのはなぜ？</strong><br>柔道整復師は患者さんの代わりに保険を請求するため、毎月、請求内容（部位・回数）を確認してサインをいただく必要があります。内容を必ずご確認のうえサインをお願いします。白紙へのサインはお願いしません。<br><br>
+        <strong>Q. 何回でも保険で通えるの？</strong><br>保険は「ケガの回復」が目的のため、症状が良くなっていれば区切りがあります。ただし「まだ痛みがあって改善中」の場合は続けられます。慢性症状になった場合は自費メニューへご案内します。<br><br>
+        <strong>Q. 病院とかけもちできる？</strong><br>同じケガを病院で治療中の場合、原則として保険は使えません。ただし病院受診後に当院で施術を受けること自体は可能で、その場合は自費でのご対応になります。<br><br>
+        <strong>Q. 労災・交通事故のケガは？</strong><br>仕事中・通勤中のケガは労災保険、交通事故のケガは自賠責保険の対象になる場合があります。いずれもご相談ください。</p></div>
+    </div>
+  </details>
+
+  <details class="acc-item">
+    <summary><div class="acc-summary-left"><div class="acc-title">⚡ 基本施術について詳しく知りたい方へ</div><div class="acc-sub">コースの違い・施術の内容・よくある疑問</div></div><span class="acc-arrow">▼</span></summary>
+    <div class="acc-body" style="padding:14px;">
+      <p style="font-size:11px;color:var(--fg2);line-height:1.8;">保険診療でケガの治療を受けながら、<strong>患部以外の関連箇所への手技施術と、その日の状態に合わせた電療（自費）</strong>を組み合わせて行う、当院の基本の施術です。ケガをした場所だけでなく、かばって負担がかかっている周辺まで一緒にケアします。</p>
+      <div class="alert alert-green"><div class="alert-title">✅ こんな方におすすめ</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        ✅ 捻挫・打撲などのケガを、しっかり治したい方<br>✅ 痛めた場所をかばって、周りの筋肉まで張ってきた方<br>✅ 同じ場所のケガを繰り返している方<br>✅ スポーツへの復帰を目指している学生・社会人の方</p></div>
+      <div class="alert alert-orange"><div class="alert-title">📊 コースの選び方</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        <strong>◎ 基本施術コース</strong>（1,500円〜）<br>保険診療＋手技施術＋電療。当院の基本のコースです。ケガの反応期や、まずはこのコースから始めたい方向け。<br><br>
+        <strong>◎ 全身ケアコース</strong>（3,700円〜）<br>基本施術＋全身の手技（矯正）。痛めた所とつながっている関節の動きも確かめて、動かしやすくしたい方、同じ場所を繰り返し痛める方向け。<br><br>
+        <strong>◎ リカバリーコース</strong>（4,500円〜）<br>基本施術＋全身の手技（矯正）＋楽トレ（EMS）or 低酸素トレーニング。痛みで動かしにくい時期に、筋力や体力を落としたくない方向け。</p></div>
+      <div class="alert alert-orange"><div class="alert-title">📋 基本施術の内容</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        <strong>手技施術</strong><br>患部だけでなく、かばうことで負担がかかる周辺の筋肉・関節をほぐし、動かしやすくします。<br><br>
+        <strong>電療（症状に応じて）</strong><br>痛み・筋肉のこわばりなど、その日の症状に合わせて電療機器を選びます。痛みを一時的にやわらげる補助です。<br><br>
+        <strong>アフターケア</strong><br>テーピングや固定、ご自宅でできるケア方法や、日常生活で気をつけることをお伝えします。</p></div>
+      <div class="alert alert-orange"><div class="alert-title">🔄 施術の流れ</div><div class="step-flow">
+        <div class="step-item"><span class="step-badge">STEP 1</span><span><strong>問診・検査</strong>：ケガの原因（いつ・どこで・どうして）、痛みの部位、その日の状態を確認します</span></div>
+        <div class="step-item"><span class="step-badge">STEP 2</span><span><strong>手技施術</strong>：患部および周辺の筋肉・関節をほぐし、血流と可動域を改善します</span></div>
+        <div class="step-item"><span class="step-badge">STEP 3</span><span><strong>電療（症状に応じて）</strong>：状態に合わせた電療機器を選択します</span></div>
+        <div class="step-item"><span class="step-badge">STEP 4</span><span><strong>アフターケア</strong>：テーピング・固定・自宅でのケア方法をご案内します</span></div>
+      </div></div>
+      <div class="alert alert-blue"><div class="alert-title">💡 料金について</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        ✅ 保険の窓口負担と自費分を合わせた、一律料金でご案内しています<br>✅ 領収書は保険分と自費分を分けて発行します<br>✅ 学生・医療助成の対象の方は、月初のみ費用がかかり、同月2回目以降は費用がかかりません<br>✅ 気になる点は、施術の前にスタッフへお声がけください</p></div>
+      <div class="alert alert-green" style="margin-bottom:0;"><div class="alert-title">❓ よくある疑問</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        <strong>Q. 1回ごとにコースを変えられる？</strong><br>はい、1回ごとに変更できます。その日の体の状態や時間に合わせてお選びください。<br><br>
+        <strong>Q. 電療って何をするの？痛くない？</strong><br>電気刺激で患部の痛みを和らげたり、血流を促す機器です。チクチク・ピリピリする感覚がありますが、強さは調整できますのでお気軽にお申し出ください。<br><br>
+        <strong>Q. 骨格矯正ってボキボキするやつ？</strong><br>はい、関節から音が出ることがあります。この音は「キャビテーション」と呼ばれる現象で、関節内の気泡がはじける音です。骨がずれたり折れたりしているわけではありません。<br>
+        関節を素早く動かすことで可動域が広がり、周辺の筋肉の緊張がゆるみやすくなることが研究でわかっています（Bialosky 2009, J Manipulative Physiol Ther）。ただし音が出ること自体に効果があるのではなく、関節への適切な刺激が神経・筋肉に働きかけることが目的です。強い痛みや不安がある方は事前にお申し出ください。<br><br>
+        <strong>Q. どのコースが自分に合う？</strong><br>初めての方・迷っている方はスタッフにお声がけください。その日の状態をお聞きして一緒に選びます。</p></div>
+    </div>
+  </details>
+
+  <details class="acc-item">
+    <summary><div class="acc-summary-left"><div class="acc-title">🏋️ 骨格矯正・楽トレ・低酸素とは？</div><div class="acc-sub">追加できる自費オプションの詳細</div></div><span class="acc-arrow">▼</span></summary>
+    <div class="acc-body" style="padding:14px;">
+      <p style="font-size:11px;color:var(--fg2);line-height:1.8;">ケガの治療に加えて、<strong>ご希望の施術を1回ごとに追加</strong>できるメニューです。毎回でも、気になる日だけでもかまいません。</p>
+      <div class="alert alert-orange"><div class="alert-title">🦴 全身の手技（矯正）</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        全身の関節の動きを確かめ、動かしにくい所を手技で動かしやすくします。効果は施術後しばらくのものなので、動かしやすくなった状態で運動を続けることが再発予防につながります。<br><strong>こんな方に</strong>：ケガを繰り返しやすい方／痛めた所以外にも動かしにくい所がある方</p></div>
+      <div class="alert alert-orange"><div class="alert-title">⚡ 楽トレ（EMS）</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        電気刺激で、体の深いところにある筋肉（インナーマッスル）を動かすトレーニング機器です。自分では力を入れにくい筋肉にもアプローチできます。ケガや運動不足で落ちた筋力の維持・回復をサポートします（自分で動く運動の代わりではありません）。<br><strong>こんな方に</strong>：体幹を鍛えたい方／ケガの予防をしたい方／運動不足やケガで体を動かしにくい時期の筋力維持をしたい方</p></div>
+      <div class="alert alert-orange" style="margin-bottom:0;"><div class="alert-title">🌬️ 低酸素トレーニング</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        酸素を薄くした環境で体を動かすトレーニングです。体力・持久力づくりを目指します。研究はまだ少なく、効果には個人差があるため、息の上がり方などの記録で確かめながら続けるかを決めます。<br><strong>こんな方に</strong>：体力に自信をつけたい方／ケガで練習が減っている間も体を動かしたい方</p></div>
+    </div>
+  </details>
+
+  <details class="acc-item">
+    <summary><div class="acc-summary-left"><div class="acc-title">💆 完全自費メニューについて詳しく知りたい方へ</div><div class="acc-sub">各メニューの詳細・症状別施術・よくある疑問</div></div><span class="acc-arrow">▼</span></summary>
+    <div class="acc-body" style="padding:14px;">
+      <p style="font-size:11px;color:var(--fg2);line-height:1.8;">完全自費メニューは<strong>保険を使わず</strong>、長引く痛み・こり・繰り返す痛みなど、保険が使えない症状に<strong>施術と運動をセットで</strong>対応するメニューです。保険のような症状の条件がないため、「ケガではないけれど不調がある」という方にもご利用いただけます。</p>
+      <div class="alert alert-green"><div class="alert-title">✅ こんな方におすすめ</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        ✅ 慢性的な肩こり・腰痛・疲れが取れない方<br>✅ 姿勢や体の動かしにくさが気になる方<br>✅ ケガは治ったが身体の違和感が残っている方<br>✅ 同じ場所の痛みを繰り返している方<br>✅ 初めて来院して、体全体をしっかり診てほしい方</p></div>
+      <div class="alert alert-orange"><div class="alert-title">💎 全身プレミアムケア（約50〜60分）</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        トータルケアの全内容に加えて、症状に合わせた電療と、楽トレ（EMS）または低酸素トレーニングを組み合わせる当院の最上位メニューです。時間をかけて体全体の動き・筋力を測り、これからの施術と運動の計画を一緒に立てます。<br>
+        ✅ 全身の手技施術・関節の調整　✅ 電療（症状に応じて）　✅ 楽トレ（EMS）or 低酸素トレーニング（選択）　✅ 今後の施術プラン提案<br>
+        <strong>こんな方に</strong>：しっかり時間をかけて診てほしい方／初回や見直しの回／体力も一緒に確かめたい方</p></div>
+      <div class="alert alert-orange"><div class="alert-title">✨ 全身トータルケア（約30〜40分）</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        全身の関節・筋肉の動きを確かめて、手技で長引く痛みをやわらげ、体を動かしやすくします。症状に応じて電療も使います。ご自宅での運動とセットで続けると良くなりやすいことがわかっています。<br>
+        ✅ 全身の手技施術・関節の調整　✅ 電療（症状に応じて）<br>
+        <strong>こんな方に</strong>：長引く腰・首・肩の痛みやこりがある方／全身を定期的にケアしたい方</p></div>
+      <div class="alert alert-orange"><div class="alert-title">🎯 ピンポイント痛みケア（約10〜20分）</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        気になる部位に絞って、筋肉を中心に集中的にケアします。<br>✅ 局所手技施術（患部中心）<br><strong>料金</strong>：3,500円（学生 1,500円）<br>
+        <strong>こんな方に</strong>：肩・首・腰など「ここだけ」が気になる方／筋肉疲労・寝違え・突発的なこり</p></div>
+      <div class="alert alert-blue"><div class="alert-title">🎯 症状別施術（5種類・一律5,000円）</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        症状・お悩みに合わせた専門施術です。保険診療と組み合わせることも、完全自費でのご利用も可能です。<br><br>
+        <strong>① 自律神経整体</strong>：自律神経の乱れによる不調・睡眠の質低下・疲れが抜けにくい方に<br>
+        <strong>② 頭痛・眼精疲労整体</strong>：緊張型頭痛・首こりからの頭痛・PC・SNS疲れによる眼精疲労の方に<br>
+        <strong>③ 小顔矯正</strong>：顔のむくみ・左右非対称・噛み合わせ・食いしばりが気になる方に<br>
+        <strong>④ 腸もみ整体</strong>：便秘・お腹の張り・腸活・腸内環境を整えたい方に<br>
+        <strong>⑤ 冷え性改善整体</strong>：手足の冷え・血行不良・温活・骨盤まわりの循環改善を希望の方に</p></div>
+      <div class="alert alert-green"><div class="alert-title">💆 ボディケア（30分 3,000円／60分 6,000円）</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        全身のほぐし・リラクゼーションを目的とした施術です。<strong>治療・医療行為ではありません。</strong><br>疲労回復・リフレッシュ・ほぐしたい方にどうぞ。</p></div>
+      <div class="alert alert-blue"><div class="alert-title">💡 ご利用にあたって</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        ✅ 時間は目安です。状態によって前後します<br>✅ 学生の方には学生料金があります（料金タブでご確認ください）<br>✅ 続けて通いたい方には、月額プランもあります<br>✅ どのメニューが合うか迷ったら、スタッフが状態をお聞きして一緒に選びます</p></div>
+      <div class="alert alert-green" style="margin-bottom:0;"><div class="alert-title">❓ よくある疑問</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        <strong>Q. 自費メニューは保険と同じ日に使える？</strong><br>完全自費メニューは保険を使わない施術です。保険施術と同じ日には受けられません。保険の施術中の方は、自費メニューに切り替えるかたちになります。ただし「症状別施術」は保険との組み合わせが可能なケースもありますので、スタッフにご相談ください。<br><br>
+        <strong>Q. 1回だけでも効果ある？</strong><br>1回で楽になることはあります。ただし慢性的な症状ほど、繰り返し受けることで変化が定着しやすくなります。続けやすい月額プランも合わせてご検討ください。<br><br>
+        <strong>Q. 症状別施術は誰でも受けられる？</strong><br>はい。保険を使わずに受けられます。ただし施術前に状態を確認させていただき、適応でないと判断した場合はご案内が変わることがあります。<br><br>
+        <strong>Q. ボディケアは治療になる？</strong><br>いいえ。ボディケアはリラクゼーションを目的とした施術で、医療行為・治療ではありません。痛みの根本改善を希望される方は、施術メニュー（プレミアム・トータル・ピンポイント）をおすすめします。</p></div>
+    </div>
+  </details>
+
+  <details class="acc-item">
+    <summary><div class="acc-summary-left"><div class="acc-title">🏋️ 月額プランについて詳しく知りたい方へ</div><div class="acc-sub">プランの中身・契約のこと・よくある疑問</div></div><span class="acc-arrow">▼</span></summary>
+    <div class="acc-body" style="padding:14px;">
+      <p style="font-size:11px;color:var(--fg2);line-height:1.8;">月額プランは、<strong>痛みが落ち着いたあとの「良い状態を保つ」時期</strong>に、ケガの治療だけでなくその先の身体づくりまで継続してサポートするプランです。施術に、楽トレ・低酸素を目的に合わせて組み合わせます。</p>
+      <div class="alert alert-green"><div class="alert-title">✅ こんな方におすすめ</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        ✅ ケガを繰り返さない体をつくりたい方<br>✅ スポーツのパフォーマンスを上げたい学生<br>✅ 痛みが落ち着いた後も、ぶり返さないように続けたい方<br>✅ 運動習慣をつけながら体を整えたい方</p></div>
+      <div class="alert alert-orange"><div class="alert-title">📋 楽トレ・低酸素で目指せること</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        <strong>⚡ 楽トレ（EMS）</strong><br>電気刺激で深部の筋肉（インナーマッスル）を動かすトレーニングです。<br>▶ 筋力の維持・回復（研究で筋力・筋肉量が増えた報告があります）<br>▶ ご自宅での運動とセットで、再発しにくい体づくり<br><br>
+        <strong>🌬️ 低酸素トレーニング</strong><br>酸素を薄くした環境で体を動かすトレーニングです。<br>▶ 体力・持久力づくり<br>▶ 体を動かす習慣づくり<br>
+        <span style="font-size:10px;color:var(--fg3);">※ 研究はまだ少なく、効果には個人差があります。記録で確かめながら続けます</span></p></div>
+      <div class="alert alert-blue"><div class="alert-title">🎯 プラン選びの目安</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        <strong>筋力をつけたい・ケガを予防したい</strong> → 楽トレを含むプラン<br><strong>体力・持久力をつけたい</strong> → 低酸素を含むプラン<br><strong>筋力も体力もつけたい</strong> → 施術＋楽トレ＋低酸素プラン</p></div>
+      <div class="alert alert-orange"><div class="alert-title">📋 プランの特徴</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        ✅ 入会金なし・3ヶ月からのご契約（12ヶ月契約がいちばんお得です）<br>✅ 解約は当月末までのお申し出で翌月から停止（中途解約は原則返金なし）<br>✅ 未消化回数は翌月に繰越可能</p></div>
+      <div class="alert alert-blue"><div class="alert-title">💬 ご入会の流れ</div><div class="step-flow">
+        <div class="step-item"><span class="step-badge">STEP 1</span><span><strong>お声がけ</strong>：まずはスタッフまでお気軽にご相談ください</span></div>
+        <div class="step-item"><span class="step-badge">STEP 2</span><span><strong>カウンセリング</strong>：現在の状態や目標、通える頻度をお聞きします</span></div>
+        <div class="step-item"><span class="step-badge">STEP 3</span><span><strong>コースのご提案</strong>：目的に合った最適なコースをご提案します</span></div>
+        <div class="step-item"><span class="step-badge">STEP 4</span><span><strong>ご入会・開始</strong>：ご納得いただけたらスタートです</span></div>
+      </div></div>
+      <div class="alert alert-orange"><div class="alert-title">📋 契約・解約について詳しく</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        ✅ <strong>最低契約期間：3か月から</strong>（3・6・12か月の3種類。12か月が最もお得）<br>✅ <strong>入会金：なし</strong><br>✅ <strong>回数の繰越：</strong>当月に使いきれなかった回数は翌月に繰越せます<br>✅ <strong>解約：</strong>当月末までにお申し出いただければ翌月から停止します<br>✅ <strong>中途解約：</strong>原則として返金はありません。ご契約前にしっかりご確認ください<br>✅ <strong>月額プランが難しい方向けに：</strong>回数券（都度払い）もご用意しています</p></div>
+      <div class="alert alert-green" style="margin-bottom:0;"><div class="alert-title">❓ よくある疑問</div><p style="color:var(--fg2);margin:0;font-size:11px;line-height:1.9;">
+        <strong>Q. 月4回って少なくない？</strong><br>施術だけでなく、ご自宅での運動とセットで取り組むことで効果が出やすくなります。施術の頻度は目安で、月8回・12回のプランもご用意しています。<br><br>
+        <strong>Q. 楽トレと低酸素、どちらが自分に向いている？</strong><br>楽トレは「筋力・体幹を鍛えたい方」、低酸素は「体力・持久力をつけたい方」向けです。どちらか迷う場合はカウンセリングでご相談ください。両方取り入れたい方は「施術＋楽トレ＋低酸素」プランも選べます。<br><br>
+        <strong>Q. 子どもや学生でも入れる？</strong><br>はい。学生向けの料金設定があります。スポーツのパフォーマンスアップや体力づくりを目的として利用される学生の方も多いです。</p></div>
+    </div>
+  </details>
+
+  <p class="footer-note">ご不明な点はスタッフまでお気軽にお声がけください。</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  // ===== 月額プランの料金（金額を直すときはここだけ）=====
+  // [12ヶ月, 6ヶ月, 3ヶ月] の月額。single：単発の料金（「単発◯円比」を出すとき。0 なら出さない）
+  var PLAN = {
+    sp1_nashi: { single: 6500, ippan: { 4: [15000, 16200, 17300], 8: [24000, 25900, 27600], 12: [33000, 35700, 38000] },
+                                gakusei: { 4: [10000, 10800, 11500], 8: [16000, 17300, 18400], 12: [22000, 23800, 25400] }, note: '※ 学生証のご提示が必要です' },
+    sp1_ari:   { single: 8500, ippan: { 4: [17000, 18400, 19600], 8: [26000, 28100, 29900], 12: [35000, 37800, 40300] },
+                                gakusei: { 4: [11300, 12200, 13000], 8: [17300, 18700, 19900], 12: [23300, 25200, 26800] }, note: '※ 学生証のご提示が必要です' },
+    full:      { single: 0,    ippan: { 4: [25000, 27000, 28700], 8: [40000, 43200, 46000], 12: [58000, 62600, 66700] },
+                                gakusei: { 4: [16000, 17300, 18400], 8: [27000, 29200, 31100], 12: [38000, 41000, 43700] }, note: '※ 学生の方は学生証のご提示が必要です' }
+  };
+  var PACE = { 4: '週1ペース', 8: '週2ペース', 12: '週3ペース' };
+  function yen(n) { return n.toLocaleString('ja-JP') + '円'; }
+  function rows(p, who) {
+    var h = '';
+    [4, 8, 12].forEach(function (n) {
+      h += '<div class="row-freq"><div><div class="row-freq-label">月' + n + '回</div><div class="row-freq-sub">' + PACE[n] + '</div></div></div><div class="period-block">';
+      ['12', '6', '3'].forEach(function (m, i) {
+        var price = p[who][n][i], per = Math.floor(price / n);
+        var badge = i === 0 ? ' <span class="period-badge badge-best">最安</span>' : i === 1 ? ' <span class="period-badge badge-off">-8%</span>' : ' ';
+        var off = p.single ? '<span class="period-normal">（単発' + yen(p.single) + '比 ▼' + Math.round((1 - per / p.single) * 100) + '%off）</span>' : '';
+        h += '<div class="period-row p' + m + '"><div class="period-label">' + m + 'ヶ月' + badge + '</div><div class="period-right"><div class="period-price">' + yen(price) + '/月</div><div class="period-saving">1回あたり ' + yen(per) + off + '</div></div></div>';
+      });
+      h += '</div>';
+    });
+    return h;
+  }
+  document.querySelectorAll('[data-plan]').forEach(function (el) {
+    var p = PLAN[el.getAttribute('data-plan')];
+    el.innerHTML = '<div class="band band-orange" style="margin-top:8px;">▶ 一般</div>' + rows(p, 'ippan') +
+      '<div class="band band-dark">▶ 学生</div>' + rows(p, 'gakusei') + '<div class="notes">' + p.note + '</div>';
+  });
+  // ===== 回数券（data-ticket="一般の1回, 学生の1回, 単発"）=====
+  document.querySelectorAll('[data-ticket]').forEach(function (el) {
+    var v = el.getAttribute('data-ticket').split(',').map(Number), a = v[0], s = v[1], single = v[2];
+    var sub = { 4: '約1ヶ月分（週1ペース）', 8: '約2ヶ月分（週1ペース）', 12: '約3ヶ月分（週1ペース）' };
+    function block(per, withSub) {
+      return [4, 8, 12].map(function (n, i) {
+        return '<div class="ticket-row tbg' + (i % 2 ? 2 : 1) + '"><div><div class="ticket-label">' + n + '回券</div>' + (withSub ? '<div class="ticket-sub">' + sub[n] + '</div>' : '') + '</div><div class="ticket-right"><div class="ticket-price">' + yen(per * n) + '</div><div class="ticket-per">1回あたり ' + yen(per) + '</div></div></div>';
+      }).join('');
+    }
+    var bar = 'padding:7px 12px;font-size:11px;color:var(--fg2);background:var(--surface2);border-bottom:1px solid var(--border);';
+    el.innerHTML = '<div style="' + bar + '">▶ 一般（1回 ' + yen(a) + ' / 単発' + yen(single) + '比 ▼' + Math.round((1 - a / single) * 100) + '%off）</div>' + block(a, true) +
+      '<div style="' + bar + 'border-top:1px solid var(--border);">▶ 学生（1回 ' + yen(s) + ' / 単発' + yen(single) + '比 ▼' + Math.round((1 - s / single) * 100) + '%off）</div>' + block(s, false) +
+      '<div class="notes">※ 学生証のご提示が必要です</div>';
+  });
+  // ===== タブ =====
+  function showTab(n) {
+    document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'tab' + n); });
+    document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === String(n)); });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('.tab-btn').forEach(function (b) { b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); }); });
+  // ?tab=4 で月額プランから開く（LINEで送るとき用）
+  try { var t = new URLSearchParams(location.search).get('tab'); if (/^[2-5]$/.test(t || '')) showTab(t); } catch (e) { }
+  // ===== 完全自費の小タブ =====
+  document.querySelectorAll('.subtab-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-sub');
+      document.querySelectorAll('.subtab-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
+      document.querySelectorAll('.subtab-panel').forEach(function (x) { x.classList.toggle('active', x.id === 'subtab-' + k); });
+    });
+  });
+  // ===== 骨格矯正なし／あり =====
+  document.querySelectorAll('.kotsu-toggle').forEach(function (bar) {
+    var k = bar.getAttribute('data-k');
+    bar.querySelectorAll('.kotsu-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var ty = b.getAttribute('data-type');
+        bar.querySelectorAll('.kotsu-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
+        document.querySelectorAll('.kotsu-panel[data-k="' + k + '"]').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-type') === ty); });
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
