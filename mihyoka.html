@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://script.google.com">
+<script src="loadbar.js"></script>
+<script src="config.js"></script>
+<title>問診・評価まだの方</title>
+<!--
+  問診・評価まだの方（スタッフ用）  mihyoka.html  v1.0（2027-01-02）
+  前から通っている方で、問診票も評価ナビでの評価も一度もない方の一覧。
+  1人ずつ「📱 LINEで問診票を送る」「📝 院のタブレットで入力」「🩺 評価ナビで評価する」を押せる。
+  ご本人が答えると、評価ナビの「届いた問診」に「前から通院・新しい問診」として出る。評価ナビで「患者管理に送る」と、この一覧から消える。
+  予約台帳の HyokaEv.gs v1.4（action=staffNoMq）が必要。合言葉は評価ナビと同じ（この端末で評価ナビを使っていれば入れ直さなくてよい）。
+-->
+<style>
+:root{--bg:#f6f4f1;--surface:#fff;--surface2:#f1eee9;--fg:#222;--sub:#6b6560;--line:#e3ded7;--accent:#1f6b57;--accent2:#e6f2ee;--red:#c62828;--red2:#fdecea;--ok:#2e7d32;--ok2:#e8f5e9;--warn:#8a5a00;--warn2:#fff4d6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1a19;--surface:#262422;--surface2:#302d2a;--fg:#f1eeea;--sub:#aaa39b;--line:#3d3935;--accent:#6cc3a6;--accent2:#1d2f29;--red:#ff6b6b;--red2:#3a2222;--ok:#7bc97f;--ok2:#1f3322;--warn:#ffcc66;--warn2:#3a3020;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1a19;--surface:#262422;--surface2:#302d2a;--fg:#f1eeea;--sub:#aaa39b;--line:#3d3935;--accent:#6cc3a6;--accent2:#1d2f29;--red:#ff6b6b;--red2:#3a2222;--ok:#7bc97f;--ok2:#1f3322;--warn:#ffcc66;--warn2:#3a3020;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif;font-size:16px;line-height:1.55}
+.wrap{max-width:980px;margin:0 auto;padding-block:18px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(22px,3vw,28px);margin:0 0 4px}
+.sub{color:var(--sub);font-size:14px;margin:0}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+a.lk,button.lk{font:inherit;font-size:14px;color:var(--accent);background:none;border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;text-decoration:none;cursor:pointer}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.bar input{font:inherit;font-size:16px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);flex:1 1 220px;min-width:0}
+.chip{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip small{font-weight:400;margin-left:4px}
+.note{background:var(--accent2);border-radius:12px;padding:10px 14px;font-size:14px;margin:8px 0 12px}
+.msg{background:var(--warn2);color:var(--fg);border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;margin:8px 0}
+.row{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;display:flex;flex-direction:column;gap:8px}
+.row.soon{border-color:var(--accent)}
+.nm{font-size:19px;font-weight:700;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.nm small{font-size:13px;font-weight:400;color:var(--sub)}
+.meta{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px}
+.tag.soon{background:var(--accent);color:#fff}.tag.line{background:var(--ok2);color:var(--ok)}.tag.noline{background:var(--surface2);color:var(--sub)}.tag.sent{background:var(--warn2);color:var(--warn)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:15px;font-weight:700;padding:9px 14px;min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.55;cursor:default}
+.empty{color:var(--sub);text-align:center;padding:30px 10px}
+.key{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>問診・評価まだの方</h1><p class="sub">前から通っている方で、問診票も評価もまだ一度もない方</p></div>
+    <div class="links"><a class="lk" href="hyoka.html">評価ナビ</a><a class="lk" href="kiroku.html">経過の記録</a><button type="button" class="lk" id="reload">↻ 読み直す</button></div>
+  </div>
+  <div id="app"><p class="empty">読み込んでいます…</p></div>
+</div>
+<script>
+(function(){
+  const GAS=(window.CLINIC_CONFIG||{}).gasUrl||"";
+  const $=id=>document.getElementById(id);
+  const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const key=()=>{ try{ return localStorage.getItem("hyoka_key")||""; }catch(e){ return ""; } };
+  let D=null, F="all", Q="", MSG="", BUSY={}, ERR="";
+  function ask(params,ms){ return new Promise((ok,ng)=>{ const cb="mh_cb_"+Date.now()+Math.floor(Math.random()*1000), sc=document.createElement("script");
+    const q=new URLSearchParams(Object.assign({callback:cb,key:key()},params)); const t=setTimeout(()=>{done();ng(new Error("timeout"));},ms||30000);
+    function done(){ clearTimeout(t); delete window[cb]; sc.remove(); }
+    window[cb]=d=>{done();ok(d);}; sc.onerror=()=>{done();ng(new Error("network"));}; sc.src=GAS+"?"+q.toString(); document.body.appendChild(sc); }); }
+  const md=k=>{ const m=String(k||"").match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\S+))?/); if(!m) return ""; const d=new Date(+m[1],+m[2]-1,+m[3]), w="日月火水木金土"[d.getDay()];
+    const t=new Date(); t.setHours(0,0,0,0); const diff=Math.round((d-t)/86400000); const lab=diff===0?"今日":diff===1?"明日":diff===-1?"昨日":`${+m[2]}/${+m[3]}(${w})`; return lab+(m[4]?" "+m[4]:""); };
+  const soon=x=>{ if(!x.next) return false; const m=x.next.match(/^(\d{4})-(\d{2})-(\d{2})/); const d=new Date(+m[1],+m[2]-1,+m[3]), t=new Date(); t.setHours(0,0,0,0); return (d-t)/86400000<=7; };
+  async function load(){
+    if(!key()){ drawKey(); return; }
+    ERR=""; $("app").innerHTML='<p class="empty">読み込んでいます…</p>';
+    try{ const d=await ask({action:"staffNoMq"});
+      if(d&&d.ok){ D=d; }
+      else if(d&&d.reason==="key"){ try{ localStorage.removeItem("hyoka_key"); }catch(e){} drawKey("合言葉が違います。"); return; }
+      else ERR=(d&&d.msg)||"一覧を読めませんでした。予約台帳の HyokaEv.gs を v1.4 にして、デプロイ（新バージョン）してください。";
+    }catch(e){ ERR="通信がうまくいきませんでした。「↻ 読み直す」を押してください。"; }
+    draw();
+  }
+  function drawKey(m){
+    $("app").innerHTML=`<div class="key"><b>スタッフ用の合言葉</b><p class="sub">評価ナビと同じ合言葉です（この端末で一度入れれば覚えます）。</p>${m?`<p class="msg">${esc(m)}</p>`:""}
+      <div class="bar"><input id="kin" type="password" autocomplete="off" inputmode="numeric" placeholder="合言葉"><button class="btn pri" id="kok">入れる</button></div></div>`;
+    $("kok").onclick=()=>{ const v=$("kin").value.trim(); if(!v) return; try{ localStorage.setItem("hyoka_key",v); }catch(e){} load(); };
+  }
+  function draw(){
+    if(ERR){ $("app").innerHTML=`<p class="msg">${esc(ERR)}</p>`; return; }
+    if(!D) return;
+    const all=D.list||[], nn=t=>String(t||"").replace(/[\s　]/g,"").toLowerCase();
+    const cnt={all:all.length,soon:all.filter(soon).length,next:all.filter(x=>x.next).length,line:all.filter(x=>x.line).length,sent:all.filter(x=>x.sent).length};
+    const L=all.filter(x=>(F==="all"||(F==="soon"?soon(x):F==="next"?!!x.next:F==="line"?x.line:F==="sent"?!!x.sent:true))&&(!Q||nn(x.name+x.kana+x.no+x.tel).includes(nn(Q))));
+    const chips=[["all","すべて"],["soon","1週間以内に予約"],["next","次の予約あり"],["line","LINEあり"],["sent","LINEで送った"]].map(([k,t])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${F===k}">${t}<small>${cnt[k]}人</small></button>`).join("");
+    $("app").innerHTML=`<div class="note">ご本人に問診を入れてもらうときは「📱 LINEで問診票を送る」か「📝 院のタブレットで入力」。答えは評価ナビの「届いた問診」に「前から通院・新しい問診」として出ます。スタッフが聞いて入れるときは「🩺 評価ナビで評価する」。評価ナビで「患者管理に送る」と、この一覧から消えます。${D.at?`<br><span class="sub">${esc(D.at)} に読んだ一覧${D.total>all.length?`（多いので ${all.length} 人まで）`:""}</span>`:""}</div>
+      <div class="bar">${chips}</div>
+      <div class="bar"><input id="q" value="${esc(Q)}" placeholder="お名前・ふりがな・会員番号・電話の下4けたで探す" autocomplete="off" enterkeyhint="search"></div>
+      ${MSG?`<p class="msg">${esc(MSG)}</p>`:""}
+      ${L.length?L.map(x=>{ const i=all.indexOf(x), b=BUSY[i];
+        const re=`hyoka.html?re=1&from=mi&pid=${encodeURIComponent(x.pid)}&name=${encodeURIComponent(x.name)}&no=${encodeURIComponent(x.no||"")}`;
+        return `<div class="row ${soon(x)?"soon":""}"><div class="nm">${esc(x.name)}${x.kana?`<small>（${esc(x.kana)}）</small>`:""}
+            ${soon(x)?'<span class="tag soon">もうすぐ来院</span>':""}${x.line?'<span class="tag line">LINEあり</span>':'<span class="tag noline">LINEなし</span>'}${x.sent?`<span class="tag sent">LINEで送った（${esc(x.sent)}）</span>`:""}</div>
+          <div class="meta">${x.next?`<span>次の予約：<b>${esc(md(x.next))}</b></span>`:"<span>次の予約：なし</span>"}${x.last?`<span>最後の来院：${esc(md(x.last))}</span>`:""}${x.visits?`<span>来院 ${x.visits} 回</span>`:""}${x.no?`<span>会員番号 ${esc(x.no)}</span>`:""}</div>
+          <div class="acts"><button type="button" class="btn ${x.sent?"":"pri"}" data-mq="${i}" ${b?"disabled":""}>${b?"送っています…":x.sent?"📱 もう一度LINEで送る":"📱 LINEで問診票を送る"}</button>
+            <a class="btn" href="monshin.html?tablet" target="_blank" rel="noopener">📝 院のタブレットで入力</a>
+            <a class="btn" href="${re}">🩺 評価ナビで評価する</a></div>
+          ${x.line?"":`<p class="sub" style="margin:0">LINEがつながっていない方は、送ると予約台帳の「LINE配信」シートに文が入ります（コピーしてトークで送ってください）。</p>`}</div>`; }).join("")
+        :`<p class="empty">${all.length?"この条件の方はいません。":"問診・評価まだの方はいません。"}</p>`}`;
+    document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ F=b.dataset.f; draw(); });
+    const qi=$("q"); qi.oninput=()=>{ Q=qi.value; const pos=qi.selectionStart; draw(); const n=$("q"); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} };
+    document.querySelectorAll("[data-mq]").forEach(b=>b.onclick=()=>send(+b.dataset.mq));
+  }
+  async function send(i){
+    const x=D.list[i]; if(!x||BUSY[i]) return;
+    BUSY[i]=1; MSG=""; draw();
+    let d=null; try{ d=await ask({action:"staffSendMq",pid:x.pid||"",mno:x.no||"",name:x.name||""}); }catch(e){ d=null; }
+    delete BUSY[i];
+    if(d&&d.ok){ const t=new Date(); x.sent=(t.getMonth()+1)+"/"+t.getDate(); MSG=x.name+"様："+(d.msg||"送りました。"); }
+    else MSG=x.name+"様："+(d&&d.msg?d.msg:d?"送れませんでした。":"通信がうまくいきませんでした。もう一度押してください。");
+    draw();
+  }
+  $("reload").onclick=load;
+  load();
+})();
+</script>
+</body>
+</html>
